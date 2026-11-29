@@ -3982,60 +3982,89 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 </script>
 
 
-<style id="rk-customer-feedback-styles">
-#rkFeedbackFab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:110000;border:0;border-radius:999px;background:#f97316;color:#fff;padding:12px 16px;font:700 13px Poppins,Arial,sans-serif;box-shadow:0 8px 24px #0f172a30;display:flex;align-items:center;gap:8px}
-#rkFeedbackModal{position:fixed;inset:0;z-index:150000;background:#0f172a88;display:none;align-items:flex-end;justify-content:center;padding:12px}
-#rkFeedbackModal.open{display:flex}
-#rkFeedbackCard{width:min(100%,480px);background:#fff;color:#172033;border-radius:22px;padding:20px;box-shadow:0 20px 60px #0003;max-height:85dvh;overflow:auto}
-#rkFeedbackCard textarea{width:100%;min-height:108px;border:1px solid #dbe2ea;border-radius:12px;padding:12px;resize:vertical}
-#rkFeedbackCard button{border-radius:12px;padding:11px 15px;font-weight:700}
-#rkFeedbackRating{display:flex;gap:8px;margin:12px 0}
-#rkFeedbackRating button{flex:1;border:1px solid #e2e8f0;background:#f8fafc;font-size:20px}
-#rkFeedbackRating button.active{background:#fff7ed;border-color:#f97316;color:#c2410c}
+
+<style id="rk-customer-feedback-widget">
+#rkRatingWidget{position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:1050;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font-family:'Hind Siliguri',sans-serif}
+#rkRatingWidget *{box-sizing:border-box}
+#rkRatingWidget .rating-pill,#rkRatingWidget .feedback-box{pointer-events:auto}
+#rkRatingWidget .rating-pill{position:relative;height:48px;width:48px;background:linear-gradient(135deg,#ff7b00,#ff5200);border-radius:50px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;box-shadow:0 7px 18px rgba(255,102,0,.28);transition:width .5s cubic-bezier(.34,1.45,.64,1),padding .4s,transform .25s;user-select:none;z-index:3}
+#rkRatingWidget .rating-pill.idle{width:48px;padding:0}
+#rkRatingWidget .rating-pill.idle:after{content:'';position:absolute;inset:0;border-radius:50px;animation:rkPulse 2.2s infinite;pointer-events:none}
+@keyframes rkPulse{0%{box-shadow:0 0 0 0 rgba(255,115,0,.45)}70%{box-shadow:0 0 0 10px rgba(255,115,0,0)}100%{box-shadow:0 0 0 0 rgba(255,115,0,0)}}
+#rkRatingWidget .rating-pill.expanded{width:136px;padding:0 11px;gap:6px;justify-content:flex-start}
+#rkRatingWidget .rating-pill.rating-mode{width:254px;padding:0 10px;background:#fff;border:1px solid #fed7aa;cursor:default}
+#rkRatingWidget .rating-pill.submitted{width:48px;background:linear-gradient(135deg,#16d947,#0bb534)}
+#rkRatingWidget .icon-plus{width:20px;height:20px;display:flex;align-items:center;justify-content:center;transition:transform .5s}
+#rkRatingWidget .rating-pill.rating-mode .icon-plus,#rkRatingWidget .rating-pill.submitted .icon-plus{display:none}
+#rkRatingWidget .pill-text{color:#fff;font-size:15px;font-weight:700;white-space:nowrap;opacity:0;max-width:0;overflow:hidden;transition:.3s}
+#rkRatingWidget .rating-pill.expanded .pill-text{opacity:1;max-width:100px}
+#rkRatingWidget .stars-container{display:none;align-items:center;gap:2px}
+#rkRatingWidget .rating-pill.rating-mode .stars-container{display:flex}
+#rkRatingWidget .star-btn{border:0;background:transparent;padding:2px}
+#rkRatingWidget .star-btn svg{width:25px;height:25px;fill:#e2e8f0;stroke:#94a3b8;stroke-width:1.5}
+#rkRatingWidget .star-btn.active svg{fill:#f59e0b;stroke:#f59e0b}
+#rkRatingWidget .close-mini{border:0;border-radius:50%;width:22px;height:22px;background:#f1f5f9;color:#64748b}
+#rkRatingWidget .icon-check{display:none;color:white;font-size:24px}
+#rkRatingWidget .rating-pill.submitted .icon-check{display:block}
+#rkRatingWidget .feedback-box{width:292px;background:#fff;color:#172033;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 10px 28px rgba(15,23,42,.16);opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;max-height:0;padding:0 13px;overflow:hidden;transition:opacity .3s,transform .3s,max-height .4s,padding .3s}
+#rkRatingWidget .feedback-box.show{opacity:1;transform:none;pointer-events:auto;max-height:250px;padding:13px}
+#rkRatingWidget .feedback-header{margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid #e2e8f0}
+#rkRatingWidget .brand-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#rkRatingWidget .brand-name{font-size:13px;font-weight:800;color:#f97316}
+#rkRatingWidget .brand-tag{font-size:10px;color:#64748b;background:#f1f5f9;padding:2px 7px;border-radius:99px}
+#rkRatingWidget .feedback-question{font-size:13px;font-weight:600;color:#334155;line-height:1.4}
+#rkRatingWidget .feedback-textarea{width:100%;height:65px;resize:none;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;color:#172033;font:13px 'Hind Siliguri',sans-serif;outline:none}
+#rkRatingWidget .feedback-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+#rkRatingWidget .selected-star-label{font-size:12px;color:#b45309;font-weight:600}
+#rkRatingWidget .send-btn{background:linear-gradient(135deg,#ff7b00,#ff5200);color:#fff;border:0;border-radius:9px;padding:7px 13px;font:700 13px 'Hind Siliguri',sans-serif}
+@media(max-width:380px){#rkRatingWidget{right:9px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}#rkRatingWidget .feedback-box{width:min(292px,calc(100vw - 24px))}#rkRatingWidget .rating-pill.rating-mode{width:min(254px,calc(100vw - 24px))}}
 </style>
-<button id="rkFeedbackFab" type="button" aria-label="Give feedback"><span aria-hidden="true">✎</span> মতামত দিন</button>
-<div id="rkFeedbackModal" role="dialog" aria-modal="true" aria-labelledby="rkFeedbackTitle">
- <div id="rkFeedbackCard">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-   <div><h2 id="rkFeedbackTitle" style="font-size:19px;font-weight:800;margin:0">আপনার মতামত</h2><p style="font-size:12px;color:#64748b;margin:4px 0 0">RK Foodie ব্যবহার করতে কেমন লাগছে?</p></div>
-   <button id="rkFeedbackClose" type="button" aria-label="Close" style="background:#f1f5f9">✕</button>
+<div id="rkRatingWidget">
+ <div class="rating-pill idle" id="ratingPill" title="মতামত দিন">
+  <div class="icon-plus"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+  <span class="pill-text">মতামত দিন</span>
+  <div class="stars-container" id="starsContainer">
+   <button class="star-btn" data-val="1" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+   <button class="star-btn" data-val="2" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+   <button class="star-btn" data-val="3" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+   <button class="star-btn" data-val="4" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 17.77l-6.18 3.25L7 14.14 2 9.27 12 2z"/></svg></button>
+   <button class="star-btn" data-val="5" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+   <button class="close-mini" id="closeRating" type="button">×</button>
   </div>
-  <div id="rkFeedbackRating" aria-label="Rating">
-   <button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button>
-  </div>
-  <label for="rkFeedbackMessage" style="display:block;font-size:13px;font-weight:700;margin:12px 0 7px">আপনার অভিজ্ঞতা বা পরামর্শ লিখুন</label>
-  <textarea id="rkFeedbackMessage" maxlength="1200" placeholder="অ্যাপটি ব্যবহার করতে কেমন লাগছে? কী উন্নতি করা দরকার?"></textarea>
-  <p id="rkFeedbackStatus" role="status" style="font-size:12px;color:#64748b;min-height:18px;margin:8px 0"></p>
-  <div style="display:flex;justify-content:flex-end;gap:8px"><button id="rkFeedbackCancel" type="button" style="background:#f1f5f9">বন্ধ</button><button id="rkFeedbackSend" type="button" style="background:#f97316;color:#fff">জমা দিন</button></div>
+  <div class="icon-check">✓</div>
+ </div>
+ <div class="feedback-box" id="feedbackBox">
+  <div class="feedback-header"><div class="brand-row"><span class="brand-name">RK Foodie</span><span class="brand-tag">ফিডব্যাক</span></div><p class="feedback-question">অ্যাপটি ব্যবহার করতে কেমন লাগছে? আরো কী উন্নতি দরকার?</p></div>
+  <textarea class="feedback-textarea" id="feedbackInput" placeholder="আপনার মতামত ও সাজেশন লিখুন..." maxlength="250"></textarea>
+  <div class="feedback-footer"><span class="selected-star-label" id="starStatus">স্টার সিলেক্ট করুন</span><button class="send-btn" id="sendFeedbackBtn" type="button">সেন্ড ➤</button></div>
  </div>
 </div>
-<script id="rk-customer-feedback-logic">
+<script id="rk-rating-widget-logic">
 (()=>{'use strict';
- const $=id=>document.getElementById(id);let rating=5;
- const modal=$('rkFeedbackModal');
- function close(){modal.classList.remove('open');document.body.style.overflow=''}
- function setRating(n){rating=n;document.querySelectorAll('#rkFeedbackRating [data-rating]').forEach(b=>b.classList.toggle('active',Number(b.dataset.rating)<=n))}
- $('rkFeedbackFab').addEventListener('click',()=>{modal.classList.add('open');document.body.style.overflow='hidden';setRating(5)});
- $('rkFeedbackClose').addEventListener('click',close);$('rkFeedbackCancel').addEventListener('click',close);
- modal.addEventListener('click',e=>{if(e.target===modal)close()});
- document.querySelectorAll('#rkFeedbackRating [data-rating]').forEach(b=>b.addEventListener('click',()=>setRating(Number(b.dataset.rating))));
- $('rkFeedbackSend').addEventListener('click',async()=>{
-  const message=$('rkFeedbackMessage').value.trim(),status=$('rkFeedbackStatus'),btn=$('rkFeedbackSend');
-  if(message.length<3){status.textContent='কমপক্ষে ৩ অক্ষরের মতামত লিখুন।';return}
-  const c=window.RKFoodieSupabase;
-  if(!c){status.textContent='ইন্টারনেট বা সার্ভার সংযোগ পাওয়া যায়নি। পরে আবার চেষ্টা করুন।';return}
-  btn.disabled=true;status.textContent='মতামত জমা হচ্ছে…';
-  try{
-   const {data:{user}}=await c.auth.getUser().catch(()=>({data:{user:null}}));
-   const {error}=await c.from('customer_feedback').insert({user_id:user?.id||null,rating,message,source:'main_app'});
-   if(error)throw error;
-   $('rkFeedbackMessage').value='';status.textContent='ধন্যবাদ! তোমার মতামত জমা হয়েছে।';setTimeout(close,1100);
-  }catch(e){status.textContent='মতামত জমা হয়নি: '+String(e.message||e)}
-  finally{btn.disabled=false}
+ const root=document.getElementById('rkRatingWidget');if(!root)return;
+ const pill=root.querySelector('#ratingPill'),stars=[...root.querySelectorAll('.star-btn')],close=root.querySelector('#closeRating'),box=root.querySelector('#feedbackBox'),input=root.querySelector('#feedbackInput'),send=root.querySelector('#sendFeedbackBtn'),label=root.querySelector('#starStatus');
+ let state='idle',rating=0,loopTimer,previewTimer;
+ const setState=x=>{state=x;pill.className='rating-pill '+x;box.classList.toggle('show',x==='rating-mode')};
+ const highlight=n=>stars.forEach((b,i)=>b.classList.toggle('active',i<n));
+ function startLoop(){clearInterval(loopTimer);clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(state==='idle')expandOnce()},1200);loopTimer=setInterval(()=>{if(state==='idle')expandOnce()},6500)}
+ function expandOnce(){setState('expanded');previewTimer=setTimeout(()=>{if(state==='expanded')setState('idle')},2600)}
+ function reset(){rating=0;highlight(0);input.value='';label.textContent='স্টার সিলেক্ট করুন';setState('idle')}
+ pill.addEventListener('click',e=>{if(e.target.closest('.star-btn,.close-mini'))return;if(state==='idle'||state==='expanded'){clearInterval(loopTimer);clearTimeout(previewTimer);setState('rating-mode')}});
+ close.addEventListener('click',e=>{e.stopPropagation();reset();startLoop()});
+ stars.forEach((b,i)=>{b.addEventListener('click',e=>{e.stopPropagation();rating=i+1;highlight(rating);label.textContent=rating+' স্টার রেটিং'})});
+ send.addEventListener('click',async e=>{
+  e.stopPropagation();const message=input.value.trim();
+  if(!rating&&!message){label.textContent='স্টার বা মতামত দিন';return}
+  const client=window.RKFoodieSupabase;if(!client){label.textContent='সার্ভার সংযোগ পাওয়া যায়নি';return}
+  send.disabled=true;label.textContent='জমা হচ্ছে…';
+  try{const {data:{user}}=await client.auth.getUser();const {error}=await client.from('customer_feedback').insert({user_id:user?.id||null,rating:rating||null,message:message||null,source:'main_app'});if(error)throw error;setState('submitted');label.textContent='ধন্যবাদ! মতামত জমা হয়েছে';setTimeout(()=>{reset();startLoop()},1800)}
+  catch(err){label.textContent='জমা হয়নি: '+(err.message||'আবার চেষ্টা করুন')}
+  finally{send.disabled=false}
  });
- setRating(5);
+ startLoop();
 })();
 </script>
+
 
 </body>
 </html>
