@@ -1287,9 +1287,19 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
     <!-- Supabase JS client for optional live menu/banner sync -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-      .rk-banner-caption{position:absolute;left:0;right:0;bottom:0;padding:clamp(14px,3vw,28px);color:#fff;background:linear-gradient(0deg,rgba(8,15,28,.78),rgba(8,15,28,0));text-shadow:0 1px 5px #0008;pointer-events:none}
+      .rk-banner-caption{position:absolute;left:0;right:0;bottom:0;padding:clamp(14px,3vw,28px);color:#fff;background:linear-gradient(0deg,rgba(8,15,28,.78),rgba(8,15,28,0));text-shadow:0 1px 5px #0008;pointer-events:none;z-index:2}
       .rk-banner-caption h3{font-size:clamp(15px,2.6vw,24px);font-weight:800;line-height:1.2;margin:0 0 4px}
       .rk-banner-caption p{font-size:clamp(11px,1.7vw,14px);margin:0;opacity:.95}
+      #rkBannerSlider{perspective:1100px}
+      #rkBannerSlider .rk-banner-slide{opacity:0;transform:translateX(0) scale(1) rotateY(0);transition:opacity .8s ease,transform .8s ease;will-change:opacity,transform;backface-visibility:hidden}
+      #rkBannerSlider .rk-banner-slide.is-active{opacity:1;transform:translateX(0) scale(1) rotateY(0);z-index:1}
+      #rkBannerSlider[data-animation="slide"] .rk-banner-slide{transform:translateX(9%);}
+      #rkBannerSlider[data-animation="slide"] .rk-banner-slide.is-active{transform:translateX(0)}
+      #rkBannerSlider[data-animation="zoom"] .rk-banner-slide{transform:scale(.88)}
+      #rkBannerSlider[data-animation="zoom"] .rk-banner-slide.is-active{transform:scale(1)}
+      #rkBannerSlider[data-animation="flip"] .rk-banner-slide{transform:rotateY(75deg);transform-origin:center}
+      #rkBannerSlider[data-animation="flip"] .rk-banner-slide.is-active{transform:rotateY(0)}
+      @media(prefers-reduced-motion:reduce){#rkBannerSlider .rk-banner-slide{transition:none!important}}
     </style>
 
     <!-- JavaScript Application Logic -->
@@ -2144,34 +2154,39 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
         renderFoodGrid(foodItems);
       }
       function applyBanners(rows) {
-        const active = rows.filter(x => x.enabled !== false && text(x.image_url)).sort((a,b) => Number(a.sort_order||0)-Number(b.sort_order||0)).slice(0,3);
-        // Keep the built-in banner slider running when Supabase has no active banners.
-        if (!active.length) return;
-        window.RKFoodieRemoteBannersApplied = true;
+        const active = rows.filter(x => x.enabled !== false && text(x.image_url))
+          .sort((a,b) => Number(a.sort_order||0)-Number(b.sort_order||0)).slice(0,5);
         const slider = document.getElementById('rkBannerSlider');
-        if (!slider) return;
-        const slides = Array.from(slider.querySelectorAll('.rk-banner-slide'));
-        active.forEach((banner,i) => {
-          const slide = slides[i]; if (!slide) return;
-          const img = slide.querySelector('img');
-          if (img) { img.src = banner.image_url; img.alt = text(banner.title) || `RK Foodie banner ${i+1}`; }
-          let caption = slide.querySelector('.rk-banner-caption');
-          if (!caption) { caption = document.createElement('div'); caption.className='rk-banner-caption'; slide.appendChild(caption); }
-          caption.innerHTML = `${text(banner.title)?`<h3>${safe(banner.title)}</h3>`:''}${text(banner.subtitle)?`<p>${safe(banner.subtitle)}</p>`:''}`;
-          slide.style.display = '';
-        });
-        slides.forEach((slide,i) => { if (i >= active.length) slide.style.display='none'; });
         const dotWrap = document.getElementById('rkBannerDots');
-        if (dotWrap) {
-          dotWrap.innerHTML = active.map((_,i)=>`<button type="button" class="rk-banner-dot ${i===0?'is-active':''}" aria-label="Show banner ${i+1}" ${i===0?'aria-current="true"':''} data-slide="${i}"></button>`).join('');
-          const dots = Array.from(dotWrap.querySelectorAll('[data-slide]'));
-          let current=0,timer=null;
-          const show = index => { current=(index+active.length)%active.length; slides.forEach((el,i)=>{el.classList.toggle('is-active',i===current);el.setAttribute('aria-hidden',i===current?'false':'true')});dots.forEach((el,i)=>{el.classList.toggle('is-active',i===current);if(i===current)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')}) };
-          const start = () => { if(timer)clearInterval(timer);timer=setInterval(()=>show(current+1),4500) };
-          dots.forEach(dot=>dot.addEventListener('click',()=>{show(Number(dot.dataset.slide));start()}));
-          slider.addEventListener('mouseenter',()=>{if(timer)clearInterval(timer)});slider.addEventListener('mouseleave',start);
-          show(0);start();
-        }
+        if (!slider || !dotWrap) return;
+        if (!active.length) return; // Keep the built-in fallback slider if no live banners are configured.
+        window.RKFoodieRemoteBannersApplied = true;
+        if (slider._rkBannerTimer) clearInterval(slider._rkBannerTimer);
+        if (slider._rkBannerMouseEnter) slider.removeEventListener('mouseenter', slider._rkBannerMouseEnter);
+        if (slider._rkBannerMouseLeave) slider.removeEventListener('mouseleave', slider._rkBannerMouseLeave);
+        slider.innerHTML = active.map((banner,i) => `
+          <div class="rk-banner-slide ${i===0?'is-active':''}" aria-hidden="${i===0?'false':'true'}">
+            <img src="${safe(banner.image_url)}" alt="${safe(text(banner.title)||`RK Foodie banner ${i+1}`)}" ${i===0?'fetchpriority="high"':'loading="lazy"'}>
+            ${(text(banner.title)||text(banner.subtitle))?`<div class="rk-banner-caption">${text(banner.title)?`<h3>${safe(banner.title)}</h3>`:''}${text(banner.subtitle)?`<p>${safe(banner.subtitle)}</p>`:''}</div>`:''}
+          </div>`).join('');
+        const slides = Array.from(slider.querySelectorAll('.rk-banner-slide'));
+        dotWrap.innerHTML = active.map((_,i)=>`<button type="button" class="rk-banner-dot ${i===0?'is-active':''}" aria-label="Show banner ${i+1}" ${i===0?'aria-current="true"':''} data-slide="${i}"></button>`).join('');
+        const dots = Array.from(dotWrap.querySelectorAll('[data-slide]'));
+        let current=0, timer=null;
+        const show = index => {
+          current=(index+active.length)%active.length;
+          const transition = String(active[current].animation_type||'fade').toLowerCase();
+          slider.dataset.animation = ['fade','slide','zoom','flip'].includes(transition) ? transition : 'fade';
+          slides.forEach((el,i)=>{el.classList.toggle('is-active',i===current);el.setAttribute('aria-hidden',i===current?'false':'true')});
+          dots.forEach((el,i)=>{el.classList.toggle('is-active',i===current);if(i===current)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current')});
+        };
+        const start = () => { if(timer)clearInterval(timer); if(active.length>1) timer=setInterval(()=>show(current+1),4500); slider._rkBannerTimer=timer; };
+        dots.forEach(dot=>dot.addEventListener('click',()=>{show(Number(dot.dataset.slide));start()}));
+        slider._rkBannerMouseEnter=()=>{if(timer)clearInterval(timer)};
+        slider._rkBannerMouseLeave=start;
+        slider.addEventListener('mouseenter',slider._rkBannerMouseEnter);
+        slider.addEventListener('mouseleave',slider._rkBannerMouseLeave);
+        show(0);start();
       }
       async function loadLiveContent() {
         try {
@@ -2615,6 +2630,13 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
         // Defer Supabase calls out of the auth callback to avoid holding its internal lock.
         setTimeout(async () => {
           try {
+            if (_event === 'SIGNED_IN' && session && session.user) {
+              const client = window.RKFoodieSupabase;
+              if (client && typeof client.rpc === 'function') {
+                const { error: activityError } = await client.rpc('record_customer_login');
+                if (activityError) console.warn('RK Foodie customer login activity was not recorded:', activityError.message);
+              }
+            }
             if (session && session.user) await activateUser(session.user);
             else {
               profileLoadGeneration++;
