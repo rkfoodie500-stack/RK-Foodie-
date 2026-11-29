@@ -4018,7 +4018,10 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 #rkRatingWidget .selected-star-label{font-size:12px;color:#b45309;font-weight:600}
 #rkRatingWidget .send-btn{background:linear-gradient(135deg,#ff7b00,#ff5200);color:#fff;border:0;border-radius:9px;padding:7px 13px;font:700 13px 'Hind Siliguri',sans-serif}
 @media(max-width:380px){#rkRatingWidget{right:9px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}#rkRatingWidget .feedback-box{width:min(292px,calc(100vw - 24px))}#rkRatingWidget .rating-pill.rating-mode{width:min(254px,calc(100vw - 24px))}}
+#rkFeedbackToast{position:fixed;right:14px;bottom:calc(142px + env(safe-area-inset-bottom,0px));z-index:1060;background:#173b2a;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.18);font:600 13px 'Hind Siliguri',sans-serif;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 28px)}
+#rkFeedbackToast.show{opacity:1;transform:translateY(0)}
 </style>
+<div id="rkFeedbackToast" role="status" aria-live="polite">আপনার ফিডব্যাক জমা হয়েছে। ধন্যবাদ!</div>
 <div id="rkRatingWidget">
  <div class="rating-pill idle" id="ratingPill" title="মতামত দিন">
   <div class="icon-plus"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
@@ -4027,7 +4030,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    <button class="star-btn" data-val="1" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
    <button class="star-btn" data-val="2" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
    <button class="star-btn" data-val="3" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
-   <button class="star-btn" data-val="4" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 17.77l-6.18 3.25L7 14.14 2 9.27 12 2z"/></svg></button>
+   <button class="star-btn" data-val="4" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
    <button class="star-btn" data-val="5" type="button"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
    <button class="close-mini" id="closeRating" type="button">×</button>
   </div>
@@ -4042,23 +4045,44 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 <script id="rk-rating-widget-logic">
 (()=>{'use strict';
  const root=document.getElementById('rkRatingWidget');if(!root)return;
- const pill=root.querySelector('#ratingPill'),stars=[...root.querySelectorAll('.star-btn')],close=root.querySelector('#closeRating'),box=root.querySelector('#feedbackBox'),input=root.querySelector('#feedbackInput'),send=root.querySelector('#sendFeedbackBtn'),label=root.querySelector('#starStatus');
- let state='idle',rating=0,loopTimer,previewTimer;
+ const pill=root.querySelector('#ratingPill'),stars=[...root.querySelectorAll('.star-btn')],close=root.querySelector('#closeRating'),box=root.querySelector('#feedbackBox'),input=root.querySelector('#feedbackInput'),send=root.querySelector('#sendFeedbackBtn'),label=root.querySelector('#starStatus'),toast=document.getElementById('rkFeedbackToast');
+ const COOLDOWN_DAYS=7,COOLDOWN_MS=COOLDOWN_DAYS*24*60*60*1000,STORAGE_KEY='rk_foodie_feedback_next_eligible_v1';
+ let state='idle',rating=0,loopTimer,previewTimer,toastTimer,audioCtx=null;
+ const now=()=>Date.now();
+ function readNext(){try{return Number(localStorage.getItem(STORAGE_KEY)||0)||0}catch(_){return 0}}
+ function writeNext(ts){try{localStorage.setItem(STORAGE_KEY,String(ts))}catch(_){}}
+ // Show on first visit, then no more than once every seven days.
+ if(now()<readNext()){root.style.display='none';return;}
+ writeNext(now()+COOLDOWN_MS);
  const setState=x=>{state=x;pill.className='rating-pill '+x;box.classList.toggle('show',x==='rating-mode')};
  const highlight=n=>stars.forEach((b,i)=>b.classList.toggle('active',i<n));
  function startLoop(){clearInterval(loopTimer);clearTimeout(previewTimer);previewTimer=setTimeout(()=>{if(state==='idle')expandOnce()},1200);loopTimer=setInterval(()=>{if(state==='idle')expandOnce()},6500)}
  function expandOnce(){setState('expanded');previewTimer=setTimeout(()=>{if(state==='expanded')setState('idle')},2600)}
  function reset(){rating=0;highlight(0);input.value='';label.textContent='স্টার সিলেক্ট করুন';setState('idle')}
+ function showToast(){if(!toast)return;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
+ function unlockTone(){try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx&&!audioCtx){audioCtx=new AudioCtx();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}}catch(_){}}
+ function playSuccessTone(){
+  try{const ctx=audioCtx;if(!ctx)return;if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const play=(freq,at,duration)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,at);gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(0.075,at+0.018);gain.gain.exponentialRampToValueAtTime(0.0001,at+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+duration+.02)};
+   const t=ctx.currentTime;play(880,t,.13);play(1175,t+.12,.18);
+  }catch(_){}
+ }
  pill.addEventListener('click',e=>{if(e.target.closest('.star-btn,.close-mini'))return;if(state==='idle'||state==='expanded'){clearInterval(loopTimer);clearTimeout(previewTimer);setState('rating-mode')}});
- close.addEventListener('click',e=>{e.stopPropagation();reset();startLoop()});
+ close.addEventListener('click',e=>{e.stopPropagation();reset();clearInterval(loopTimer);clearTimeout(previewTimer);root.style.display='none'});
  stars.forEach((b,i)=>{b.addEventListener('click',e=>{e.stopPropagation();rating=i+1;highlight(rating);label.textContent=rating+' স্টার রেটিং'})});
  send.addEventListener('click',async e=>{
-  e.stopPropagation();const message=input.value.trim();
+  e.stopPropagation();unlockTone();const message=input.value.trim();
   if(!rating&&!message){label.textContent='স্টার বা মতামত দিন';return}
   const client=window.RKFoodieSupabase;if(!client){label.textContent='সার্ভার সংযোগ পাওয়া যায়নি';return}
   send.disabled=true;label.textContent='জমা হচ্ছে…';
-  try{const {data:{user}}=await client.auth.getUser();const {error}=await client.from('customer_feedback').insert({user_id:user?.id||null,rating:rating||null,message:message||null,source:'main_app'});if(error)throw error;setState('submitted');label.textContent='ধন্যবাদ! মতামত জমা হয়েছে';setTimeout(()=>{reset();startLoop()},1800)}
-  catch(err){label.textContent='জমা হয়নি: '+(err.message||'আবার চেষ্টা করুন')}
+  try{
+   const {data:{user}}=await client.auth.getUser();
+   const {error}=await client.from('customer_feedback').insert({user_id:user?.id||null,rating:rating||null,message:message||null,source:'main_app'});
+   if(error)throw error;
+   writeNext(now()+COOLDOWN_MS);clearInterval(loopTimer);clearTimeout(previewTimer);
+   setState('submitted');label.textContent='ধন্যবাদ! মতামত জমা হয়েছে';showToast();playSuccessTone();
+   setTimeout(()=>{root.style.display='none'},1900);
+  }catch(err){label.textContent='জমা হয়নি: '+(err.message||'আবার চেষ্টা করুন')}
   finally{send.disabled=false}
  });
  startLoop();
