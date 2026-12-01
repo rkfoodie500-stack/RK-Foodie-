@@ -2112,7 +2112,17 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
         console.warn('RK Foodie: Supabase client did not load; showing the built-in menu.');
         return;
       }
-      const client = window.supabase.createClient(RK_SUPABASE_URL, RK_SUPABASE_ANON_KEY);
+      // Keep the Supabase Google session persistent inside Android WebView.
+      // localStorage is retained across online/offline page navigation on the same WebView.
+      const client = window.supabase.createClient(RK_SUPABASE_URL, RK_SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storage: window.localStorage,
+          storageKey: 'rk-foodie-supabase-auth-v1'
+        }
+      });
       window.RKFoodieSupabase = client;
       window.RKFoodieSupabaseConfigured = true;
       const text = value => String(value ?? '').trim();
@@ -2637,8 +2647,11 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
                 if (activityError) console.warn('RK Foodie customer login activity was not recorded:', activityError.message);
               }
             }
-            if (session && session.user) await activateUser(session.user);
-            else {
+            if (session && session.user) {
+              await activateUser(session.user);
+            } else if (_event === 'SIGNED_OUT') {
+              // Only a confirmed sign-out should clear the signed-in UI.
+              // INITIAL_SESSION / transient network events must not send the user back to Google Login.
               profileLoadGeneration++;
               currentUser = null;
               profile = {};
@@ -2661,6 +2674,17 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
     } catch (error) {
       clearTimeout(startupFallback);
       console.error('RK Foodie session restore failed:', error);
+      // A temporary network/refresh error is not proof that the user signed out.
+      // Re-read the locally persisted session once before displaying Google Login.
+      try {
+        const retry = await auth.getSession();
+        if (retry && retry.data && retry.data.session && retry.data.session.user) {
+          await activateUser(retry.data.session.user);
+          return;
+        }
+      } catch (retryError) {
+        console.warn('RK Foodie local session retry unavailable:', retryError);
+      }
       showCustomerGate();
     }
   })();
