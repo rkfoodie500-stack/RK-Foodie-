@@ -2625,18 +2625,34 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   updateProfileCards();
   fillProfileForm();
 
-  // Restore the real Supabase session and subscribe to account switches/sign-outs.
+  // Restore the real Supabase session before revealing the customer login gate.
+  // Supabase may emit INITIAL_SESSION just after getSession() first returns null;
+  // waiting for that event prevents a saved Google session from briefly showing Login.
   (async function restoreGoogleSession() {
-    // If session restoration stalls, show the login gate instead of leaving the cover indefinitely.
-    const startupFallback = setTimeout(() => showCustomerGate(), 12000);
     const auth = authClient();
     if (!auth || typeof auth.getSession !== 'function') {
-      clearTimeout(startupFallback);
       showCustomerGate();
       return;
     }
+
+    let resolveInitialAuthState;
+    let initialAuthStateReceived = false;
+    const initialAuthStatePromise = new Promise(resolve => {
+      resolveInitialAuthState = session => {
+        if (initialAuthStateReceived) return;
+        initialAuthStateReceived = true;
+        resolve(session || null);
+      };
+    });
+
     if (typeof auth.onAuthStateChange === 'function') {
       auth.onAuthStateChange((_event, session) => {
+        // INITIAL_SESSION is the authoritative first snapshot from Supabase.
+        if (_event === 'INITIAL_SESSION') {
+          resolveInitialAuthState(session);
+          return;
+        }
+
         // Defer Supabase calls out of the auth callback to avoid holding its internal lock.
         setTimeout(async () => {
           try {
@@ -2651,7 +2667,6 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
               await activateUser(session.user);
             } else if (_event === 'SIGNED_OUT') {
               // Only a confirmed sign-out should clear the signed-in UI.
-              // INITIAL_SESSION / transient network events must not send the user back to Google Login.
               profileLoadGeneration++;
               currentUser = null;
               profile = {};
@@ -2660,31 +2675,79 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
             }
           } catch (error) {
             console.error('RK Foodie auth state profile sync failed:', error);
-            showCustomerGate();
+            // A profile/network callback failure is not proof of sign-out.
           }
         }, 0);
       });
+    } else {
+      resolveInitialAuthState(null);
     }
+
+    // Keep the startup cover visible while both the persisted session and Supabase's
+    // initial auth event settle. A short grace period handles event ordering differences.
+    const startupFallback = setTimeout(() => {
+      if (!currentUser && $('rkStartupCover') && !$('rkStartupCover').hidden) {
+        console.warn('RK Foodie: session restoration is taking longer than expected.');
+        showCustomerGate();
+      }
+    }, 12000);
+
     try {
-      const { data, error } = await auth.getSession();
+      const firstResult = await auth.getSession();
+      if (firstResult && firstResult.error) throw firstResult.error;
+
+      const initialEventSession = await Promise.race([
+        initialAuthStatePromise,
+        new Promise(resolve => setTimeout(() => resolve(undefined), 1800))
+      ]);
+      const session = (initialEventSession && initialEventSession.user)
+        ? initialEventSession
+        : (firstResult && firstResult.data && firstResult.data.session) || null;
+
+      if (session && session.user) {
+        clearTimeout(startupFallback);
+        await activateUser(session.user);
+        return;
+      }
+
+      // If getSession() returned null before INITIAL_SESSION arrived, check once more
+      // after the initial event window before deciding that Google Login is required.
+      const retryResult = await auth.getSession();
+      if (retryResult && retryResult.error) throw retryResult.error;
+      const retrySession = retryResult && retryResult.data && retryResult.data.session;
+      if (retrySession && retrySession.user) {
+        clearTimeout(startupFallback);
+        await activateUser(retrySession.user);
+        return;
+      }
+
       clearTimeout(startupFallback);
-      if (error) throw error;
-      if (data && data.session && data.session.user) await activateUser(data.session.user);
-      else showCustomerGate();
+      showCustomerGate();
     } catch (error) {
-      clearTimeout(startupFallback);
       console.error('RK Foodie session restore failed:', error);
-      // A temporary network/refresh error is not proof that the user signed out.
-      // Re-read the locally persisted session once before displaying Google Login.
+      // A failed refresh/network request is not proof that the user signed out.
+      // Give Supabase's initial snapshot a chance, then retry its locally persisted session.
+      const initialEventSession = await Promise.race([
+        initialAuthStatePromise,
+        new Promise(resolve => setTimeout(() => resolve(undefined), 1800))
+      ]);
+      if (initialEventSession && initialEventSession.user) {
+        clearTimeout(startupFallback);
+        await activateUser(initialEventSession.user);
+        return;
+      }
       try {
         const retry = await auth.getSession();
-        if (retry && retry.data && retry.data.session && retry.data.session.user) {
-          await activateUser(retry.data.session.user);
+        const retrySession = retry && retry.data && retry.data.session;
+        if (retrySession && retrySession.user) {
+          clearTimeout(startupFallback);
+          await activateUser(retrySession.user);
           return;
         }
       } catch (retryError) {
         console.warn('RK Foodie local session retry unavailable:', retryError);
       }
+      clearTimeout(startupFallback);
       showCustomerGate();
     }
   })();
