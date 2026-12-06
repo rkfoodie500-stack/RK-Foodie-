@@ -1219,6 +1219,16 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   </div>
   <div id="rkCheckoutMap" role="application" aria-label="ডেলিভারি লোকেশন ম্যাপ"></div>
   <p id="rkLocationStatus" class="rk-gps-status" role="status">GPS বাটনে চাপ দিন অথবা ম্যাপে ট্যাপ করে ডেলিভারি পিন সেট করুন।</p>
+  <div id="rkSelectedLocationInfo" class="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3" aria-live="polite">
+    <div class="text-xs font-extrabold text-emerald-800">নির্বাচিত ডেলিভারি লোকেশন</div>
+    <div id="rkSelectedPlaceName" class="mt-1 text-sm font-bold text-slate-800">এখনও লোকেশন নির্বাচন করা হয়নি</div>
+    <div class="mt-1 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+      <div>Latitude: <strong id="rkSelectedLatitude">—</strong></div>
+      <div>Longitude: <strong id="rkSelectedLongitude">—</strong></div>
+    </div>
+    <div class="mt-2 border-t border-emerald-200 pt-2 text-sm font-extrabold text-emerald-800">দোকান থেকে দূরত্ব: <span id="rkSelectedDistance">— km</span></div>
+    <p class="mt-1 text-[10px] text-slate-500">দূরত্ব GPS কো-অর্ডিনেট থেকে সরলরেখায় হিসাব করা আনুমানিক দূরত্ব; রাস্তার পথের দূরত্ব আলাদা হতে পারে।</p>
+  </div>
   <input type="hidden" id="customer_lat" name="customer_lat" value="">
   <input type="hidden" id="customer_lng" name="customer_lng" value="">
 </div>
@@ -2977,29 +2987,57 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
  }
  async function showPlaceName(lat,lng,source){
    const request=++geocodeRequest,btn=$('getCurrentLocationBtn'),span=btn&&btn.querySelector('span');
+   const placeEl=$('rkSelectedPlaceName');
    if(span)span.textContent='📍 এলাকার নাম খোঁজা হচ্ছে...';
+   if(placeEl)placeEl.textContent='এলাকার নাম খোঁজা হচ্ছে...';
    try{
-     const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`;
-     const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'bn,en'}});
-     if(!response.ok)throw new Error('Reverse geocoding failed');
-     const data=await response.json();if(request!==geocodeRequest)return;
-     const place=formatPlace(data);
+     // First ask for detailed address; if a small village/path has no detail,
+     // ask again at village/town level to retrieve the nearest named locality.
+     const getReverse=async zoom=>{
+       const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=${zoom}&addressdetails=1&accept-language=bn,en`;
+       const response=await fetch(url,{headers:{'Accept':'application/json'}});
+       if(!response.ok)throw new Error('Reverse geocoding failed');
+       return response.json();
+     };
+     let data=await getReverse(18);if(request!==geocodeRequest)return;
+     let place=formatPlace(data);
+     if(!place || place===data.display_name){
+       const broader=await getReverse(14);if(request!==geocodeRequest)return;
+       const broadPlace=formatPlace(broader);if(broadPlace) {data=broader;place=broadPlace;}
+     }
      if(place){
        if(span)span.textContent=`📍 ${place}`;
-       setStatus(`আপনার লোকেশন: ${place} · GPS পয়েন্ট: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`);
+       if(placeEl)placeEl.textContent=place;
+       setStatus(`আপনার নির্বাচিত এলাকা: ${place} · GPS পয়েন্ট: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`);
        const addressBox=$('custAddress');
-       if(source==='gps'&&addressBox){addressBox.value=place;addressBox.dispatchEvent(new Event('input',{bubbles:true}));addressBox.dispatchEvent(new Event('change',{bubbles:true}));}
+       if(addressBox && ['gps','map-click','map-drag'].includes(source)){
+         addressBox.value=place;
+         addressBox.dispatchEvent(new Event('input',{bubbles:true}));
+         addressBox.dispatchEvent(new Event('change',{bubbles:true}));
+       }
      }else{
        if(span)span.textContent='📍 GPS লোকেশন ব্যবহার করুন';
-       setStatus(`এলাকার নাম ম্যাপে পাওয়া যায়নি। সঠিক GPS পয়েন্ট সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
+       if(placeEl)placeEl.textContent='এলাকার নাম পাওয়া যায়নি — ঠিকানা নিজে লিখুন';
+       setStatus(`এলাকার নাম পাওয়া যায়নি। GPS পিন ও কো-অর্ডিনেট সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
      }
    }catch(error){
      if(request!==geocodeRequest)return;
      if(span)span.textContent='📍 GPS লোকেশন ব্যবহার করুন';
-     setStatus(`এলাকার নাম লোড হয়নি, তবে GPS পয়েন্ট সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
+     if(placeEl)placeEl.textContent='এলাকার নাম লোড হয়নি — ঠিকানা নিজে লিখুন';
+     setStatus(`এলাকার নাম লোড হয়নি, তবে GPS পিন সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
      console.warn('RK Foodie reverse geocoding unavailable:',error);
    }
  }
+ function updateSelectedLocationInfo(){
+   const latEl=$('rkSelectedLatitude'),lngEl=$('rkSelectedLongitude'),distanceEl=$('rkSelectedDistance');
+   const placeEl=$('rkSelectedPlaceName');
+   if(latEl)latEl.textContent=locationState.lat===null?'—':locationState.lat.toFixed(7);
+   if(lngEl)lngEl.textContent=locationState.lng===null?'—':locationState.lng.toFixed(7);
+   if(locationState.lat===null || locationState.lng===null){if(distanceEl)distanceEl.textContent='— km';return;}
+   const quote=window.RKFoodieDelivery&&window.RKFoodieDelivery.getQuote(locationState.lat,locationState.lng);
+   if(distanceEl)distanceEl.textContent=quote&&quote.distanceKm!==null?quote.distanceKm.toFixed(2)+' km':'দূরত্ব পাওয়া যায়নি';
+ }
+
  function validCoords(lat,lng){
    return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
  }
@@ -3009,6 +3047,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
    locationState.source=source||'map';locationState.accuracy=Number.isFinite(accuracy)?accuracy:null;
    if($('customer_lat'))$('customer_lat').value=locationState.lat.toFixed(7);
    if($('customer_lng'))$('customer_lng').value=locationState.lng.toFixed(7);
+   updateSelectedLocationInfo();
    if(map){
      const point=[locationState.lat,locationState.lng];
      if(marker)marker.setLatLng(point);
@@ -4272,6 +4311,8 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   if(fd)fd.textContent=q.distanceKm===null?'দূরত্ব অজানা · বেস চার্জ':d;
   if(ff)ff.textContent=money(q.fee);if(ft)ft.textContent=money(total);if(fs)fs.textContent=money(subtotal);
   const status=document.getElementById('rkDeliveryDistanceStatus');
+  const selectedDistance=document.getElementById('rkSelectedDistance');
+  if(selectedDistance)selectedDistance.textContent=q.distanceKm===null?'দূরত্ব পাওয়া যায়নি':q.distanceKm.toFixed(2)+' km';
   if(status){
    if(!q.available)status.textContent=`ডেলিভারি উপলব্ধ নয়: সর্বোচ্চ ${config.MAX_DELIVERY_KM} km, আপনার দূরত্ব ${q.distanceKm.toFixed(2)} km।`;
    else if(q.minimumOrder&&subtotal<q.minimumOrder)status.textContent=`${q.distanceKm.toFixed(2)} km দূরত্বে ন্যূনতম খাবারের অর্ডার ${money(q.minimumOrder)}। বর্তমান খাবারের দাম ${money(subtotal)}।`;
