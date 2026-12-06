@@ -1115,7 +1115,17 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   <main class="rk-final-content">
    <section class="rk-final-card rk-final-wide"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">আপনার নির্বাচিত খাবার</p><div id="rkFinalFeaturedFood" class="rk-final-food"></div><div id="rkFinalOrderItems" class="mt-4"></div></section>
    <section class="rk-final-card"><div class="flex items-center gap-2 mb-3"><span class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 grid place-items-center"><i class="fa-solid fa-user-check"></i></span><div><h3 class="font-extrabold text-slate-900">কাস্টমার ডিটেলস</h3><p class="text-[11px] text-slate-500">আপনার সেভ করা প্রোফাইল অনুযায়ী</p></div></div><div id="rkFinalCustomerDetails"></div><p class="text-[11px] text-slate-500 mt-3">তথ্য পরিবর্তন করতে আগের কার্টের ঠিকানা ফর্মে ফিরে যান।</p></section>
-   <section class="rk-final-card"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">পেমেন্ট সারাংশ</p><div class="flex justify-between text-sm text-slate-600 mb-2"><span>খাবারের দাম</span><strong id="rkFinalFoodSubtotal">₹0</strong></div><div class="flex justify-between text-sm text-slate-600 mb-3"><span>ডেলিভারি চার্জ</span><strong id="rkFinalDeliveryFee">₹25</strong></div><div class="rk-final-total"><div><p class="text-xs font-bold text-orange-800">Total Amount</p><p class="text-[10px] text-orange-700 mt-1">খাবারের দাম + ডেলিভারি চার্জ</p></div><strong id="rkFinalTotal" class="text-2xl font-black text-slate-900">₹25</strong></div><div class="flex justify-between items-center text-xs text-slate-500 mt-4"><span>পেমেন্ট পদ্ধতি</span><strong id="rkFinalPayment" class="text-slate-800">Cash on Delivery</strong></div><p class="text-[10px] leading-relaxed text-slate-400 mt-3"><i class="fa-solid fa-lock mr-1"></i> Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।</p></section>
+   <section class="rk-final-card rk-final-wide" id="rkDeliveryDistanceCard">
+    <div class="flex items-center gap-2 mb-3"><span class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 grid place-items-center"><i class="fa-solid fa-route"></i></span><div><h3 class="font-extrabold text-slate-900">ডেলিভারি লোকেশন ও দূরত্ব</h3><p class="text-[11px] text-slate-500">GPS, ম্যাপ পিন অথবা দূরত্ব লিখুন</p></div></div>
+    <div class="flex flex-wrap gap-2">
+     <button type="button" onclick="fetchCurrentLocation()" class="rounded-xl bg-orange-600 text-white px-4 py-2.5 text-xs font-bold"><i class="fa-solid fa-location-crosshairs mr-1"></i> বর্তমান GPS নিন</button>
+     <button type="button" onclick="closeFinalCheckout();toggleCart(true);setTimeout(()=>window.rkEnsureCheckoutMap&&window.rkEnsureCheckoutMap(),250)" class="rounded-xl border border-slate-200 bg-slate-50 text-slate-700 px-4 py-2.5 text-xs font-bold"><i class="fa-solid fa-map-location-dot mr-1"></i> ম্যাপে পিন সেট করুন</button>
+    </div>
+    <label for="rkManualDistanceKm" class="block text-xs font-bold text-slate-700 mt-4 mb-1.5">GPS না থাকলে দূরত্ব লিখুন (কিমি)</label>
+    <div class="flex items-center gap-2"><input id="rkManualDistanceKm" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="যেমন 3.5" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800"><span class="text-sm font-bold text-slate-500">km</span></div>
+    <p id="rkDeliveryDistanceStatus" class="text-[11px] leading-relaxed text-slate-500 mt-2" aria-live="polite">লোকেশন না থাকলে বেস ডেলিভারি চার্জ ₹২৫ প্রযোজ্য হবে।</p>
+   </section>
+   <section class="rk-final-card"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">পেমেন্ট সারাংশ</p><div class="flex justify-between text-sm text-slate-600 mb-2"><span>খাবারের দাম</span><strong id="rkFinalFoodSubtotal">₹0</strong></div><div class="flex justify-between text-sm text-slate-600 mb-2"><span>ডেলিভারি দূরত্ব</span><strong id="rkFinalDistance">— km</strong></div><div class="flex justify-between text-sm text-slate-600 mb-3"><span>ডেলিভারি চার্জ</span><strong id="rkFinalDeliveryFee">₹25</strong></div><div class="rk-final-total"><div><p class="text-xs font-bold text-orange-800">Total Amount</p><p class="text-[10px] text-orange-700 mt-1">খাবারের দাম + ডেলিভারি চার্জ</p></div><strong id="rkFinalTotal" class="text-2xl font-black text-slate-900">₹25</strong></div><div class="flex justify-between items-center text-xs text-slate-500 mt-4"><span>পেমেন্ট পদ্ধতি</span><strong id="rkFinalPayment" class="text-slate-800">Cash on Delivery</strong></div><p class="text-[10px] leading-relaxed text-slate-400 mt-3"><i class="fa-solid fa-lock mr-1"></i> Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।</p></section>
    <section class="rk-final-card rk-final-wide"><button type="button" id="rkFinalContinueButton" class="rk-final-continue" onclick="confirmFinalCheckout()"><i class="fa-solid fa-bag-shopping"></i><span>Continue</span><i class="fa-solid fa-arrow-right"></i></button><p class="text-center text-[10px] text-slate-400 mt-3">আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান</p></section>
   </main>
  </div>
@@ -1231,6 +1241,10 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
                 <div class="flex justify-between text-gray-600">
                     <span>খাবারের দাম:</span>
                     <span id="subtotalPrice" class="font-semibold text-gray-800">₹0</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                    <span>ডেলিভারি দূরত্ব:</span>
+                    <span id="rkCartDistance" class="font-semibold text-gray-800">— km</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
                     <span>ডেলিভারি চার্জ:</span>
@@ -2973,6 +2987,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
      map.setView(point,16);
    }
    setStatus(`লোকেশন সেট হয়েছে: ${locationState.lat.toFixed(6)}, ${locationState.lng.toFixed(6)}${accuracy?` (GPS নির্ভুলতা প্রায় ${Math.round(accuracy)} মিটার)`:''}`);
+   if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.refresh==='function')window.RKFoodieDelivery.refresh();
    return locationState;
  }
  window.rkSetCheckoutCoordinates=saveCoords;
@@ -3263,22 +3278,32 @@ function closeSuccessModal() {
      catch(_){ waWindow=null; }
    }
 
-   // Reuse the location selected in checkout to avoid another slow GPS wait.
-   // If no location exists, request a GPS fix with a shorter timeout.
+   // GPS/map location is optional. If unavailable, a manual distance or base fee is used.
    let customerLat=Number(window.RKCustomerLocation?.lat),customerLng=Number(window.RKCustomerLocation?.lng);
    const coordsValid=()=>Number.isFinite(customerLat)&&Number.isFinite(customerLng)&&customerLat>=-90&&customerLat<=90&&customerLng>=-180&&customerLng<=180&&(customerLat!==0||customerLng!==0);
-   if(!coordsValid()){
-     if(!navigator.geolocation){alert('এই ব্রাউজারে GPS সাপোর্ট নেই। GPS চালু করে HTTPS ওয়েবসাইট থেকে আবার চেষ্টা করুন।');return;}
-     if(!window.isSecureContext&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){alert('GPS ব্যবহারের জন্য ওয়েবসাইটটি HTTPS-এ খুলুন।');return;}
+   const manualDistanceEntered=!!String(document.getElementById('rkManualDistanceKm')?.value||'').trim();
+   if(!coordsValid() && !manualDistanceEntered && navigator.geolocation && (window.isSecureContext||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
      try{
-       const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000,maximumAge:60000}));
+       const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:7000,maximumAge:60000}));
        customerLat=Number(position.coords.latitude);customerLng=Number(position.coords.longitude);
-       if(!coordsValid())throw new Error('GPS coordinates are invalid');
-       if(typeof window.rkSetCheckoutCoordinates==='function')window.rkSetCheckoutCoordinates(customerLat,customerLng,'gps',Number(position.coords.accuracy)||null);
-       const gps=window.RKCustomerLocation||(window.RKCustomerLocation={});gps.lat=customerLat;gps.lng=customerLng;gps.source='gps';gps.accuracy=Number(position.coords.accuracy)||null;
-     }catch(gpsError){alert('আপনার GPS লোকেশন পাওয়া যায়নি। Location permission Allow করে আবার অর্ডার করুন।');if(typeof window.toggleCart==='function')window.toggleCart(true);return;}
+       if(coordsValid()){
+         if(typeof window.rkSetCheckoutCoordinates==='function')window.rkSetCheckoutCoordinates(customerLat,customerLng,'gps',Number(position.coords.accuracy)||null);
+         const gps=window.RKCustomerLocation||(window.RKCustomerLocation={});gps.lat=customerLat;gps.lng=customerLng;gps.source='gps';gps.accuracy=Number(position.coords.accuracy)||null;
+       }
+     }catch(gpsError){console.info('RK Foodie: GPS unavailable; using manual distance or base fee.',gpsError?.message||gpsError);}
    }
-   if(!coordsValid()){alert('সঠিক GPS লোকেশন ছাড়া অর্ডার করা যাবে না।');return;}
+   const deliveryQuote=window.RKFoodieDelivery
+     ? window.RKFoodieDelivery.getQuote(coordsValid()?customerLat:null,coordsValid()?customerLng:null)
+     : {distanceKm:null,fee:25,available:true,minimumOrder:0,source:'base'};
+   const previewSubtotal=activeCart.reduce((sum,item)=>sum+(Math.max(0,Number(item.price)||0)*Math.max(1,Number(item.quantity)||1)),0);
+   if(!deliveryQuote.available){
+     alert(`দুঃখিত! সর্বোচ্চ ডেলিভারি দূরত্ব ${window.RKFoodieDelivery.config.MAX_DELIVERY_KM} km। আপনার দূরত্ব ${deliveryQuote.distanceKm.toFixed(2)} km, তাই এই ঠিকানায় ডেলিভারি সম্ভব নয়।`);
+     return;
+   }
+   if(deliveryQuote.distanceKm!==null && deliveryQuote.distanceKm>=window.RKFoodieDelivery.config.MIN_ORDER_DISTANCE_KM && previewSubtotal<window.RKFoodieDelivery.config.MIN_ORDER_VALUE){
+     alert(`এই দূরত্বে (${deliveryQuote.distanceKm.toFixed(2)} km) ডেলিভারির জন্য খাবারের ন্যূনতম অর্ডার ${money(window.RKFoodieDelivery.config.MIN_ORDER_VALUE)}। আপনার খাবারের দাম ${money(previewSubtotal)}।`);
+     return;
+   }
 
    window.rkOrderSubmitting=true;
    const submitButtons=[...document.querySelectorAll('[onclick*="submitOrderViaWhatsApp"]')];
@@ -3286,7 +3311,8 @@ function closeSuccessModal() {
    try{
      const cartItems=activeCart.map(i=>({id:String(i.id??''),title:String(i.title||'Food item'),restaurant:String(i.restaurant||''),category:String(i.category||''),price:Math.max(0,Number(i.price)||0),quantity:Math.max(1,Number(i.quantity)||1),image:String(i.image||'')}));
      const foodSubtotal=cartItems.reduce((sum,i)=>sum+i.price*i.quantity,0);
-     const deliveryFee=25;
+     const deliveryFee=deliveryQuote.fee;
+     const distanceKm=deliveryQuote.distanceKm;
      const grandTotal=foodSubtotal+deliveryFee;
      const orderNumber='RK-'+Date.now().toString().slice(-8);
      const orderId=(window.crypto&&typeof window.crypto.randomUUID==='function')?window.crypto.randomUUID():('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)}));
@@ -3294,7 +3320,7 @@ function closeSuccessModal() {
      const trackingToken=(window.crypto&&window.crypto.getRandomValues?Array.from(window.crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join(''):(String(Date.now())+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))).slice(0,48);
      const pinBytes=new Uint16Array(1);if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(pinBytes);
      const deliveryPin=String(1000+(window.crypto&&window.crypto.getRandomValues?(pinBytes[0]%9000):Math.floor(Math.random()*9000)));
-     const orderPayload={id:orderId,order_number:orderNumber,tracking_token:trackingToken,customer_name:name,phone,address,payment_method:paymentMethod,items:cartItems.map(({image,...i})=>i),total:grandTotal,status:'pending',customer_lat:customerLat,customer_lng:customerLng,delivery_pin:deliveryPin};
+     const orderPayload={id:orderId,order_number:orderNumber,tracking_token:trackingToken,customer_name:name,phone,address,payment_method:paymentMethod,items:cartItems.map(({image,...i})=>i),total:grandTotal,status:'pending',customer_lat:coordsValid()?customerLat:null,customer_lng:coordsValid()?customerLng:null,food_subtotal:foodSubtotal,delivery_fee:deliveryFee,distance_km:distanceKm,delivery_pin:deliveryPin};
      const historyOrder={...orderPayload,food_subtotal:foodSubtotal,delivery_fee:deliveryFee,total:grandTotal,items:cartItems,created_at:createdAt.toISOString(),estimated_delivery_at:etaAt.getTime(),estimated_delivery_text:etaAt.toLocaleTimeString('bn-IN',{hour:'2-digit',minute:'2-digit'}),sync_status:'pending'};
 
      // IMPORTANT: Supabase insert must succeed before WhatsApp is opened or order is confirmed.
@@ -3305,7 +3331,7 @@ function closeSuccessModal() {
      const historySaved=saveHistory(historyOrder);
      if(!historySaved)console.warn('RK Foodie: order is saved in Supabase, but local order history could not be saved.');
 
-     let message=`🛒 *নতুন ফুড অর্ডার - RK Foodie (লাভপুর)*\n🧾 *অর্ডার নম্বর:* ${orderNumber}\n👤 *নাম:* ${name}\n*যোগাযোগ নম্বর:* ${phone}\n📍 *ডেলিভারি ঠিকানা:* ${address}\n🗺️ *GPS:* ${customerLat.toFixed(7)}, ${customerLng.toFixed(7)}\n💳 *পেমেন্ট:* ${paymentMethod}\n⏱️ *আনুমানিক ডেলিভারি:* ${historyOrder.estimated_delivery_text}\n------------------------------\n🍽️ *অর্ডারের তালিকা:*\n`;
+     let message=`🛒 *নতুন ফুড অর্ডার - RK Foodie (লাভপুর)*\n🧾 *অর্ডার নম্বর:* ${orderNumber}\n👤 *নাম:* ${name}\n*যোগাযোগ নম্বর:* ${phone}\n📍 *ডেলিভারি ঠিকানা:* ${address}\n🗺️ *ডেলিভারি দূরত্ব:* ${distanceKm===null?'নির্ণয় করা যায়নি':distanceKm.toFixed(2)+' km'}\n📍 *GPS:* ${coordsValid()?customerLat.toFixed(7)+', '+customerLng.toFixed(7):'দেওয়া হয়নি'}\n💳 *পেমেন্ট:* ${paymentMethod}\n⏱️ *আনুমানিক ডেলিভারি:* ${historyOrder.estimated_delivery_text}\n------------------------------\n🍽️ *অর্ডারের তালিকা:*\n`;
      cartItems.forEach((i,n)=>message+=`${n+1}. ${i.title} × ${i.quantity} — ${money(i.price*i.quantity)}\n`);
      message+=`------------------------------\n🍱 *খাবারের দাম:* ${money(foodSubtotal)}\n🛵 *ডেলিভারি চার্জ:* ${money(deliveryFee)}\n💰 *সর্বমোট:* ${money(grandTotal)}\nধন্যবাদ! অর্ডারটি RK Foodie-তে সেভ হয়েছে।`;
      const whatsappUrl=`https://wa.me/919907406500?text=${encodeURIComponent(message)}`;
@@ -4176,6 +4202,78 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 })();
 </script>
 
+
+
+<!-- RK Foodie distance-based delivery pricing -->
+<script id="rk-distance-based-delivery-pricing">
+(function(){
+ 'use strict';
+ const config=window.RKFoodieDeliveryConfig=Object.freeze({
+  BASE_CHARGE:25,FREE_KM:2,PER_KM_CHARGE:8,
+  MIN_ORDER_DISTANCE_KM:5,MIN_ORDER_VALUE:199,
+  MAX_DELIVERY_KM:10,ENFORCE_MAX_RANGE:true,
+  // Approximate Labpur town-centre pickup reference; replace with actual restaurant/pickup coordinates.
+  PICKUP_LAT:23.82,PICKUP_LNG:87.82
+ });
+ const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const valid=(lat,lng)=>Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&(lat!==0||lng!==0);
+ const rad=n=>n*Math.PI/180;
+ function haversineKm(aLat,aLng,bLat,bLng){
+  const R=6371,dLat=rad(bLat-aLat),dLng=rad(bLng-aLng);
+  const h=Math.sin(dLat/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(Math.min(1,h)));
+ }
+ function getQuote(lat,lng){
+  const manual=document.getElementById('rkManualDistanceKm');
+  const manualText=manual?String(manual.value||'').trim():'';
+  let distanceKm=null,source='base';
+  if(manualText!==''&&Number.isFinite(Number(manualText))&&Number(manualText)>=0){
+   distanceKm=Number(manualText);source='manual';
+  }else{
+   const loc=window.RKCustomerLocation||{};
+   const aLat=Number.isFinite(lat)?lat:Number(loc.lat),aLng=Number.isFinite(lng)?lng:Number(loc.lng);
+   if(valid(aLat,aLng)&&valid(config.PICKUP_LAT,config.PICKUP_LNG)){
+    distanceKm=haversineKm(config.PICKUP_LAT,config.PICKUP_LNG,aLat,aLng);source='gps';
+   }
+  }
+  const fee=distanceKm===null?config.BASE_CHARGE:
+   config.BASE_CHARGE+Math.ceil(Math.max(0,distanceKm-config.FREE_KM))*config.PER_KM_CHARGE;
+  const available=!(config.ENFORCE_MAX_RANGE&&distanceKm!==null&&distanceKm>config.MAX_DELIVERY_KM);
+  return {distanceKm,fee,available,source,minimumOrder:distanceKm!==null&&distanceKm>=config.MIN_ORDER_DISTANCE_KM?config.MIN_ORDER_VALUE:0};
+ }
+ function getCart(){return typeof cart!=='undefined'&&Array.isArray(cart)?cart:[];}
+ function refresh(){
+  const q=getQuote(),items=getCart(),subtotal=items.reduce((a,i)=>a+(Math.max(0,Number(i.price)||0)*Math.max(1,Number(i.quantity)||1)),0),total=subtotal+q.fee;
+  const d=q.distanceKm===null?'— km':q.distanceKm.toFixed(2)+' km';
+  const cd=document.getElementById('rkCartDistance'),cf=document.getElementById('rkCartDeliveryFee'),ct=document.getElementById('grandTotalPrice');
+  if(cd)cd.textContent=d;if(cf)cf.textContent=money(q.fee);if(ct)ct.textContent=money(total);
+  const fd=document.getElementById('rkFinalDistance'),ff=document.getElementById('rkFinalDeliveryFee'),ft=document.getElementById('rkFinalTotal'),fs=document.getElementById('rkFinalFoodSubtotal');
+  if(fd)fd.textContent=q.distanceKm===null?'দূরত্ব অজানা · বেস চার্জ':d;
+  if(ff)ff.textContent=money(q.fee);if(ft)ft.textContent=money(total);if(fs)fs.textContent=money(subtotal);
+  const status=document.getElementById('rkDeliveryDistanceStatus');
+  if(status){
+   if(!q.available)status.textContent=`ডেলিভারি উপলব্ধ নয়: সর্বোচ্চ ${config.MAX_DELIVERY_KM} km, আপনার দূরত্ব ${q.distanceKm.toFixed(2)} km।`;
+   else if(q.minimumOrder&&subtotal<q.minimumOrder)status.textContent=`${q.distanceKm.toFixed(2)} km দূরত্বে ন্যূনতম খাবারের অর্ডার ${money(q.minimumOrder)}। বর্তমান খাবারের দাম ${money(subtotal)}।`;
+   else if(q.distanceKm===null)status.textContent=`দূরত্ব নির্ণয় করা যায়নি। ডিফল্ট বেস চার্জ ${money(config.BASE_CHARGE)} প্রযোজ্য হবে।`;
+   else status.textContent=`দূরত্ব ${d} · ডেলিভারি চার্জ ${money(q.fee)} (${q.source==='manual'?'ম্যানুয়াল':'GPS/ম্যাপ পিন'})।`;
+  }
+  return q;
+ }
+ window.RKFoodieDelivery={config,getQuote,haversineKm,refresh};
+ const oldUpdate=window.updateCartUI;
+ if(typeof oldUpdate==='function')window.updateCartUI=function(){const r=oldUpdate.apply(this,arguments);refresh();return r;};
+ const oldCoords=window.rkSetCheckoutCoordinates;
+ if(typeof oldCoords==='function')window.rkSetCheckoutCoordinates=function(){const r=oldCoords.apply(this,arguments);refresh();return r;};
+ const oldRender=window.renderRKFinalCheckout;
+ if(typeof oldRender==='function')window.renderRKFinalCheckout=function(){const r=oldRender.apply(this,arguments);refresh();return r;};
+ const oldOpen=window.openFinalCheckout;
+ if(typeof oldOpen==='function')window.openFinalCheckout=function(){const r=oldOpen.apply(this,arguments);refresh();return r;};
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='rkManualDistanceKm')refresh();});
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='rkManualDistanceKm')refresh();});
+ document.addEventListener('DOMContentLoaded',refresh);
+ refresh();
+})();
+</script>
 
 </body>
 </html>
