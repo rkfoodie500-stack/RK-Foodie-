@@ -1208,10 +1208,14 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 <textarea id="custAddress" name="customer_address" required rows="3" maxlength="500" autocomplete="street-address"></textarea>
 
 <!-- Use Current Location Button -->
-<button type="button" id="getCurrentLocationBtn" onclick="fetchCurrentLocation()" class="w-full my-2 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition shadow-sm">
-    <i class="fa-solid fa-location-crosshairs text-base"></i>
-    <span>📍 আমার বর্তমান জিপিএস লোকেশন ব্যবহার করুন</span>
-</button>
+<div class="w-full my-2 grid grid-cols-2 gap-2">
+  <button type="button" id="getCurrentLocationBtn" onclick="fetchCurrentLocation()" class="min-w-0 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition shadow-sm">
+    <i class="fa-solid fa-location-crosshairs text-sm"></i><span>My location</span>
+  </button>
+  <button type="button" id="rkSaveLocationBtn" class="min-w-0 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border border-emerald-600 bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition shadow-sm">
+    <i class="fa-solid fa-bookmark text-sm"></i><span>Save location</span>
+  </button>
+</div>
 <div class="rk-gps-card mt-3">
   <div class="flex items-center justify-between gap-2 mb-2">
     <strong class="text-xs font-extrabold text-slate-800">🗺️ ডেলিভারি লোকেশন ঠিক করুন</strong>
@@ -4334,6 +4338,55 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
  document.addEventListener('change',e=>{if(e.target&&e.target.id==='rkManualDistanceKm')refresh();});
  document.addEventListener('DOMContentLoaded',refresh);
  refresh();
+})();
+</script>
+
+
+<!-- RK Foodie: save typed delivery address and pin its geocoded coordinates -->
+<style id="rk-save-location-ui-style">
+#getCurrentLocationBtn span,#rkSaveLocationBtn span{white-space:nowrap;font-size:12px}
+@media(max-width:360px){#getCurrentLocationBtn span,#rkSaveLocationBtn span{font-size:11px}}
+</style>
+<script id="rk-save-location-geocoding">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const saveBtn=$('rkSaveLocationBtn');
+ if(!saveBtn)return;
+ const setMessage=(msg)=>{const el=$('rkLocationStatus');if(el)el.textContent=msg;};
+ const escText=v=>String(v||'').trim();
+ saveBtn.addEventListener('click',async function(){
+   const address=escText($('custAddress')&&$('custAddress').value);
+   if(!address){setMessage('প্রথমে ডেলিভারির ঠিকানা লিখুন, তারপর Save location চাপুন।');$('custAddress')?.focus();return;}
+   const old=saveBtn.innerHTML;saveBtn.disabled=true;
+   saveBtn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>Saving...</span>';
+   setMessage('আপনার ঠিকানা থেকে ম্যাপের অবস্থান খোঁজা হচ্ছে…');
+   try{
+     if(typeof window.rkEnsureCheckoutMap==='function')await window.rkEnsureCheckoutMap();
+     const query=/west bengal|পশ্চিমবঙ্গ/i.test(address)?address:(address+', Birbhum, West Bengal, India');
+     const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=in&q='+encodeURIComponent(query);
+     const response=await fetch(url,{headers:{'Accept':'application/json'}});
+     if(!response.ok)throw new Error('ঠিকানা খোঁজার সার্ভিসে সংযোগ করা যায়নি।');
+     const results=await response.json();
+     if(!Array.isArray(results)||!results.length){
+       setMessage('এই ঠিকানাটি ম্যাপে খুঁজে পাওয়া যায়নি। গ্রামের নাম/পোস্ট অফিস/পিনকোড যোগ করে আবার চেষ্টা করুন, অথবা ম্যাপে নীল পিনটি হাতে সঠিক জায়গায় বসান।');
+       return;
+     }
+     const result=results[0],lat=Number(result.lat),lng=Number(result.lon);
+     if(!Number.isFinite(lat)||!Number.isFinite(lng))throw new Error('ঠিকানার সঠিক কো-অর্ডিনেট পাওয়া যায়নি।');
+     if(typeof window.rkSetCheckoutCoordinates!=='function')throw new Error('ম্যাপ লোকেশন ব্যবস্থা প্রস্তুত নয়।');
+     window.rkSetCheckoutCoordinates(lat,lng,'address-save',null);
+     const place=$('rkSelectedPlaceName');
+     if(place)place.textContent=escText(result.display_name)||address;
+     const addressBox=$('custAddress');
+     if(addressBox){addressBox.value=address;addressBox.dispatchEvent(new Event('input',{bubbles:true}));addressBox.dispatchEvent(new Event('change',{bubbles:true}));}
+     if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.refresh==='function')window.RKFoodieDelivery.refresh();
+     setMessage('ঠিকানা সেভ হয়েছে। নীল পিনটি পাওয়া কো-অর্ডিনেটে বসানো হয়েছে। দোকান থেকে দূরত্ব ও ডেলিভারি চার্জ আপডেট হয়েছে।');
+   }catch(error){
+     console.warn('RK Foodie Save location:',error);
+     setMessage((error&&error.message?error.message:'লোকেশন সেভ করা যায়নি।')+' ঠিকানা যাচাই করে আবার চেষ্টা করুন।');
+   }finally{saveBtn.disabled=false;saveBtn.innerHTML=old;}
+ });
 })();
 </script>
 
