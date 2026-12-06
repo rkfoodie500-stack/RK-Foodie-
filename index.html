@@ -2967,6 +2967,39 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
    const el=$('rkLocationStatus');
    if(el)el.textContent=message;
  }
+ let geocodeRequest=0;
+ function formatPlace(data){
+   const a=data&&data.address||{};
+   const locality=a.neighbourhood||a.residential||a.hamlet||a.village||a.suburb||a.town||a.city||a.county;
+   const road=a.road||a.pedestrian||a.footway||a.path;
+   const parts=[a.amenity||a.shop||a.building,road,locality,a.postcode,a.state].filter(Boolean);
+   return [...new Set(parts.map(v=>String(v).trim()).filter(Boolean))].join(', ')||(data&&data.name)||(data&&data.display_name)||'';
+ }
+ async function showPlaceName(lat,lng,source){
+   const request=++geocodeRequest,btn=$('getCurrentLocationBtn'),span=btn&&btn.querySelector('span');
+   if(span)span.textContent='📍 এলাকার নাম খোঁজা হচ্ছে...';
+   try{
+     const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`;
+     const response=await fetch(url,{headers:{'Accept':'application/json','Accept-Language':'bn,en'}});
+     if(!response.ok)throw new Error('Reverse geocoding failed');
+     const data=await response.json();if(request!==geocodeRequest)return;
+     const place=formatPlace(data);
+     if(place){
+       if(span)span.textContent=`📍 ${place}`;
+       setStatus(`আপনার লোকেশন: ${place} · GPS পয়েন্ট: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`);
+       const addressBox=$('custAddress');
+       if(source==='gps'&&addressBox){addressBox.value=place;addressBox.dispatchEvent(new Event('input',{bubbles:true}));addressBox.dispatchEvent(new Event('change',{bubbles:true}));}
+     }else{
+       if(span)span.textContent='📍 GPS লোকেশন ব্যবহার করুন';
+       setStatus(`এলাকার নাম ম্যাপে পাওয়া যায়নি। সঠিক GPS পয়েন্ট সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
+     }
+   }catch(error){
+     if(request!==geocodeRequest)return;
+     if(span)span.textContent='📍 GPS লোকেশন ব্যবহার করুন';
+     setStatus(`এলাকার নাম লোড হয়নি, তবে GPS পয়েন্ট সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
+     console.warn('RK Foodie reverse geocoding unavailable:',error);
+   }
+ }
  function validCoords(lat,lng){
    return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
  }
@@ -2988,6 +3021,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
    }
    setStatus(`লোকেশন সেট হয়েছে: ${locationState.lat.toFixed(6)}, ${locationState.lng.toFixed(6)}${accuracy?` (GPS নির্ভুলতা প্রায় ${Math.round(accuracy)} মিটার)`:''}`);
    if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.refresh==='function')window.RKFoodieDelivery.refresh();
+   if(source==='gps'||source==='map-click'||source==='map-drag')showPlaceName(locationState.lat,locationState.lng,source);
    return locationState;
  }
  window.rkSetCheckoutCoordinates=saveCoords;
@@ -3038,24 +3072,11 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
      const {latitude,longitude,accuracy}=position.coords;
      await initMap();
      saveCoords(latitude,longitude,'gps',accuracy);
-     // Reverse-geocode for a readable delivery address; coordinates remain the source of truth.
-     const addressBox=$('custAddress');
-     try{
-       const response=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&zoom=18&addressdetails=1`,{
-         headers:{'Accept':'application/json','Accept-Language':'bn,en'}
-       });
-       if(response.ok){
-         const data=await response.json(),a=data.address||{};
-         const parts=[a.amenity||a.shop||a.building,a.house_number&&a.road?`${a.house_number} ${a.road}`:(a.road||a.pedestrian),a.neighbourhood||a.residential||a.suburb||a.hamlet,a.village||a.town||a.city||a.county,a.state,a.postcode].filter(Boolean);
-         const text=[...new Set(parts.map(v=>String(v).trim()).filter(Boolean))].join(', ');
-         if(addressBox&&text){addressBox.value=text;addressBox.dispatchEvent(new Event('input',{bubbles:true}));addressBox.dispatchEvent(new Event('change',{bubbles:true}));}
-       }
-     }catch(error){console.warn('RK Foodie reverse geocoding unavailable:',error);}
-     setStatus(`GPS লোকেশন সেভ হয়েছে: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}. প্রয়োজনে ম্যাপে পিনটি টেনে ঠিক করুন।`);
+     setStatus(`GPS লোকেশন সেভ হয়েছে: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}. এলাকার নাম খোঁজা হচ্ছে...`);
    }catch(error){
      const messages={1:'লোকেশন অনুমতি দেওয়া হয়নি। ব্রাউজারের Location permission Allow করুন।',2:'GPS লোকেশন পাওয়া যায়নি। Location চালু করে আবার চেষ্টা করুন।',3:'GPS পেতে সময় শেষ হয়েছে। আবার চেষ্টা করুন।'};
      setStatus(messages[error.code]||'GPS লোকেশন নেওয়া যায়নি। ম্যাপে ট্যাপ করে লোকেশন সেট করতে পারেন।');
-   }finally{if(btn){btn.disabled=false;btn.innerHTML=old;}}
+   }finally{if(btn){btn.disabled=false;if(!locationState||locationState.source!=='gps')btn.innerHTML=old;}}
  };
  window.rkEnsureCheckoutMap=initMap;
  document.addEventListener('DOMContentLoaded',()=>{const drawer=$('cartDrawer');if(drawer){const observer=new MutationObserver(()=>{if(drawer.classList.contains('drawer-open'))initMap()});observer.observe(drawer,{attributes:true,attributeFilter:['class']});}});
