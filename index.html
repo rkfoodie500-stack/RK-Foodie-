@@ -2980,7 +2980,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
  'use strict';
  const $=id=>document.getElementById(id);
  const DEFAULT_CENTER=[23.82,87.82]; // Initial view only; this is not saved as a customer location.
- let map=null,marker=null,leafletPromise=null;
+ let map=null,marker=null,leafletPromise=null,mapRKVillageLayer=null,mapRKVillages=[];
  const locationState={lat:null,lng:null,accuracy:null,source:null};
  window.RKCustomerLocation=locationState;
 
@@ -2989,54 +2989,43 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
    if(el)el.textContent=message;
  }
  let geocodeRequest=0;
- function formatPlace(data){
-   const a=data&&data.address||{};
-   const locality=a.neighbourhood||a.residential||a.hamlet||a.village||a.suburb||a.town||a.city||a.county;
-   const road=a.road||a.pedestrian||a.footway||a.path;
-   const parts=[a.amenity||a.shop||a.building,road,locality,a.postcode,a.state].filter(Boolean);
-   return [...new Set(parts.map(v=>String(v).trim()).filter(Boolean))].join(', ')||(data&&data.name)||(data&&data.display_name)||'';
+ function distanceBetweenMeters(lat1,lng1,lat2,lng2){
+   const rad=n=>n*Math.PI/180,R=6371000,dLat=rad(lat2-lat1),dLng=rad(lng2-lng1);
+   const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLng/2)**2;
+   return 2*R*Math.asin(Math.sqrt(Math.min(1,a)));
+ }
+ function findNearestMapRKPlace(lat,lng){
+   let nearest=null,best=Infinity;
+   for(const row of mapRKVillages){
+     const name=String(row.village_name||'').trim(),vLat=Number(row.latitude),vLng=Number(row.longitude);
+     if(!name||!Number.isFinite(vLat)||!Number.isFinite(vLng))continue;
+     const distance=distanceBetweenMeters(lat,lng,vLat,vLng);
+     if(distance<best){best=distance;nearest={name,distance,lat:vLat,lng:vLng,type:row.locality_type||'village'};}
+   }
+   // Only use a nearby name from MAP RK. Never substitute a generic town/postcode address.
+   return nearest&&nearest.distance<=2500?nearest:null;
  }
  async function showPlaceName(lat,lng,source){
-   const request=++geocodeRequest,btn=$('getCurrentLocationBtn'),span=btn&&btn.querySelector('span');
-   const placeEl=$('rkSelectedPlaceName');
-   if(span)span.textContent='📍 এলাকার নাম খোঁজা হচ্ছে...';
-   if(placeEl)placeEl.textContent='এলাকার নাম খোঁজা হচ্ছে...';
-   try{
-     // First ask for detailed address; if a small village/path has no detail,
-     // ask again at village/town level to retrieve the nearest named locality.
-     const getReverse=async zoom=>{
-       const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=${zoom}&addressdetails=1&accept-language=bn,en`;
-       const response=await fetch(url,{headers:{'Accept':'application/json'}});
-       if(!response.ok)throw new Error('Reverse geocoding failed');
-       return response.json();
-     };
-     let data=await getReverse(18);if(request!==geocodeRequest)return;
-     let place=formatPlace(data);
-     if(!place || place===data.display_name){
-       const broader=await getReverse(14);if(request!==geocodeRequest)return;
-       const broadPlace=formatPlace(broader);if(broadPlace) {data=broader;place=broadPlace;}
+   const request=++geocodeRequest,placeEl=$('rkSelectedPlaceName');
+   if(placeEl)placeEl.textContent='ম্যাপের কাছের এলাকার নাম খোঁজা হচ্ছে…';
+   // Wait briefly for the MAP RK village list if the customer taps GPS before it finishes loading.
+   if(!mapRKVillages.length){
+     for(let i=0;i<20&&!mapRKVillages.length;i++)await new Promise(resolve=>setTimeout(resolve,250));
+   }
+   if(request!==geocodeRequest)return;
+   const nearest=findNearestMapRKPlace(Number(lat),Number(lng));
+   const addressBox=$('custAddress');
+   if(nearest){
+     if(placeEl)placeEl.textContent=nearest.name;
+     if(addressBox&&['gps','map-click','map-drag'].includes(source)){
+       addressBox.value=nearest.name;
+       addressBox.dispatchEvent(new Event('input',{bubbles:true}));
+       addressBox.dispatchEvent(new Event('change',{bubbles:true}));
      }
-     if(place){
-       if(span)span.textContent=`📍 ${place}`;
-       if(placeEl)placeEl.textContent=place;
-       setStatus(`আপনার নির্বাচিত এলাকা: ${place} · GPS পয়েন্ট: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`);
-       const addressBox=$('custAddress');
-       if(addressBox && ['gps','map-click','map-drag'].includes(source)){
-         addressBox.value=place;
-         addressBox.dispatchEvent(new Event('input',{bubbles:true}));
-         addressBox.dispatchEvent(new Event('change',{bubbles:true}));
-       }
-     }else{
-       if(span)span.textContent='📍 GPS লোকেশন ব্যবহার করুন';
-       if(placeEl)placeEl.textContent='এলাকার নাম পাওয়া যায়নি — ঠিকানা নিজে লিখুন';
-       setStatus(`এলাকার নাম পাওয়া যায়নি। GPS পিন ও কো-অর্ডিনেট সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
-     }
-   }catch(error){
-     if(request!==geocodeRequest)return;
-     if(span)span.textContent='📍 GPS লোকেশন ব্যবহার করুন';
-     if(placeEl)placeEl.textContent='এলাকার নাম লোড হয়নি — ঠিকানা নিজে লিখুন';
-     setStatus(`এলাকার নাম লোড হয়নি, তবে GPS পিন সেভ আছে: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}।`);
-     console.warn('RK Foodie reverse geocoding unavailable:',error);
+     setStatus(`MAP RK এলাকার নাম: ${nearest.name} · নিকটতম ম্যাপ-লেবেল ${Math.round(nearest.distance)} মিটার দূরে`);
+   }else{
+     if(placeEl)placeEl.textContent='কাছাকাছি MAP RK এলাকার নাম পাওয়া যায়নি';
+     setStatus('GPS পয়েন্ট পাওয়া গেছে, কিন্তু ২.৫ কিমির মধ্যে MAP RK-এর কোনো এলাকার নাম নেই। ম্যাপে নীল পিনটি ঠিক জায়গায় সরিয়ে দিন বা ঠিকানা লিখুন।');
    }
  }
  function updateSelectedLocationInfo(){
@@ -3101,12 +3090,11 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
        // Only its public publishable key is used here; never put a service_role/secret key in this file.
        const MAP_RK_URL='https://rswqrljemdeasievydfv.supabase.co';
        const MAP_RK_PUBLIC_KEY='sb_publishable_vbbl4wjAcXa66yFNvjofqw_JP-cL79k';
-       const mapRKVillageLayer=L.layerGroup();
-       let mapRKVillagesLoaded=false;
+       mapRKVillageLayer=L.layerGroup();
        const mapRKEsc=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
        const updateMapRKLabelVisibility=()=>{
          const zoom=map.getZoom();
-         if(zoom>=14){
+         if(zoom>=13){
            if(!map.hasLayer(mapRKVillageLayer))mapRKVillageLayer.addTo(map);
            mapRKVillageLayer.eachLayer(layer=>{
              const tooltip=layer.getTooltip();
@@ -3134,7 +3122,8 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
            if(!response.ok)throw new Error('MAP RK Supabase HTTP '+response.status);
            const rows=await response.json();
            if(!Array.isArray(rows))throw new Error('MAP RK returned an invalid village list');
-           for(const village of rows){
+           mapRKVillages=rows.filter(v=>v&&v.village_name&&Number.isFinite(Number(v.latitude))&&Number.isFinite(Number(v.longitude)));
+           for(const village of mapRKVillages){
              if(!village.village_name||village.latitude==null||village.longitude==null)continue;
              const lat=Number(village.latitude),lng=Number(village.longitude);
              if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180)continue;
@@ -3147,7 +3136,6 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
              marker.bindPopup('<b>'+mapRKEsc(name)+'</b><br><small>MAP RK · লাভপুর</small>');
              marker.addTo(mapRKVillageLayer);
            }
-           mapRKVillagesLoaded=true;
            updateMapRKLabelVisibility();
            console.info('MAP RK village labels loaded:',mapRKVillageLayer.getLayers().length);
          }catch(error){
@@ -3170,8 +3158,8 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
      setStatus('GPS ব্যবহারের জন্য ওয়েবসাইটটি HTTPS-এ খুলুন।');return;
    }
    const old=btn?btn.innerHTML:'';
-   if(btn){btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>GPS লোকেশন নেওয়া হচ্ছে...</span>';}
-   setStatus('আপনার ব্রাউজারের GPS অনুমতির অপেক্ষায়…');
+   if(btn){btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin text-sm"></i><span>My location</span>';}
+   setStatus('GPS অবস্থান নেওয়া হচ্ছে…');
    try{
      const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{
        enableHighAccuracy:true,timeout:25000,maximumAge:0
@@ -3179,11 +3167,11 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
      const {latitude,longitude,accuracy}=position.coords;
      await initMap();
      saveCoords(latitude,longitude,'gps',accuracy);
-     setStatus(`GPS লোকেশন সেভ হয়েছে: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}. এলাকার নাম খোঁজা হচ্ছে...`);
+     setStatus('GPS পয়েন্ট পাওয়া গেছে · MAP RK থেকে কাছের এলাকার নাম নেওয়া হচ্ছে…');
    }catch(error){
      const messages={1:'লোকেশন অনুমতি দেওয়া হয়নি। ব্রাউজারের Location permission Allow করুন।',2:'GPS লোকেশন পাওয়া যায়নি। Location চালু করে আবার চেষ্টা করুন।',3:'GPS পেতে সময় শেষ হয়েছে। আবার চেষ্টা করুন।'};
      setStatus(messages[error.code]||'GPS লোকেশন নেওয়া যায়নি। ম্যাপে ট্যাপ করে লোকেশন সেট করতে পারেন।');
-   }finally{if(btn){btn.disabled=false;if(!locationState||locationState.source!=='gps')btn.innerHTML=old;}}
+   }finally{if(btn){btn.disabled=false;btn.innerHTML=old||'<i class="fa-solid fa-location-crosshairs text-sm"></i><span>My location</span>';}}
  };
  window.rkEnsureCheckoutMap=initMap;
  document.addEventListener('DOMContentLoaded',()=>{const drawer=$('cartDrawer');if(drawer){const observer=new MutationObserver(()=>{if(drawer.classList.contains('drawer-open'))initMap()});observer.observe(drawer,{attributes:true,attributeFilter:['class']});}});
