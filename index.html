@@ -816,7 +816,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   </div>
 
     <!-- RK Foodie Customer Login Gate. Google sign-in only. -->
-    <section id="rkCustomerGate" aria-label="RK Foodie customer account">
+    <section id="rkCustomerGate" aria-label="RK Foodie customer account" hidden>
       <div class="rk-shell"><div class="rk-panel">
         <div class="rk-brand"><div class="rk-brand-mark"><img src="assets/image-1.webp" alt="RK Foodie chef logo"></div><div><h1>RK Foodie</h1><p>Good food, delivered with care</p></div></div>
         <aside class="rk-hero" aria-label="RK Foodie welcome illustration">
@@ -2274,6 +2274,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   let profile = {};
   let profileLoadGeneration = 0;
   let nativeGoogleSignInPending = false;
+  let holdStartupCover = true;
 
   function profileStorageKey(userId = currentUser && currentUser.id) {
     return userId ? PROFILE_KEY_PREFIX + userId : LEGACY_GUEST_KEY;
@@ -2383,6 +2384,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
     });
   }
   function hideStartupCover() {
+    if (holdStartupCover) return;
     const cover = $('rkStartupCover');
     if (cover) cover.hidden = true;
   }
@@ -2663,18 +2665,34 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   updateProfileCards();
   fillProfileForm();
 
-  // Restore the real Supabase session before revealing the customer login gate.
-  // Supabase may emit INITIAL_SESSION just after getSession() first returns null;
-  // waiting for that event prevents a saved Google session from briefly showing Login.
+  // Keep the startup cover visible while the persisted Supabase session is restored.
+  // The login gate starts hidden in the HTML so it cannot flash underneath the cover.
   (async function restoreGoogleSession() {
+    const startupStartedAt = Date.now();
+    const MIN_STARTUP_MS = 5500;
+    const AUTH_CHECK_WINDOW_MS = 6500;
     const auth = authClient();
+
+    const waitForMinimumStartup = async () => {
+      const remaining = MIN_STARTUP_MS - (Date.now() - startupStartedAt);
+      if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
+    };
+    const waitWithTimeout = (promise, ms) => Promise.race([
+      Promise.resolve(promise),
+      new Promise(resolve => setTimeout(() => resolve(undefined), ms))
+    ]);
+
     if (!auth || typeof auth.getSession !== 'function') {
+      await waitForMinimumStartup();
+      holdStartupCover = false;
       showCustomerGate();
       return;
     }
 
     let resolveInitialAuthState;
     let initialAuthStateReceived = false;
+    let startupResolutionComplete = false;
+    let startupResolvedUserId = null;
     const initialAuthStatePromise = new Promise(resolve => {
       resolveInitialAuthState = session => {
         if (initialAuthStateReceived) return;
@@ -2685,13 +2703,24 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 
     if (typeof auth.onAuthStateChange === 'function') {
       auth.onAuthStateChange((_event, session) => {
-        // INITIAL_SESSION is the authoritative first snapshot from Supabase.
         if (_event === 'INITIAL_SESSION') {
           resolveInitialAuthState(session);
+          // If WebView storage restores later than the first startup window,
+          // still accept that valid session instead of leaving the login gate visible.
+          if (startupResolutionComplete && session && session.user && session.user.id !== startupResolvedUserId) {
+            setTimeout(async () => {
+              try {
+                await activateUser(session.user);
+                startupResolvedUserId = session.user.id;
+              } catch (lateRestoreError) {
+                console.warn('RK Foodie late initial session restore failed:', lateRestoreError);
+              }
+            }, 0);
+          }
           return;
         }
 
-        // Defer Supabase calls out of the auth callback to avoid holding its internal lock.
+        // Run follow-up Supabase work outside the auth callback to avoid its internal lock.
         setTimeout(async () => {
           try {
             if (_event === 'SIGNED_IN' && session && session.user) {
@@ -2704,7 +2733,6 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
             if (session && session.user) {
               await activateUser(session.user);
             } else if (_event === 'SIGNED_OUT') {
-              // Only a confirmed sign-out should clear the signed-in UI.
               profileLoadGeneration++;
               currentUser = null;
               profile = {};
@@ -2713,7 +2741,6 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
             }
           } catch (error) {
             console.error('RK Foodie auth state profile sync failed:', error);
-            // A profile/network callback failure is not proof of sign-out.
           }
         }, 0);
       });
@@ -2721,71 +2748,78 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
       resolveInitialAuthState(null);
     }
 
-    // Keep the startup cover visible while both the persisted session and Supabase's
-    // initial auth event settle. A short grace period handles event ordering differences.
-    const startupFallback = setTimeout(() => {
-      if (!currentUser && $('rkStartupCover') && !$('rkStartupCover').hidden) {
-        console.warn('RK Foodie: session restoration is taking longer than expected.');
-        showCustomerGate();
-      }
-    }, 12000);
-
     try {
-      const firstResult = await auth.getSession();
-      if (firstResult && firstResult.error) throw firstResult.error;
-
-      const initialEventSession = await Promise.race([
-        initialAuthStatePromise,
-        new Promise(resolve => setTimeout(() => resolve(undefined), 1800))
+      // Check the persisted session and Supabase's initial auth snapshot together.
+      // A null result from one source must not overrule a valid session from the other.
+      const firstSessionPromise = auth.getSession();
+      const [firstResult, initialEventSession] = await Promise.all([
+        waitWithTimeout(firstSessionPromise, AUTH_CHECK_WINDOW_MS),
+        waitWithTimeout(initialAuthStatePromise, AUTH_CHECK_WINDOW_MS)
       ]);
-      const session = (initialEventSession && initialEventSession.user)
+
+      let session = (initialEventSession && initialEventSession.user)
         ? initialEventSession
         : (firstResult && firstResult.data && firstResult.data.session) || null;
 
+      // Retry once after the first auth snapshot settles. This catches delayed local
+      // storage restoration/token refresh without briefly showing the Google Login page.
+      if (!session || !session.user) {
+        await new Promise(resolve => setTimeout(resolve, 350));
+        const retryResult = await waitWithTimeout(auth.getSession(), 2500);
+        if (retryResult && retryResult.error) throw retryResult.error;
+        const retrySession = retryResult && retryResult.data && retryResult.data.session;
+        if (retrySession && retrySession.user) session = retrySession;
+      }
+
       if (session && session.user) {
-        clearTimeout(startupFallback);
         await activateUser(session.user);
+        startupResolvedUserId = session.user.id;
+        startupResolutionComplete = true;
+        await waitForMinimumStartup();
+        holdStartupCover = false;
+        hideStartupCover();
         return;
       }
 
-      // If getSession() returned null before INITIAL_SESSION arrived, check once more
-      // after the initial event window before deciding that Google Login is required.
-      const retryResult = await auth.getSession();
-      if (retryResult && retryResult.error) throw retryResult.error;
-      const retrySession = retryResult && retryResult.data && retryResult.data.session;
-      if (retrySession && retrySession.user) {
-        clearTimeout(startupFallback);
-        await activateUser(retrySession.user);
-        return;
-      }
-
-      clearTimeout(startupFallback);
+      startupResolutionComplete = true;
+      await waitForMinimumStartup();
+      holdStartupCover = false;
       showCustomerGate();
     } catch (error) {
       console.error('RK Foodie session restore failed:', error);
-      // A failed refresh/network request is not proof that the user signed out.
-      // Give Supabase's initial snapshot a chance, then retry its locally persisted session.
-      const initialEventSession = await Promise.race([
-        initialAuthStatePromise,
-        new Promise(resolve => setTimeout(() => resolve(undefined), 1800))
-      ]);
-      if (initialEventSession && initialEventSession.user) {
-        clearTimeout(startupFallback);
-        await activateUser(initialEventSession.user);
-        return;
+      // A transient refresh/network error is not, by itself, proof of sign-out.
+      const lateInitialSession = initialAuthStateReceived ? null : await waitWithTimeout(initialAuthStatePromise, 1200);
+      if (lateInitialSession && lateInitialSession.user) {
+        try {
+          await activateUser(lateInitialSession.user);
+          startupResolvedUserId = lateInitialSession.user.id;
+          startupResolutionComplete = true;
+          await waitForMinimumStartup();
+          holdStartupCover = false;
+          hideStartupCover();
+          return;
+        } catch (profileError) {
+          console.warn('RK Foodie profile restore had a temporary issue:', profileError);
+        }
       }
       try {
-        const retry = await auth.getSession();
+        const retry = await waitWithTimeout(auth.getSession(), 2000);
         const retrySession = retry && retry.data && retry.data.session;
         if (retrySession && retrySession.user) {
-          clearTimeout(startupFallback);
           await activateUser(retrySession.user);
+          startupResolvedUserId = retrySession.user.id;
+          startupResolutionComplete = true;
+          await waitForMinimumStartup();
+          holdStartupCover = false;
+          hideStartupCover();
           return;
         }
       } catch (retryError) {
         console.warn('RK Foodie local session retry unavailable:', retryError);
       }
-      clearTimeout(startupFallback);
+      startupResolutionComplete = true;
+      await waitForMinimumStartup();
+      holdStartupCover = false;
       showCustomerGate();
     }
   })();
