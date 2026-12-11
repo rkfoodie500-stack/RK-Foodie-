@@ -641,6 +641,13 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 <style id="rk-checkout-gps-map-styles">
   #rkCheckoutMap{height:245px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #dbe3ee;background:#eef2f7;z-index:1}
+  /* MAP RK labels stay compact in the existing small checkout map. */
+  #rkCheckoutMap .leaflet-tooltip.village-label{white-space:normal!important;max-width:125px;text-align:center;font-family:inherit;font-size:9px;font-weight:800;line-height:1.15;letter-spacing:0;color:#111!important;-webkit-text-stroke:.18px #111;text-shadow:-1.4px -1.4px 2px #fff,1.4px -1.4px 2px #fff,-1.4px 1.4px 2px #fff,1.4px 1.4px 2px #fff,0 0 5px #fff;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;pointer-events:none}
+  #rkCheckoutMap .leaflet-tooltip.village-label:before{display:none}
+  #rkCheckoutMap .village-label.village-village{color:#176b36!important;-webkit-text-stroke:.2px #123d24}
+  #rkCheckoutMap .village-label.village-neighborhood{color:#6633a5!important;-webkit-text-stroke:.2px #32165c}
+  #rkCheckoutMap .village-label.village-basti{color:#a64b08!important;-webkit-text-stroke:.2px #5a2805}
+  #rkCheckoutMap .village-label.village-other{color:#075aa8!important;-webkit-text-stroke:.2px #07345c}
   .rk-gps-card{border:1px solid #dbe5ef;border-radius:15px;padding:12px;background:#f8fafc}
   .rk-gps-status{font-size:11px;line-height:1.55;color:#526176;margin-top:8px}
   body.site-dark .rk-gps-card{background:#111c2c;border-color:#34445b}
@@ -3090,6 +3097,63 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
          maxZoom:19,attribution:'&copy; OpenStreetMap contributors'
        }).addTo(map);
+       // MAP RK village labels: a separate, read-only Supabase project.
+       // Only its public publishable key is used here; never put a service_role/secret key in this file.
+       const MAP_RK_URL='https://rswqrljemdeasievydfv.supabase.co';
+       const MAP_RK_PUBLIC_KEY='sb_publishable_vbbl4wjAcXa66yFNvjofqw_JP-cL79k';
+       const mapRKVillageLayer=L.layerGroup();
+       let mapRKVillagesLoaded=false;
+       const mapRKEsc=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+       const updateMapRKLabelVisibility=()=>{
+         const zoom=map.getZoom();
+         if(zoom>=14){
+           if(!map.hasLayer(mapRKVillageLayer))mapRKVillageLayer.addTo(map);
+           mapRKVillageLayer.eachLayer(layer=>{
+             const tooltip=layer.getTooltip();
+             if(!tooltip)return;
+             const element=tooltip.getElement();
+             tooltip.setOpacity(zoom>=16?1:(zoom>=15?.92:.82));
+             if(element){
+               const length=layer.options._mapRKLabelLength||0;
+               element.style.fontSize=zoom>=16?(length>24?'8px':length>15?'9px':'10px'):(length>24?'7.5px':length>15?'8.5px':'9px');
+               element.style.maxWidth=zoom>=16?'155px':'125px';
+             }
+           });
+         }else if(map.hasLayer(mapRKVillageLayer))map.removeLayer(mapRKVillageLayer);
+       };
+       map.on('zoomend',updateMapRKLabelVisibility);
+       (async()=>{
+         try{
+           const params=new URLSearchParams({select:'village_name,latitude,longitude,locality_type',block_id:'eq.11',latitude:'not.is.null',longitude:'not.is.null',order:'village_name.asc',limit:'500'});
+           const controller=new AbortController();
+           const timeout=setTimeout(()=>controller.abort(),12000);
+           let response;
+           try{
+             response=await fetch(MAP_RK_URL+'/rest/v1/villages?'+params.toString(),{method:'GET',headers:{apikey:MAP_RK_PUBLIC_KEY,Accept:'application/json'},signal:controller.signal,cache:'no-store'});
+           }finally{clearTimeout(timeout)}
+           if(!response.ok)throw new Error('MAP RK Supabase HTTP '+response.status);
+           const rows=await response.json();
+           if(!Array.isArray(rows))throw new Error('MAP RK returned an invalid village list');
+           for(const village of rows){
+             if(!village.village_name||village.latitude==null||village.longitude==null)continue;
+             const lat=Number(village.latitude),lng=Number(village.longitude);
+             if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180)continue;
+             const name=String(village.village_name);
+             const rawType=String(village.locality_type||'village').toLowerCase();
+             const type=['village','neighborhood','basti'].includes(rawType)?rawType:'other';
+             const marker=L.circleMarker([lat,lng],{radius:2,weight:0,opacity:0,fillOpacity:0,interactive:true});
+             marker.options._mapRKLabelLength=name.length;
+             marker.bindTooltip(mapRKEsc(name),{permanent:true,direction:'center',className:'village-label village-'+type,opacity:1});
+             marker.bindPopup('<b>'+mapRKEsc(name)+'</b><br><small>MAP RK · লাভপুর</small>');
+             marker.addTo(mapRKVillageLayer);
+           }
+           mapRKVillagesLoaded=true;
+           updateMapRKLabelVisibility();
+           console.info('MAP RK village labels loaded:',mapRKVillageLayer.getLayers().length);
+         }catch(error){
+           console.warn('MAP RK village labels could not load. Check public-key access and villages SELECT policy:',error);
+         }
+       })();
        map.on('click',event=>{
          saveCoords(event.latlng.lat,event.latlng.lng,'map-click',null);
          setStatus(`ম্যাপ থেকে ডেলিভারি লোকেশন সেট হয়েছে: ${event.latlng.lat.toFixed(6)}, ${event.latlng.lng.toFixed(6)}`);
