@@ -640,6 +640,9 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 <style id="rk-checkout-gps-map-styles">
+  .rk-map-layer-toggle{position:absolute;z-index:1000;top:10px;right:10px;display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(15,23,42,.2)}
+  .rk-map-layer-toggle button{border:1px solid #d1d5db;border-radius:7px;padding:6px 9px;background:#fff;color:#334155;font-size:11px;font-weight:800}
+  .rk-map-layer-toggle button[aria-pressed="true"]{background:#ea580c;color:#fff;border-color:#ea580c}
   #rkCheckoutMap{height:245px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #dbe3ee;background:#eef2f7;z-index:1}
   /* MAP RK labels stay compact in the existing small checkout map. */
   #rkCheckoutMap .leaflet-tooltip.village-label{white-space:normal!important;max-width:125px;text-align:center;font-family:inherit;font-size:9px;font-weight:800;line-height:1.15;letter-spacing:0;color:#111!important;-webkit-text-stroke:.18px #111;text-shadow:-1.4px -1.4px 2px #fff,1.4px -1.4px 2px #fff,-1.4px 1.4px 2px #fff,1.4px 1.4px 2px #fff,0 0 5px #fff;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;pointer-events:none}
@@ -3061,6 +3064,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
    setStatus(`লোকেশন সেট হয়েছে: ${locationState.lat.toFixed(6)}, ${locationState.lng.toFixed(6)}${accuracy?` (GPS নির্ভুলতা প্রায় ${Math.round(accuracy)} মিটার)`:''}`);
    if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.refresh==='function')window.RKFoodieDelivery.refresh();
    if(source==='gps'||source==='map-click'||source==='map-drag')showPlaceName(locationState.lat,locationState.lng,source);
+   if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.updateRoadDistance==='function')window.RKFoodieDelivery.updateRoadDistance(locationState.lat,locationState.lng);
    return locationState;
  }
  window.rkSetCheckoutCoordinates=saveCoords;
@@ -3083,9 +3087,13 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
      await loadLeaflet();
      if(!map){
        map=L.map(box,{scrollWheelZoom:false}).setView(DEFAULT_CENTER,12);
-       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-         maxZoom:19,attribution:'&copy; OpenStreetMap contributors'
-       }).addTo(map);
+       const normalTiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
+       const satelliteTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+       normalTiles.addTo(map);
+       if(!box.querySelector('.rk-map-layer-toggle')){
+         const toggle=document.createElement('div');toggle.className='rk-map-layer-toggle';toggle.innerHTML='<button type="button" data-layer="normal" aria-pressed="true">Normal</button><button type="button" data-layer="satellite" aria-pressed="false">Satellite</button>';
+         box.appendChild(toggle);toggle.addEventListener('click',event=>{const button=event.target.closest('button[data-layer]');if(!button)return;const satellite=button.dataset.layer==='satellite';if(satellite){if(map.hasLayer(normalTiles))map.removeLayer(normalTiles);satelliteTiles.addTo(map);}else{if(map.hasLayer(satelliteTiles))map.removeLayer(satelliteTiles);normalTiles.addTo(map);}toggle.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));});
+       }
        // MAP RK village labels: a separate, read-only Supabase project.
        // Only its public publishable key is used here; never put a service_role/secret key in this file.
        const MAP_RK_URL='https://rswqrljemdeasievydfv.supabase.co';
@@ -3408,6 +3416,7 @@ function closeSuccessModal() {
        }
      }catch(gpsError){console.info('RK Foodie: GPS unavailable; using manual distance or base fee.',gpsError?.message||gpsError);}
    }
+   if(coordsValid()&&window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.updateRoadDistance==='function')await window.RKFoodieDelivery.updateRoadDistance(customerLat,customerLng);
    const deliveryQuote=window.RKFoodieDelivery
      ? window.RKFoodieDelivery.getQuote(coordsValid()?customerLat:null,coordsValid()?customerLng:null)
      : {distanceKm:null,fee:25,available:true,minimumOrder:0,source:'base'};
@@ -3436,7 +3445,7 @@ function closeSuccessModal() {
      const trackingToken=(window.crypto&&window.crypto.getRandomValues?Array.from(window.crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join(''):(String(Date.now())+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))).slice(0,48);
      const pinBytes=new Uint16Array(1);if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(pinBytes);
      const deliveryPin=String(1000+(window.crypto&&window.crypto.getRandomValues?(pinBytes[0]%9000):Math.floor(Math.random()*9000)));
-     const orderPayload={id:orderId,order_number:orderNumber,tracking_token:trackingToken,customer_name:name,phone,address,payment_method:paymentMethod,items:cartItems.map(({image,...i})=>i),total:grandTotal,status:'pending',customer_lat:coordsValid()?customerLat:null,customer_lng:coordsValid()?customerLng:null,food_subtotal:foodSubtotal,delivery_fee:deliveryFee,distance_km:distanceKm,delivery_pin:deliveryPin};
+     const orderPayload={id:orderId,order_number:orderNumber,tracking_token:trackingToken,customer_name:name,phone,address,payment_method:paymentMethod,items:cartItems.map(({image,...i})=>i),total:grandTotal,status:'pending',customer_lat:coordsValid()?customerLat:null,customer_lng:coordsValid()?customerLng:null,store_id:window.RKFoodieDelivery.config.STORE_ID,store_name:window.RKFoodieDelivery.config.STORE_NAME,store_latitude:window.RKFoodieDelivery.config.PICKUP_LAT,store_longitude:window.RKFoodieDelivery.config.PICKUP_LNG,food_subtotal:foodSubtotal,delivery_fee:deliveryFee,distance_km:distanceKm,delivery_pin:deliveryPin};
      const historyOrder={...orderPayload,food_subtotal:foodSubtotal,delivery_fee:deliveryFee,total:grandTotal,items:cartItems,created_at:createdAt.toISOString(),estimated_delivery_at:etaAt.getTime(),estimated_delivery_text:etaAt.toLocaleTimeString('bn-IN',{hour:'2-digit',minute:'2-digit'}),sync_status:'pending'};
 
      // IMPORTANT: Supabase insert must succeed before WhatsApp is opened or order is confirmed.
@@ -3504,10 +3513,10 @@ function closeSuccessModal() {
  function trackingModal(){let m=document.getElementById('rkProductTrackingModal');if(!m){m=document.createElement('section');m.id='rkProductTrackingModal';m.style.cssText='position:fixed;inset:0;z-index:130000;background:#f8fafc;overflow:auto;font-family:Poppins,Arial,sans-serif';document.body.appendChild(m)}return m}
  window.rkOpenTrackedItem=async function(orderNo,index){
    stop();const o=read().find(x=>String(x.order_number)===String(orderNo));if(!o)return;const it=(o.items||[])[Number(index)]||{};const modal=trackingModal();
-   modal.innerHTML=`<div style="max-width:760px;margin:auto;background:white;min-height:100%;padding:18px"><header style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #e2e8f0;padding-bottom:14px"><button id="rkTrackClose" type="button" style="font-size:25px;padding:4px 12px">←</button><div><b style="font-size:20px">Product Details</b><div style="font-size:12px;color:#64748b">Order ${esc(o.order_number)}</div></div></header><div style="display:grid;grid-template-columns:110px 1fr;gap:14px;padding:18px 0"><img src="${esc(it.image||'https://placehold.co/200x200')}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:14px"><div><h2 style="font-size:19px;font-weight:800">${esc(it.title||it.name||'Food item')}</h2><p style="color:#64748b;font-size:13px">Quantity: ${Number(it.quantity)||1}</p><p style="font-weight:800;color:#ea580c">${money(it.price)}</p><p style="font-size:12px;color:#64748b">Order total: ${money(o.total)}</p></div></div><section style="border:1px solid #dbe4ee;border-radius:16px;padding:15px"><div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fed7aa;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center"><div style="font-size:12px;font-weight:800;color:#9a3412;letter-spacing:.08em">YOUR DELIVERY PIN</div><div id="rkCustomerDeliveryPin" style="font-size:38px;line-height:1.2;font-weight:900;letter-spacing:10px;color:#9a3412;margin:7px 0">----</div><div style="font-size:11px;color:#9a3412">ডেলিভারি সম্পন্ন করার সময় পার্টনারকে এই ৪-ডিজিট PIN দিন</div></div><h3 style="font-size:18px;font-weight:800">Live Delivery Tracking</h3><p style="font-size:12px;color:#64748b;margin:5px 0 12px">ম্যাপে আপনার ডেলিভারি ঠিকানা ও পার্টনারের সর্বশেষ লাইভ GPS অবস্থান দেখা যাবে।</p><div id="rkTrackStatus" role="status" style="font-size:12px;color:#475569;margin:12px 0">অর্ডারের লোকেশন ও ডেলিভারি আপডেট লোড হচ্ছে…</div><div id="rkTrackMap" style="height:330px;border-radius:12px;overflow:hidden;background:#e5e7eb"></div><div class="rk-customer-map-legend"><span><i class="rk-customer-dot"></i> আপনার লোকেশন (Customer)</span><span><i class="rk-partner-dot"></i> ডেলিভারি পার্টনার</span><span><i class="rk-route-line"></i> আপনার কাছে আসার রাস্তা</span></div><div id="rkTrackDistance" style="font-size:14px;font-weight:800;margin-top:12px">লোকেশন পাওয়া গেলে দূরত্ব ও ETA দেখানো হবে।</div><div id="rkTrackUpdated" style="font-size:11px;color:#64748b;margin-top:5px"></div></section><div style="margin-top:14px;padding:12px;background:#f8fafc;border-radius:12px;font-size:12px;line-height:1.8"><b>Delivery Address:</b><br>${esc(o.address||'—')}<br><b>Order Status:</b> <span id="rkCustomerOrderStatus">${esc(String(o.status||'pending').replace(/_/g,' ').toUpperCase())}</span></div><p style="font-size:11px;color:#64748b;margin-top:12px">Map data © OpenStreetMap contributors. Route estimate may vary with traffic and road conditions.</p></div>`;
+   modal.innerHTML=`<div style="max-width:760px;margin:auto;background:white;min-height:100%;padding:18px"><header style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #e2e8f0;padding-bottom:14px"><button id="rkTrackClose" type="button" style="font-size:25px;padding:4px 12px">←</button><div><b style="font-size:20px">Product Details</b><div style="font-size:12px;color:#64748b">Order ${esc(o.order_number)}</div></div></header><div style="display:grid;grid-template-columns:110px 1fr;gap:14px;padding:18px 0"><img src="${esc(it.image||'https://placehold.co/200x200')}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:14px"><div><h2 style="font-size:19px;font-weight:800">${esc(it.title||it.name||'Food item')}</h2><p style="color:#64748b;font-size:13px">Quantity: ${Number(it.quantity)||1}</p><p style="font-weight:800;color:#ea580c">${money(it.price)}</p><p style="font-size:12px;color:#64748b">Order total: ${money(o.total)}</p></div></div><section style="border:1px solid #dbe4ee;border-radius:16px;padding:15px"><div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fed7aa;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center"><div style="font-size:12px;font-weight:800;color:#9a3412;letter-spacing:.08em">YOUR DELIVERY PIN</div><div id="rkCustomerDeliveryPin" style="font-size:38px;line-height:1.2;font-weight:900;letter-spacing:10px;color:#9a3412;margin:7px 0">----</div><div style="font-size:11px;color:#9a3412">ডেলিভারি সম্পন্ন করার সময় পার্টনারকে এই ৪-ডিজিট PIN দিন</div></div><h3 style="font-size:18px;font-weight:800">Live Delivery Tracking</h3><p style="font-size:12px;color:#64748b;margin:5px 0 12px">ম্যাপে আপনার ডেলিভারি ঠিকানা ও পার্টনারের সর্বশেষ লাইভ GPS অবস্থান দেখা যাবে।</p><div id="rkTrackStatus" role="status" style="font-size:12px;color:#475569;margin:12px 0">অর্ডারের লোকেশন ও ডেলিভারি আপডেট লোড হচ্ছে…</div><div id="rkTrackMap" style="height:330px;border-radius:12px;overflow:hidden;background:#e5e7eb;position:relative"></div><div class="rk-customer-map-legend"><span><i class="rk-customer-dot"></i> আপনার লোকেশন</span><span><i class="rk-partner-dot"></i> ডেলিভারি পার্টনার</span><span><i style="width:22px;height:4px;background:#16a34a;border-radius:4px;display:inline-block"></i> দোকান থেকে আপনার রাস্তা</span><span><i class="rk-route-line"></i> পার্টনারের রাস্তা</span></div><div id="rkTrackDistance" style="font-size:14px;font-weight:800;margin-top:12px">লোকেশন পাওয়া গেলে দূরত্ব ও ETA দেখানো হবে।</div><div id="rkTrackUpdated" style="font-size:11px;color:#64748b;margin-top:5px"></div></section><div style="margin-top:14px;padding:12px;background:#f8fafc;border-radius:12px;font-size:12px;line-height:1.8"><b>Delivery Address:</b><br>${esc(o.address||'—')}<br><b>Order Status:</b> <span id="rkCustomerOrderStatus">${esc(String(o.status||'pending').replace(/_/g,' ').toUpperCase())}</span></div><p style="font-size:11px;color:#64748b;margin-top:12px">Map data © OpenStreetMap contributors. Route estimate may vary with traffic and road conditions.</p></div>`;
    modal.style.display='block';document.body.style.overflow='hidden';
    const status=modal.querySelector('#rkTrackStatus'),distance=modal.querySelector('#rkTrackDistance'),updated=modal.querySelector('#rkTrackUpdated'),mapBox=modal.querySelector('#rkTrackMap'),pinBox=modal.querySelector('#rkCustomerDeliveryPin');
-   let customer=null,driver=null,lastRouteAt=0,lastRouteDriver=null,routeBusy=false,routeCoords=null,customerMarker=null,driverMarker=null,snappedDriver=null;
+   let customer=null,driver=null,lastRouteAt=0,lastRouteDriver=null,routeBusy=false,routeCoords=null,customerMarker=null,driverMarker=null,snappedDriver=null,storeMarker=null,storeLine=null,storeRouteBusy=false,storeRouteInfo='',normalTiles=null,satelliteTiles=null;
    if(pinBox&&/^\d{4}$/.test(String(o.delivery_pin||'')))pinBox.textContent=String(o.delivery_pin);
    modal.querySelector('#rkTrackClose').onclick=()=>{stop();modal.style.display='none';document.body.style.overflow=''};
    const client=window.RKFoodieSupabase;
@@ -3522,12 +3531,14 @@ function closeSuccessModal() {
        const {data,error}=await client.rpc('get_delivery_tracking',{p_order_number:o.order_number,p_tracking_token:o.tracking_token});
        if(error)throw error;
        if(data&&data.customer_lat!=null&&data.customer_lng!=null)customer={lat:Number(data.customer_lat),lng:Number(data.customer_lng)};
+       if(data&&data.store_latitude!=null&&data.store_longitude!=null){o.store_latitude=Number(data.store_latitude);o.store_longitude=Number(data.store_longitude);}
        if(data&&data.driver_lat!=null&&data.driver_lng!=null&&data.driver_active)driver={lat:Number(data.driver_lat),lng:Number(data.driver_lng)};else driver=null;
        if(data&&data.updated_at)updated.textContent='সর্বশেষ GPS আপডেট: '+new Date(data.updated_at).toLocaleString('bn-IN');
        await renderMap();
        if(!driver)status.textContent='অর্ডারের ডেলিভারি পিন ম্যাপে দেখানো হচ্ছে। পার্টনার GPS চালু করলে তার অবস্থানও দেখা যাবে।';else status.textContent='ডেলিভারি পার্টনারের GPS লাইভ চলছে।';
      }catch(error){status.textContent='লাইভ ট্র্যাকিং আপডেট পাওয়া যায়নি: '+String(error.message||error);console.warn('RK Foodie customer tracking:',error)}
    }
+   async function storeRoute(){if(!customer||o.store_latitude==null||o.store_longitude==null||!Number.isFinite(Number(o.store_latitude))||!Number.isFinite(Number(o.store_longitude))||storeRouteBusy)return;const shop={lat:Number(o.store_latitude),lng:Number(o.store_longitude)};if(storeLine&&activeMap)return;storeRouteBusy=true;try{const url=`https://router.project-osrm.org/route/v1/driving/${shop.lng},${shop.lat};${customer.lng},${customer.lat}?overview=full&geometries=geojson&steps=false`;const response=await fetch(url);if(!response.ok)throw new Error('Store route unavailable');const data=await response.json();const r=data&&data.routes&&data.routes[0];if(!r||!r.geometry||!r.geometry.coordinates.length)throw new Error('No store road route');const coords=r.geometry.coordinates.map(p=>[p[1],p[0]]);storeLine=L.polyline(coords,{color:'#16a34a',weight:5,opacity:.9,dashArray:'8 6'}).addTo(activeMap);const roadKm=(r.distance/1000).toFixed(2);storeRouteInfo=`দোকান থেকে আপনার ঠিকানা: ${roadKm} km · ${Math.max(1,Math.round(r.duration/60))} মিনিট`;distance.textContent=storeRouteInfo;if(!activeMap._rkStoreFit){activeMap.fitBounds(storeLine.getBounds(),{padding:[35,35]});activeMap._rkStoreFit=true;}}catch(e){console.warn('RK Foodie store-to-customer route:',e.message);distance.textContent='দোকান থেকে রাস্তার রুট এখন পাওয়া যাচ্ছে না।'}finally{storeRouteBusy=false}}
    async function route(){if(!customer||!driver||routeBusy)return;const now=Date.now();if(lastRouteDriver&&km(lastRouteDriver,driver)<0.08&&now-lastRouteAt<20000)return;routeBusy=true;
      try{
        const nearest=`https://router.project-osrm.org/nearest/v1/driving/${driver.lng},${driver.lat}?number=1`;
@@ -3537,13 +3548,14 @@ function closeSuccessModal() {
        const result=await fetch(url).then(r=>{if(!r.ok)throw new Error('Route service unavailable');return r.json()});
        const r=result?.routes?.[0];if(!r||!r.geometry?.coordinates?.length)throw new Error('No road route found');
        routeCoords=r.geometry.coordinates.map(p=>[p[1],p[0]]);lastRouteAt=now;lastRouteDriver={...driver};
-       distance.textContent=`রাস্তা দিয়ে দূরত্ব: ${(r.distance/1000).toFixed(2)} km · আনুমানিক সময়: ${Math.max(1,Math.round(r.duration/60))} মিনিট`;
+       distance.textContent=`পার্টনার থেকে আপনার ঠিকানা: ${(r.distance/1000).toFixed(2)} km · আনুমানিক ${Math.max(1,Math.round(r.duration/60))} মিনিট${storeRouteInfo?' · '+storeRouteInfo:''}`;
        if(activeLine)activeLine.setLatLngs(routeCoords);else activeLine=L.polyline(routeCoords,{color:'#2563eb',weight:6,opacity:.85}).addTo(activeMap);
        if(!activeMap._rkInitialFit){activeMap.fitBounds(activeLine.getBounds(),{padding:[35,35]});activeMap._rkInitialFit=true;}
      }catch(e){distance.textContent='রাস্তার রুট এখন পাওয়া যাচ্ছে না। '+(customer&&driver?`সোজা দূরত্ব: ${km(customer,driver).toFixed(2)} km`:'');console.warn('RK Foodie route:',e.message)}finally{routeBusy=false}
    }
-   async function renderMap(){if(!customer&&!driver)return;try{await ensureMap();if(!activeMap){const p=customer||driver;activeMap=L.map(mapBox).setView([p.lat,p.lng],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(activeMap)}
+   async function renderMap(){if(!customer&&!driver)return;try{await ensureMap();if(!activeMap){const p=customer||driver;activeMap=L.map(mapBox).setView([p.lat,p.lng],14);normalTiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(activeMap);satelliteTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});const toggle=document.createElement('div');toggle.className='rk-map-layer-toggle';toggle.innerHTML='<button type="button" data-layer="normal" aria-pressed="true">Normal</button><button type="button" data-layer="satellite" aria-pressed="false">Satellite</button>';mapBox.appendChild(toggle);toggle.addEventListener('click',event=>{const b=event.target.closest('button[data-layer]');if(!b)return;const sat=b.dataset.layer==='satellite';if(sat){if(activeMap.hasLayer(normalTiles))activeMap.removeLayer(normalTiles);satelliteTiles.addTo(activeMap);}else{if(activeMap.hasLayer(satelliteTiles))activeMap.removeLayer(satelliteTiles);normalTiles.addTo(activeMap);}toggle.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});}
      if(customer){const ci=L.divIcon({className:'',html:'<div class="rk-track-pin customer"><span>YOU</span></div>',iconSize:[32,38],iconAnchor:[16,34],popupAnchor:[0,-32]});if(!customerMarker)customerMarker=L.marker([customer.lat,customer.lng],{icon:ci}).addTo(activeMap).bindPopup('<b>আপনার অবস্থান</b><br>Customer');else customerMarker.setLatLng([customer.lat,customer.lng])}
+     if(customer&&o.store_latitude!=null&&o.store_longitude!=null&&Number.isFinite(Number(o.store_latitude))&&Number.isFinite(Number(o.store_longitude))){const sp=[Number(o.store_latitude),Number(o.store_longitude)];if(!storeMarker)storeMarker=L.marker(sp).addTo(activeMap).bindPopup('<b>দোকান</b><br>'+esc(o.store_name||'RK Foodie Store'));else storeMarker.setLatLng(sp);await storeRoute();}
      if(driver){const dp=snappedDriver||driver;const di=L.divIcon({className:'',html:'<div class="rk-track-pin partner"><span>DP</span></div>',iconSize:[32,38],iconAnchor:[16,34],popupAnchor:[0,-32]});if(!driverMarker)driverMarker=L.marker([dp.lat,dp.lng],{icon:di}).addTo(activeMap).bindPopup('<b>ডেলিভারি পার্টনার</b><br>Live location');else driverMarker.setLatLng([dp.lat,dp.lng])}else if(driverMarker){activeMap.removeLayer(driverMarker);driverMarker=null;snappedDriver=null}
      if(!customer||!driver){const p=customer||driver;activeMap.setView([p.lat,p.lng],15);distance.textContent='দুইটি লোকেশন পাওয়া গেলে রাস্তার দূরত্ব ও ETA দেখাবে।'}else await route();
      setTimeout(()=>activeMap&&activeMap.invalidateSize(),150);
@@ -4328,8 +4340,9 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   BASE_CHARGE:25,FREE_KM:2,PER_KM_CHARGE:8,
   MIN_ORDER_DISTANCE_KM:5,MIN_ORDER_VALUE:199,
   MAX_DELIVERY_KM:10,ENFORCE_MAX_RANGE:true,
-  // Approximate Labpur town-centre pickup reference; replace with actual restaurant/pickup coordinates.
-  PICKUP_LAT:23.82,PICKUP_LNG:87.82
+  // Verified Yummy store GPS saved in public.stores.
+  PICKUP_LAT:23.8107014,PICKUP_LNG:87.7984388,
+  STORE_ID:'store-1792521742008',STORE_NAME:'Yummy 😋',STORE_ADDRESS:'Yummy, Labpur, Labhpur, Birbhum, West Bengal, India'
  });
  const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
  const valid=(lat,lng)=>Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&(lat!==0||lng!==0);
@@ -4349,7 +4362,9 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    const loc=window.RKCustomerLocation||{};
    const aLat=Number.isFinite(lat)?lat:Number(loc.lat),aLng=Number.isFinite(lng)?lng:Number(loc.lng);
    if(valid(aLat,aLng)&&valid(config.PICKUP_LAT,config.PICKUP_LNG)){
-    distanceKm=haversineKm(config.PICKUP_LAT,config.PICKUP_LNG,aLat,aLng);source='gps';
+    const cache=window.RKFoodieRoadDistanceCache;
+    if(cache&&cache.storeId===config.STORE_ID&&Math.abs(cache.lat-aLat)<0.000001&&Math.abs(cache.lng-aLng)<0.000001){distanceKm=cache.distanceKm;source='road-route';}
+    else{distanceKm=haversineKm(config.PICKUP_LAT,config.PICKUP_LNG,aLat,aLng);source='gps-estimate';}
    }
   }
   const fee=distanceKm===null?config.BASE_CHARGE:
@@ -4373,11 +4388,18 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    if(!q.available)status.textContent=`ডেলিভারি উপলব্ধ নয়: সর্বোচ্চ ${config.MAX_DELIVERY_KM} km, আপনার দূরত্ব ${q.distanceKm.toFixed(2)} km।`;
    else if(q.minimumOrder&&subtotal<q.minimumOrder)status.textContent=`${q.distanceKm.toFixed(2)} km দূরত্বে ন্যূনতম খাবারের অর্ডার ${money(q.minimumOrder)}। বর্তমান খাবারের দাম ${money(subtotal)}।`;
    else if(q.distanceKm===null)status.textContent=`দূরত্ব নির্ণয় করা যায়নি। ডিফল্ট বেস চার্জ ${money(config.BASE_CHARGE)} প্রযোজ্য হবে।`;
-   else status.textContent=`দূরত্ব ${d} · ডেলিভারি চার্জ ${money(q.fee)} (${q.source==='manual'?'ম্যানুয়াল':'GPS/ম্যাপ পিন'})।`;
+   else status.textContent=`দূরত্ব ${d} · ডেলিভারি চার্জ ${money(q.fee)} (${q.source==='manual'?'ম্যানুয়াল':q.source==='road-route'?'রাস্তার রুট':'GPS-ভিত্তিক আনুমানিক'})।`;
   }
   return q;
  }
  window.RKFoodieDelivery={config,getQuote,haversineKm,refresh};
+ window.RKFoodieDelivery.updateRoadDistance=async function(lat,lng){
+  if(!valid(lat,lng)||!valid(config.PICKUP_LAT,config.PICKUP_LNG))return null;
+  const url=`https://router.project-osrm.org/route/v1/driving/${config.PICKUP_LNG},${config.PICKUP_LAT};${lng},${lat}?overview=false&steps=false`;
+  try{const response=await fetch(url);if(!response.ok)throw new Error('Road route unavailable');const data=await response.json();const route=data&&data.routes&&data.routes[0];if(!route||!Number.isFinite(Number(route.distance)))throw new Error('No road route');
+   window.RKFoodieRoadDistanceCache={storeId:config.STORE_ID,lat,lng,distanceKm:Number(route.distance)/1000,durationMinutes:Number(route.duration)/60};refresh();return window.RKFoodieRoadDistanceCache;
+  }catch(error){console.info('RK Foodie: road-distance service unavailable; using straight-line estimate.',error.message);return null;}
+ };
  const oldUpdate=window.updateCartUI;
  if(typeof oldUpdate==='function')window.updateCartUI=function(){const r=oldUpdate.apply(this,arguments);refresh();return r;};
  const oldCoords=window.rkSetCheckoutCoordinates;
