@@ -1344,15 +1344,14 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
         <div class="rk-profile-screen-grabber"></div>
         <header class="rk-profile-screen-header">
           <div><p>RK FOODIE ACCOUNT</p><h2>My Profile</h2></div>
-          <button type="button" id="rkProfileScreenClose" aria-label="Close profile"><i class="fa-solid fa-xmark"></i></button>
         </header>
         <div class="rk-profile-account-card">
           <img id="rkProfileScreenAvatar" src="https://placehold.co/96x96/fff0e2/9a4d16?text=RK" alt="RK Foodie profile" />
           <div class="rk-profile-account-copy"><div class="rk-profile-account-name"><strong id="rkProfileScreenName">Guest checkout</strong><i class="fa-solid fa-circle-check" aria-label="Verified"></i></div><p id="rkProfileScreenEmail">Sign in to connect your Google account</p><small id="rkProfileScreenStatus">RK Foodie account</small></div>
+          <button type="button" id="rkProfileQuickEdit" aria-label="Edit profile" title="Edit profile"><i class="fa-solid fa-pen"></i></button>
+          <div class="rk-profile-address" id="rkProfileScreenAddress" hidden></div>
         </div>
         <div class="rk-profile-menu-list">
-          <button type="button" class="rk-profile-menu-item" id="rkProfileMenuView"><span class="rk-profile-menu-icon orange"><i class="fa-regular fa-user"></i></span><span><strong>My Profile</strong><small>View your account and saved address</small></span><i class="fa-solid fa-chevron-right arrow"></i></button>
-          <button type="button" class="rk-profile-menu-item" id="rkProfileMenuEdit"><span class="rk-profile-menu-icon orange"><i class="fa-regular fa-pen-to-square"></i></span><span><strong>Edit Profile</strong><small>Update your name, phone and address</small></span><i class="fa-solid fa-chevron-right arrow"></i></button>
           <button type="button" class="rk-profile-menu-item" id="rkProfileMenuSignIn"><span class="rk-profile-menu-icon blue"><i class="fa-solid fa-right-to-bracket"></i></span><span><strong>Sign In</strong><small>Continue with your Google account</small></span><i class="fa-solid fa-chevron-right arrow"></i></button>
           <button type="button" class="rk-profile-menu-item" id="rkProfileMenuSignOut"><span class="rk-profile-menu-icon red"><i class="fa-solid fa-right-from-bracket"></i></span><span><strong>Sign Out</strong><small>Sign out of this Google account</small></span><i class="fa-solid fa-chevron-right arrow"></i></button>
         </div>
@@ -1390,6 +1389,30 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 #rkProfileFullScreen .rk-profile-screen-footnote{text-align:center;color:#a0a9b6;font-size:12px;line-height:1.5;margin:30px 8px 8px;}
 body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-dark #rkProfileFullScreen .rk-profile-screen-header h2,body.site-dark #rkProfileFullScreen .rk-profile-account-name strong{color:#e8edf5;}body.site-dark #rkProfileFullScreen .rk-profile-account-card,body.site-dark #rkProfileFullScreen .rk-profile-menu-item{background:#111c2c;border-color:#34445b;color:#e8edf5;}body.site-dark #rkProfileScreenClose{background:#1f2937;color:#e8edf5;}body.site-dark #rkProfileScreenEmail,body.site-dark #rkProfileFullScreen .rk-profile-menu-item small{color:#aab8cc;}
 @media(min-width:768px){#rkProfileFullScreen{padding-top:30px;}#rkProfileFullScreen .rk-profile-screen-inner{max-width:650px;}}
+/* Compact profile layout: edit shortcut on the account card, address below identity. */
+#rkProfileFullScreen{padding:12px 14px calc(18px + env(safe-area-inset-bottom,0px));}
+#rkProfileFullScreen .rk-profile-screen-grabber{margin-bottom:16px;}
+#rkProfileFullScreen .rk-profile-screen-header{margin-bottom:14px;}
+#rkProfileFullScreen .rk-profile-screen-header h2{font-size:25px;}
+#rkProfileFullScreen .rk-profile-account-card{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:12px;row-gap:8px;align-items:center;padding:13px 42px 12px 13px;border-radius:17px;min-height:0;margin-bottom:16px;}
+#rkProfileScreenAvatar{width:58px;height:58px;}
+#rkProfileFullScreen .rk-profile-account-name{gap:5px;}
+#rkProfileFullScreen .rk-profile-account-name strong{font-size:16px;}
+#rkProfileFullScreen .rk-profile-account-name i{font-size:14px;}
+#rkProfileScreenEmail{font-size:12px;margin:3px 0;}
+#rkProfileScreenStatus{font-size:10px;}
+#rkProfileQuickEdit{position:absolute;right:10px;top:10px;width:27px;height:27px;border:0;border-radius:9px;background:#fff0e2;color:#df741f;display:grid;place-items:center;font-size:11px;}
+#rkProfileFullScreen .rk-profile-address{grid-column:1/-1;border-top:1px solid #edf0f4;padding-top:8px;margin-top:2px;color:#687386;font-size:11px;line-height:1.45;overflow-wrap:anywhere;}
+#rkProfileFullScreen .rk-profile-menu-list{gap:9px;}
+#rkProfileFullScreen .rk-profile-menu-item{min-height:62px;gap:11px;padding:9px 11px;border-radius:15px;}
+#rkProfileFullScreen .rk-profile-menu-icon{width:39px;height:39px;border-radius:12px;font-size:16px;}
+#rkProfileFullScreen .rk-profile-menu-item>span:nth-child(2){gap:2px;}
+#rkProfileFullScreen .rk-profile-menu-item strong{font-size:14px;}
+#rkProfileFullScreen .rk-profile-menu-item small{font-size:10px;}
+#rkProfileFullScreen .rk-profile-menu-item .arrow{font-size:13px;}
+#rkProfileFullScreen .rk-profile-screen-footnote{font-size:10px;margin:18px 6px 6px;}
+body.site-dark #rkProfileFullScreen .rk-profile-address{border-color:#34445b;color:#aab8cc;}
+body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
 </style>
 
 <script id="rk-mobile-profile-navigation">
@@ -1410,8 +1433,11 @@ body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-
     const email=byId('rkSettingsProfileEmail')?.textContent?.trim()||'Sign in to connect your Google account';
     const status=byId('rkSettingsProfileStatus')?.textContent?.trim()||'RK Foodie account';
     const avatar=byId('rkSettingsAvatar')?.src;
+    const address=byId('rkSettingsProfileAddress')?.textContent?.trim()||'';
     byId('rkProfileScreenName').textContent=name;byId('rkProfileScreenEmail').textContent=email;byId('rkProfileScreenStatus').textContent=status;
     if(avatar)byId('rkProfileScreenAvatar').src=avatar;
+    const addressBox=byId('rkProfileScreenAddress');
+    if(addressBox){const hasAddress=!!address&&!/no saved address|add one|no delivery address/i.test(address);addressBox.textContent=hasAddress?'Delivery address: '+address:'';addressBox.hidden=!hasAddress;}
     const hasAccount=/connected|saved/i.test(status)||(!/guest|not signed/i.test(status)&&!!email&&!/sign in to connect/i.test(email));
     byId('rkProfileMenuSignIn').hidden=hasAccount;byId('rkProfileMenuSignOut').hidden=!hasAccount;
   }
@@ -1427,9 +1453,7 @@ body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-
     if(nav)nav.classList.toggle('is-hidden',(window.scrollY||0)>90);
   }
   window.closeProfileFromHistory=()=>closeProfile(true);
-  byId('rkProfileScreenClose').addEventListener('click',()=>closeProfile(false));
-  byId('rkProfileMenuView').addEventListener('click',()=>{closeProfile(false);if(typeof window.toggleSiteMenu==='function')window.toggleSiteMenu(true);setTimeout(()=>byId('rkSettingsProfileCard')?.scrollIntoView({behavior:'smooth',block:'center'}),180);});
-  byId('rkProfileMenuEdit').addEventListener('click',()=>{closeProfile(false);if(typeof window.openProfileEditor==='function')window.openProfileEditor();else byId('rkEditProfile')?.click();});
+  byId('rkProfileQuickEdit').addEventListener('click',()=>{closeProfile(false);if(typeof window.openProfileEditor==='function')window.openProfileEditor();else byId('rkEditProfile')?.click();});
   byId('rkProfileMenuSignIn').addEventListener('click',()=>{closeProfile(false);byId('rkGoogleSignIn')?.click();});
   byId('rkProfileMenuSignOut').addEventListener('click',()=>{closeProfile(false);byId('rkSettingsSignOut')?.click()||byId('rkSignOut')?.click();});
   panel.addEventListener('click',e=>{if(e.target===panel)closeProfile(false);});
@@ -2539,6 +2563,7 @@ body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-
       }
     });
   }
+  window.openProfileEditor = openProfileEditor;
   function hideStartupCover() {
     if (holdStartupCover) return;
     const cover = $('rkStartupCover');
