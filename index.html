@@ -1397,6 +1397,14 @@ body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-
   const panel=document.getElementById('rkProfileFullScreen');
   const nav=document.getElementById('rkMobileBottomNav');
   const byId=id=>document.getElementById(id);
+  function setActive(key){
+    nav?.querySelectorAll('.rk-bottom-tab').forEach((b,i)=>{
+      const active=['home','search','cart','orders','profile'][i]===key;
+      b.classList.toggle('is-active',active);
+      if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+  }
+  window.rkSetBottomNavActive=setActive;
   function syncProfilePanel(){
     const name=byId('rkSettingsProfileName')?.textContent?.trim()||'Guest checkout';
     const email=byId('rkSettingsProfileEmail')?.textContent?.trim()||'Sign in to connect your Google account';
@@ -1404,31 +1412,48 @@ body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-
     const avatar=byId('rkSettingsAvatar')?.src;
     byId('rkProfileScreenName').textContent=name;byId('rkProfileScreenEmail').textContent=email;byId('rkProfileScreenStatus').textContent=status;
     if(avatar)byId('rkProfileScreenAvatar').src=avatar;
-    const signedIn=!!(window.RKFoodieSupabase?.auth);
     const hasAccount=/connected|saved/i.test(status)||(!/guest|not signed/i.test(status)&&!!email&&!/sign in to connect/i.test(email));
     byId('rkProfileMenuSignIn').hidden=hasAccount;byId('rkProfileMenuSignOut').hidden=!hasAccount;
   }
   window.openProfileFromBottomNav=function(){
     syncProfilePanel();panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-    nav?.classList.remove('is-hidden');setActive('profile');
+    nav?.classList.add('is-hidden');setActive('profile');
   };
-  function closeProfile(){panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-  function setActive(key){nav?.querySelectorAll('.rk-bottom-tab').forEach((b,i)=>{const active=['home','search','cart','orders','profile'][i]===key;b.classList.toggle('is-active',active);b.setAttribute('aria-current',active?'page':'false');});}
-  byId('rkProfileScreenClose').addEventListener('click',closeProfile);
-  byId('rkProfileMenuView').addEventListener('click',()=>{closeProfile();if(typeof window.toggleSiteMenu==='function')window.toggleSiteMenu(true);setTimeout(()=>byId('rkSettingsProfileCard')?.scrollIntoView({behavior:'smooth',block:'center'}),180);});
-  byId('rkProfileMenuEdit').addEventListener('click',()=>{closeProfile();if(typeof window.openProfileEditor==='function')window.openProfileEditor();else byId('rkEditProfile')?.click();});
-  byId('rkProfileMenuSignIn').addEventListener('click',()=>{closeProfile();byId('rkGoogleSignIn')?.click();});
-  byId('rkProfileMenuSignOut').addEventListener('click',()=>{closeProfile();byId('rkSettingsSignOut')?.click()||byId('rkSignOut')?.click();});
-  panel.addEventListener('click',e=>{if(e.target===panel)closeProfile();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))closeProfile();});
-  // Active tab follows navigation actions; the home tab is the initial state.
-  nav?.querySelectorAll('.rk-bottom-tab').forEach((b,i)=>b.addEventListener('click',()=>{if(i!==4)setActive(['home','search','cart','orders'][i]);}));
-  // App-like auto-hide: scroll down hides the bar; scroll up brings it back.
+  function closeProfile(fromHistory){
+    if(!panel.classList.contains('is-open'))return;
+    if(!fromHistory && history.state?.rkFoodieScreen==='rkProfileFullScreen') { history.back(); return; }
+    panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';
+    setActive('home');
+    if(nav)nav.classList.toggle('is-hidden',(window.scrollY||0)>90);
+  }
+  window.closeProfileFromHistory=()=>closeProfile(true);
+  byId('rkProfileScreenClose').addEventListener('click',()=>closeProfile(false));
+  byId('rkProfileMenuView').addEventListener('click',()=>{closeProfile(false);if(typeof window.toggleSiteMenu==='function')window.toggleSiteMenu(true);setTimeout(()=>byId('rkSettingsProfileCard')?.scrollIntoView({behavior:'smooth',block:'center'}),180);});
+  byId('rkProfileMenuEdit').addEventListener('click',()=>{closeProfile(false);if(typeof window.openProfileEditor==='function')window.openProfileEditor();else byId('rkEditProfile')?.click();});
+  byId('rkProfileMenuSignIn').addEventListener('click',()=>{closeProfile(false);byId('rkGoogleSignIn')?.click();});
+  byId('rkProfileMenuSignOut').addEventListener('click',()=>{closeProfile(false);byId('rkSettingsSignOut')?.click()||byId('rkSignOut')?.click();});
+  panel.addEventListener('click',e=>{if(e.target===panel)closeProfile(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('is-open'))closeProfile(false);});
+  nav?.querySelectorAll('.rk-bottom-tab').forEach((b,i)=>b.addEventListener('click',()=>{
+    const key=['home','search','cart','orders','profile'][i];setActive(key);
+    if(i!==4){ if(i!==0) nav.classList.add('is-hidden'); }
+  }));
+  // Keep the bar hidden for every full-screen food detail view, regardless of scroll events.
+  const foodView=byId('foodDetailsView');
+  if(foodView){new MutationObserver(()=>{
+    if(!foodView.classList.contains('hidden'))nav?.classList.add('is-hidden');
+    else if(!panel.classList.contains('is-open'))nav?.classList.toggle('is-hidden',(window.scrollY||0)>90);
+  }).observe(foodView,{attributes:true,attributeFilter:['class']});}
   let lastY=window.scrollY||0,scrollTick=false;
-  window.addEventListener('scroll',()=>{if(scrollTick)return;scrollTick=true;requestAnimationFrame(()=>{const y=window.scrollY||0,delta=y-lastY;
-    if(!panel.classList.contains('is-open')){if(y<50||delta<-5)nav?.classList.remove('is-hidden');else if(delta>7&&y>90)nav?.classList.add('is-hidden');}
-    lastY=y;scrollTick=false;});},{passive:true});
-  document.addEventListener('click',e=>{if(e.target.closest('#rkMobileBottomNav'))return;});
+  window.addEventListener('scroll',()=>{if(scrollTick)return;scrollTick=true;requestAnimationFrame(()=>{
+    const y=window.scrollY||0,delta=y-lastY;
+    const foodOpen=foodView&&!foodView.classList.contains('hidden');
+    if(!panel.classList.contains('is-open')&&!foodOpen){
+      if(y<50||delta<-5)nav?.classList.remove('is-hidden');
+      else if(delta>7&&y>90)nav?.classList.add('is-hidden');
+    } else nav?.classList.add('is-hidden');
+    lastY=y;scrollTick=false;
+  });},{passive:true});
   document.addEventListener('rkfoodie:profile-updated',syncProfilePanel);
   const profileObserver=new MutationObserver(()=>{if(panel.classList.contains('is-open'))syncProfilePanel();});
   ['rkSettingsProfileName','rkSettingsProfileEmail','rkSettingsProfileStatus','rkSettingsAvatar'].forEach(id=>{const el=byId(id);if(el)profileObserver.observe(el,{childList:true,subtree:true,attributes:true,characterData:true});});
@@ -2021,6 +2046,7 @@ body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-
               </article>`;
             }).join('');
             view.classList.remove('hidden');
+            document.getElementById('rkMobileBottomNav')?.classList.add('is-hidden');
             document.body.style.overflow = 'hidden';
             document.getElementById('detailsCartBadge').textContent = cart.reduce((sum, food) => sum + food.quantity, 0);
             if (pushHistory && !foodDetailsHistoryOpen) { history.pushState({ rkFoodDetails: true, foodId: item.id }, '', '#food-' + item.id); foodDetailsHistoryOpen = true; }
@@ -2033,6 +2059,8 @@ body.site-dark #rkProfileFullScreen{background:#0b1220;color:#e8edf5;}body.site-
             view.classList.add('hidden');
             document.body.style.overflow = '';
             activeFoodDetailsId = null;
+            const bottomNav = document.getElementById('rkMobileBottomNav');
+            if (bottomNav && !document.getElementById('rkProfileFullScreen')?.classList.contains('is-open')) bottomNav.classList.toggle('is-hidden', (window.scrollY || 0) > 90);
             if (foodDetailsHistoryOpen && !fromPopState) { foodDetailsHistoryOpen = false; history.back(); }
             else { foodDetailsHistoryOpen = false; if (location.hash.startsWith('#food-')) history.replaceState({}, '', location.pathname + location.search); }
         }
@@ -4203,7 +4231,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   'use strict';
   const panelIds = [
     'rkOrderSuccessModal','rkFinalCheckout','rkProductTrackingModal',
-    'rkOrderHistoryPanel','rkLikedFoodsPanel','foodDetailsView',
+    'rkOrderHistoryPanel','rkLikedFoodsPanel','rkProfileFullScreen',
     'rkOrderSheet','cartDrawer','siteSettingsDrawer'
   ];
   let lastOpen = '';
@@ -4216,7 +4244,8 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
        (el.id === 'foodDetailsView' && !el.classList.contains('hidden')) ||
        (el.id === 'cartDrawer' && !el.classList.contains('drawer-closed')) ||
        (el.id === 'rkFinalCheckout' && !el.classList.contains('hidden')) ||
-       (el.id === 'rkOrderSuccessModal' && !el.classList.contains('hidden')));
+       (el.id === 'rkOrderSuccessModal' && !el.classList.contains('hidden')) ||
+       (el.id === 'rkProfileFullScreen' && el.classList.contains('is-open')));
   };
   function currentPanel() {
     for (const id of panelIds) {
@@ -4232,6 +4261,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
       lastOpen = now;
       history.pushState({ rkFoodieScreen: now }, '', location.href);
     } else if (!now) {
+      if (lastOpen) window.rkSetBottomNavActive?.('home');
       lastOpen = '';
     }
   }
@@ -4257,9 +4287,9 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
         if (typeof window.closeLikedFoods === 'function') window.closeLikedFoods();
         else document.getElementById(id)?.classList.remove('is-open');
         break;
-      case 'foodDetailsView':
-        if (typeof window.closeFoodDetails === 'function') window.closeFoodDetails(true);
-        else document.getElementById(id)?.classList.add('hidden');
+      case 'rkProfileFullScreen':
+        if (typeof window.closeProfileFromHistory === 'function') window.closeProfileFromHistory();
+        else document.getElementById(id)?.classList.remove('is-open');
         break;
       case 'rkOrderSheet':
         if (typeof window.closeOrderSheet === 'function') window.closeOrderSheet();
@@ -4290,15 +4320,16 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
       history.replaceState({ rkFoodieRoot: true }, '', location.href);
     }
   }, { once: true });
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', (event) => {
     syncing = true;
     const open = currentPanel() || lastOpen;
     if (open) {
       closePanel(open);
       setTimeout(() => { syncing = false; lastOpen = currentPanel(); }, 80);
     } else {
-      // Keep the browser on the website's home/menu instead of exiting the app.
-      history.pushState({ rkFoodieRoot: true }, '', location.href);
+      // Returning to our root entry is normal. Only trap a further Back that
+      // would otherwise leave the website/WebView.
+      if (!event.state || !event.state.rkFoodieRoot) history.pushState({ rkFoodieRoot: true }, '', location.href);
       syncing = false;
     }
   });
