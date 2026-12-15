@@ -894,25 +894,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
             <button type="button" data-language="bn" aria-pressed="false" onclick="setSiteLanguage('bn')">বাংলা (Bengali)</button>
             <button type="button" data-language="hi" aria-pressed="false" onclick="setSiteLanguage('hi')">🇮🇳 हिन्दी (Hindi)</button>
         </div>
-        <section id="rkSettingsProfileCard" class="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Your profile">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="font-bold text-sm text-slate-800"><i class="fa-regular fa-user mr-2 text-orange-500"></i>My Profile</div>
-                <span id="rkSettingsProfileStatus" class="text-[10px] rounded-full bg-slate-100 px-2 py-1 text-slate-500">Not signed in</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <img id="rkSettingsAvatar" src="https://placehold.co/96x96/fff0e2/9a4d16?text=Photo" alt="Profile photo" class="h-14 w-14 rounded-full border border-slate-200 object-cover bg-orange-50 shrink-0" />
-                <div class="min-w-0 flex-1">
-                    <div id="rkSettingsProfileName" class="font-bold text-sm text-slate-800 truncate">Guest checkout</div>
-                    <div id="rkSettingsProfileEmail" class="text-xs text-slate-500 truncate mt-1">Save your delivery details for faster ordering without login.</div>
-                    <div id="rkSettingsProfilePhone" class="text-xs text-slate-500 truncate mt-1">Phone number not saved</div>
-                </div>
-            </div>
-            <div id="rkSettingsProfileAddress" class="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">Your saved delivery address will appear here.</div>
-            <div class="grid grid-cols-2 gap-2 mt-3">
-                <button id="rkSettingsProfileAction" type="button" class="rounded-xl bg-orange-500 px-3 py-2.5 text-xs font-bold text-white hover:bg-orange-600">Create / Edit profile</button>
-                <button id="rkSettingsSignOut" type="button" hidden class="rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sign out</button>
-            </div>
-        </section>
+
         <div class="mt-4 rounded-2xl bg-orange-50 p-4 text-orange-900"><div class="font-bold mb-1"><i class="fa-solid fa-utensils mr-2"></i>RK Foodie</div><p class="text-xs leading-relaxed" data-i18n="menuNote">Fresh food, delivered with care.</p></div>
     </aside>
 
@@ -1285,54 +1267,780 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
         </div>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-20 flex justify-around py-2 px-4 shadow-lg">
-        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex flex-col items-center text-brandOrange">
-            <i class="fa-solid fa-house text-lg"></i>
-            <span class="text-[10px] font-medium mt-0.5">হোম</span>
-        </button>
-        <button onclick="document.getElementById('searchInput').focus(); window.scrollTo({top: 150, behavior: 'smooth'})" class="flex flex-col items-center text-gray-500 hover:text-navy">
-            <i class="fa-solid fa-magnifying-glass text-lg"></i>
-            <span class="text-[10px] font-medium mt-0.5">খুঁজুন</span>
-        </button>
-        <button onclick="toggleCart(true)" class="flex flex-col items-center text-gray-500 hover:text-navy relative">
-            <i class="fa-solid fa-bag-shopping text-lg"></i>
-            <span class="text-[10px] font-medium mt-0.5">Cart</span>
-            <span id="mobileCartBadge" class="absolute -top-1 right-2 bg-brandOrange text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
-        </button>
-        <button onclick="openOrderHistory()" class="flex flex-col items-center text-gray-500 hover:text-navy">
-            <i class="fa-solid fa-receipt text-lg"></i>
-            <span class="text-[10px] font-medium mt-0.5">Your Ordered</span>
-        </button>
-    </div>
-
     <!-- Footer -->
     <footer class="bg-navy text-white mt-12 py-8 border-t border-navy-800">
         <div class="max-w-5xl mx-auto px-4 text-center space-y-3">
             <div class="flex items-center justify-center gap-2.5">
                 <div class="w-14 h-14 shrink-0 flex items-center justify-center">
                     <img src="assets/image-7.webp" alt="RK Foodie logo" class="w-full h-full object-contain">
-                </div>
-            </div>
-            <p class="text-xs text-slate-300">Serving Labpur with Love ❤️ | লাভপুর, বীরভূম, পশ্চিমবঙ্গ</p>
-            <p class="text-[11px] text-slate-400">ডেলিভারি সময়: সকাল ১০:০০ - রাত ৯:৩০ | হেল্পলাইন: +91 9907406500</p>
-            <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800">
-                &copy; 2027 RK Foodie. All rights reserved. Designed for Labpur (2027 Edition).
-            </div>
-        </div>
-    </footer>
+   
 
-    <!-- Supabase JS client for optional live menu/banner sync -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-      .rk-banner-caption{position:absolute;left:0;right:0;bottom:0;padding:clamp(14px,3vw,28px);color:#fff;background:linear-gradient(0deg,rgba(8,15,28,.78),rgba(8,15,28,0));text-shadow:0 1px 5px #0008;pointer-events:none;z-index:2}
-      .rk-banner-caption h3{font-size:clamp(15px,2.6vw,24px);font-weight:800;line-height:1.2;margin:0 0 4px}
-      .rk-banner-caption p{font-size:clamp(11px,1.7vw,14px);margin:0;opacity:.95}
-      #rkBannerSlider{perspective:1100px}
-      #rkBannerSlider .rk-banner-slide{opacity:0;transform:translateX(0) scale(1) rotateY(0);transition:opacity .8s ease,transform .8s ease;will-change:opacity,transform;backface-visibility:hidden}
-      #rkBannerSlider .rk-banner-slide.is-active{opacity:1;transform:translateX(0) scale(1) rotateY(0);z-index:1}
-      #rkBannerSlider[data-animation="slide"] .rk-banner-slide{transform:translateX(9%);}
-      #rkBannerSlider[data-animation="slide"] .rk-banner-slide.is-active{transform:translateX(0)}
+    <!-- RK Foodie Liquid Bottom Navigation -->
+    <nav id="navStage" class="rk-liquid-nav-stage" aria-label="Main navigation">
+      <canvas id="liquidCanvas" aria-hidden="true"></canvas>
+    </nav>
+    <div id="activeLabel" class="rk-liquid-active-label" aria-live="polite">Home</div>
+    <button id="btnAutoPlay" type="button" hidden aria-hidden="true" tabindex="-1"><svg id="autoPlayIcon" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span id="autoPlayLabel">Auto Demo</span></button>
+
+    <!-- Profile quick panel: actions connect to the existing Google/Supabase profile flow. -->
+    <div id="rkBottomProfileOverlay" class="rk-bottom-profile-overlay" onclick="rkCloseBottomProfile()" aria-hidden="true"></div>
+    <section id="rkBottomProfilePanel" class="rk-bottom-profile-panel" role="dialog" aria-modal="true" aria-labelledby="rkBottomProfileTitle" aria-hidden="true">
+      <div class="rk-bottom-profile-grip"></div>
+      <header class="rk-bottom-profile-header">
+        <div><p class="rk-bottom-profile-eyebrow">RK FOODIE ACCOUNT</p><h2 id="rkBottomProfileTitle">My Profile</h2></div>
+        <button type="button" class="rk-bottom-profile-close" onclick="rkCloseBottomProfile()" aria-label="Close profile menu"><i class="fa-solid fa-xmark"></i></button>
+      </header>
+      <div class="rk-bottom-profile-identity">
+        <img id="rkBottomProfileAvatar" src="https://placehold.co/96x96/fff0e2/9a4d16?text=Photo" alt="Profile photo"/>
+        <div class="rk-bottom-profile-copy"><strong id="rkBottomProfileName">Guest checkout</strong><span id="rkBottomProfileEmail">Sign in to manage your account</span><small id="rkBottomProfileStatus">Guest mode</small></div>
+      </div>
+      <div class="rk-bottom-profile-actions">
+        <button type="button" class="rk-bottom-profile-action" onclick="rkOpenCustomerProfile()"><span class="rk-bottom-profile-action-icon"><i class="fa-regular fa-user"></i></span><span><strong>My Profile</strong><small>View your account and saved address</small></span><i class="fa-solid fa-chevron-right"></i></button>
+        <button type="button" class="rk-bottom-profile-action" onclick="rkEditCustomerProfile()"><span class="rk-bottom-profile-action-icon"><i class="fa-regular fa-pen-to-square"></i></span><span><strong>Edit Profile</strong><small>Update your name, phone and address</small></span><i class="fa-solid fa-chevron-right"></i></button>
+        <button id="rkBottomSignIn" type="button" class="rk-bottom-profile-action" onclick="rkStartCustomerSignIn()"><span class="rk-bottom-profile-action-icon sign-in"><i class="fa-solid fa-arrow-right-to-bracket"></i></span><span><strong>Sign In</strong><small>Continue with your Google account</small></span><i class="fa-solid fa-chevron-right"></i></button>
+        <button id="rkBottomSignOut" type="button" class="rk-bottom-profile-action" hidden onclick="rkSignOutCustomer()"><span class="rk-bottom-profile-action-icon sign-out"><i class="fa-solid fa-arrow-right-from-bracket"></i></span><span><strong>Sign Out</strong><small>Sign out of this Google account</small></span><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <p class="rk-bottom-profile-note">Your account and saved delivery details are protected by RK Foodie.</p>
+    </section>
+
+    <style id="rk-liquid-navigation-styles">
+      .rk-liquid-nav-stage{position:fixed;left:0;right:0;bottom:0;height:calc(150px + env(safe-area-inset-bottom,0px));z-index:90;touch-action:none;cursor:grab;background:transparent;}
+      .rk-liquid-nav-stage.is-dragging{cursor:grabbing}
+      #liquidCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+      .rk-liquid-active-label{position:fixed;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+      #btnAutoPlay{display:none!important}
+      @media(max-width:767px){body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}}
+      .rk-bottom-profile-overlay{position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(3px);z-index:110;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+      .rk-bottom-profile-overlay.is-open{opacity:1;visibility:visible}
+      .rk-bottom-profile-panel{position:fixed;left:0;right:0;bottom:0;z-index:111;background:#fff;color:#172033;border-radius:24px 24px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(15,23,42,.18);transform:translateY(110%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;max-height:min(82dvh,680px);overflow-y:auto}
+      .rk-bottom-profile-panel.is-open{transform:translateY(0);visibility:visible}
+      .rk-bottom-profile-grip{width:42px;height:4px;border-radius:99px;background:#d8dee8;margin:0 auto 16px}
+      .rk-bottom-profile-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+      .rk-bottom-profile-eyebrow{font-size:9px;letter-spacing:.16em;font-weight:900;color:#e87517;margin:0 0 4px}
+      .rk-bottom-profile-header h2{font-size:21px;line-height:1.2;font-weight:850;margin:0}
+      .rk-bottom-profile-close{width:36px;height:36px;border-radius:12px;background:#f1f5f9;color:#475569;display:grid;place-items:center}
+      .rk-bottom-profile-identity{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #edf0f5;border-radius:17px;background:linear-gradient(135deg,#fffaf5,#fff)}
+      .rk-bottom-profile-identity img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #ffead8;background:#fff}
+      .rk-bottom-profile-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+      .rk-bottom-profile-copy strong{font-size:14px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .rk-bottom-profile-copy span{font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .rk-bottom-profile-copy small{font-size:10px;color:#e87517;font-weight:750}
+      .rk-bottom-profile-actions{display:grid;gap:8px;margin-top:14px}
+      .rk-bottom-profile-action{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:11px;border:1px solid #edf0f5;border-radius:15px;background:#fff}
+      .rk-bottom-profile-action>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+      .rk-bottom-profile-action strong{font-size:12px;font-weight:850;color:#172033}
+      .rk-bottom-profile-action small{font-size:10px;color:#8792a3}
+      .rk-bottom-profile-action>i{font-size:10px;color:#aab4c2}
+      .rk-bottom-profile-action-icon{width:37px;height:37px;border-radius:12px;background:#fff0e2;color:#e87517;display:grid;place-items:center;flex-shrink:0}
+      .rk-bottom-profile-action-icon.sign-in{background:#eaf4ff;color:#2563eb}.rk-bottom-profile-action-icon.sign-out{background:#fff0f0;color:#dc2626}
+      .rk-bottom-profile-note{text-align:center;font-size:9px;color:#94a3b8;margin:13px 0 0}
+      body.site-dark .rk-bottom-profile-panel{background:#111c2c;color:#e8edf5}
+      body.site-dark .rk-bottom-profile-identity,body.site-dark .rk-bottom-profile-action{background:#172338;border-color:#34445b}
+      body.site-dark .rk-bottom-profile-copy strong,body.site-dark .rk-bottom-profile-action strong{color:#e8edf5}
+      body.site-dark .rk-bottom-profile-copy span,body.site-dark .rk-bottom-profile-action small{color:#aab8cc}
+      body.site-dark .rk-bottom-profile-close{background:#25344b;color:#e8edf5}
+      @media(min-width:768px){.rk-liquid-nav-stage{height:150px;max-width:680px;left:50%;right:auto;width:100%;transform:translateX(-50%)}body{padding-bottom:150px!important}.rk-bottom-profile-panel{left:50%;right:auto;width:min(460px,calc(100% - 28px));transform:translate(-50%,110%);border-radius:24px}.rk-bottom-profile-panel.is-open{transform:translate(-50%,0)}}
+    </style>
+
+    <script id="rk-liquid-navigation-logic">
+      window.rkLiquidNavigate = function(index){
+        const closeMenu = () => { if(typeof window.toggleSiteMenu==='function') window.toggleSiteMenu(false); };
+        if(index===0){ closeMenu(); window.scrollTo({top:0,behavior:'smooth'}); }
+        else if(index===1){ closeMenu(); const target=document.getElementById('sectionTitle')||document.getElementById('foodGrid'); if(target)target.scrollIntoView({behavior:'smooth',block:'start'}); }
+        else if(index===2){ closeMenu(); if(typeof window.openOrderHistory==='function')window.openOrderHistory(); }
+        else if(index===3){ closeMenu(); if(typeof window.toggleCart==='function')window.toggleCart(true); }
+        else if(index===4){ closeMenu(); window.rkOpenBottomProfile(); }
+      };
+      window.rkOpenBottomProfile=function(){const p=document.getElementById('rkBottomProfilePanel'),o=document.getElementById('rkBottomProfileOverlay');if(!p||!o)return;p.classList.add('is-open');o.classList.add('is-open');p.setAttribute('aria-hidden','false');o.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';};
+      window.rkCloseBottomProfile=function(){const p=document.getElementById('rkBottomProfilePanel'),o=document.getElementById('rkBottomProfileOverlay');if(!p||!o)return;p.classList.remove('is-open');o.classList.remove('is-open');p.setAttribute('aria-hidden','true');o.setAttribute('aria-hidden','true');document.body.style.overflow='';};
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')window.rkCloseBottomProfile();});
+    </script>
+    <script id="rk-liquid-canvas-engine">
+(function () {
+      const canvas = document.getElementById('liquidCanvas');
+      const ctx = canvas.getContext('2d');
+      const navStage = document.getElementById('navStage');
+      const activeLabelEl = document.getElementById('activeLabel');
+      const btnAutoPlay = document.getElementById('btnAutoPlay');
+      const autoPlayIcon = document.getElementById('autoPlayIcon');
+      const autoPlayLabel = document.getElementById('autoPlayLabel');
+
+      // Exact 5 tabs from the reference video:
+      // 0: Grid/Dashboard, 1: List, 2: Transfer/Swap, 3: Wallet/Layers, 4: User Profile
+      const TABS = [
+        { id: 'home', label: 'Home' },
+        { id: 'menu', label: 'Menu' },
+        { id: 'orders', label: 'Orders' },
+        { id: 'cart', label: 'Cart' },
+        { id: 'profile', label: 'Profile' }
+      ];
+
+      // Core Visual Constants matching the video
+      const BAR_HEIGHT = 92;          // Slightly taller white bar to comfortably accommodate the deeper notch
+      const R_CIRCLE = 27;            // Floating white circle radius (54px diameter)
+      const R_NOTCH = 35;             // Semicircular cradle radius (exact 8px concentric red gap around 27px circle!)
+      const R_FILLET = 16;            // Smooth tangent fillet radius at both shoulders of the notch
+      const REST_CIRCLE_OFFSET_Y = 2; // Nested deeper inside the bar's notch (+2px below bar top edge)
+
+      let activeIndex = 0; // RK Foodie starts on Home
+      let oldIconIndex = 2;
+      let newIconIndex = 2;
+      let iconSwapProgress = 1; // 0 -> old icon sliding down, 1 -> new icon settled
+
+      let autoPlayTimer = null;
+
+      // Layout metrics updated on resize
+      let layout = {
+        width: window.innerWidth,
+        height: 150,
+        dpr: Math.min(window.devicePixelRatio || 1, 3),
+        barTopY: 64,
+        slotCenters: []
+      };
+
+      // Physics & Liquid Plunge-Merge-Glide-Pop State
+      const state = {
+        x: 0,
+        vx: 0,
+        fromX: 0,
+        toX: 0,
+        // emerge:
+        //   1.0 = fully popped up in semicircular cradle
+        //   0.0 = plunged inside white bar (notch closed, subtle liquid crest mound!)
+        emerge: 1.0,
+        vEmerge: 0,
+        phase: 'IDLE', // 'IDLE' | 'PLUNGING' | 'GLIDING' | 'POPPING' | 'DRAGGING'
+        phaseTime: 0,
+        glideDuration: 0.24,
+        initialized: false
+      };
+
+      // Touch / Mouse Drag-Scrub State
+      const drag = {
+        isDown: false,
+        pointerId: null,
+        startX: 0,
+        lastX: 0,
+        lastTime: 0,
+        velocityX: 0,
+        moved: false
+      };
+
+      function computeLayout() {
+        const rect = navStage.getBoundingClientRect();
+        layout.width = rect.width || window.innerWidth;
+        layout.height = rect.height || 150;
+        layout.dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+        // Safe area bottom inset estimation
+        const safeBottom = Math.max(0, layout.height - (BAR_HEIGHT + 64));
+        layout.barTopY = layout.height - BAR_HEIGHT - safeBottom;
+
+        canvas.width = Math.round(layout.width * layout.dpr);
+        canvas.height = Math.round(layout.height * layout.dpr);
+
+        // Distribute the 5 tabs across a responsive centered track (max 680px on wide screens, full width on mobile)
+        const horizontalPadding = Math.max(16, layout.width * 0.03);
+        const usableWidth = Math.min(layout.width - horizontalPadding * 2, 720);
+        const startX = (layout.width - usableWidth) / 2;
+        const step = usableWidth / TABS.length;
+
+        layout.slotCenters = TABS.map((_, i) => startX + step * (i + 0.5));
+
+        if (!state.initialized) {
+          state.x = layout.slotCenters[activeIndex];
+          state.fromX = state.x;
+          state.toX = state.x;
+          state.initialized = true;
+        } else if (state.phase === 'IDLE') {
+          state.x = layout.slotCenters[activeIndex];
+          state.toX = state.x;
+        }
+      }
+
+      function findNearestTab(x) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < layout.slotCenters.length; i++) {
+          const d = Math.abs(x - layout.slotCenters[i]);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      function updateActiveLabel(idx) {
+        if (activeLabelEl.textContent !== TABS[idx].label) {
+          activeLabelEl.style.opacity = '0';
+          activeLabelEl.style.transform = 'translateY(4px)';
+          setTimeout(() => {
+            activeLabelEl.textContent = TABS[idx].label;
+            activeLabelEl.style.opacity = '1';
+            activeLabelEl.style.transform = 'translateY(0)';
+          }, 80);
+        }
+      }
+
+      /**
+       * Trigger the exact Video Plunge -> Liquid Crest Merge -> Glide -> Pop sequence
+       */
+      function selectTab(targetIdx) {
+        if (targetIdx < 0 || targetIdx >= TABS.length) return;
+        if (typeof window.rkLiquidNavigate === 'function') window.rkLiquidNavigate(targetIdx);
+        const targetX = layout.slotCenters[targetIdx];
+
+        if (targetIdx === activeIndex && state.phase === 'IDLE') {
+          // Gentle playful micro-pop if tapping the already active tab
+          state.phase = 'POPPING';
+          state.emerge = 0.82;
+          state.vEmerge = 4.6;
+          return;
+        }
+
+        oldIconIndex = newIconIndex;
+        newIconIndex = targetIdx;
+        iconSwapProgress = 0;
+
+        activeIndex = targetIdx;
+        updateActiveLabel(targetIdx);
+
+        state.fromX = state.x;
+        state.toX = targetX;
+        const dist = Math.abs(targetX - state.fromX);
+        state.glideDuration = Math.max(0.18, Math.min(0.28, 0.14 + dist / 2400));
+
+        if (state.emerge > 0.25) {
+          state.phase = 'PLUNGING';
+          state.vEmerge = -5.5;
+        } else {
+          state.phase = 'GLIDING';
+          state.phaseTime = 0;
+        }
+      }
+
+      /**
+       * Draws Crisp Vector Icons Directly onto High-DPI Canvas
+       * Matches the exact 5 video icons:
+       *  0: 4-square rounded grid
+       *  1: 3-line bulleted list
+       *  2: Two horizontal opposing transfer arrows
+       *  3: Layered wallet/card stack
+       *  4: Minimal user profile silhouette
+       */
+      function drawTabIcon(ctx, index, cx, cy, color, scale = 1, alpha = 1) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        switch (index) {
+          case 0: {
+            // 4-Square Rounded Grid
+            const s = 6.8;
+            const g = 2.2;
+            const r = 2.0;
+            drawRoundRect(ctx, -s - g / 2, -s - g / 2, s, s, r);
+            drawRoundRect(ctx, g / 2, -s - g / 2, s, s, r);
+            drawRoundRect(ctx, -s - g / 2, g / 2, s, s, r);
+            drawRoundRect(ctx, g / 2, g / 2, s, s, r);
+            ctx.stroke();
+            break;
+          }
+          case 1: {
+            // Bulleted List (3 rows)
+            const rows = [-5.5, 0, 5.5];
+            rows.forEach((y) => {
+              ctx.beginPath();
+              ctx.arc(-6.8, y, 1.15, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(-2.5, y);
+              ctx.lineTo(7.5, y);
+              ctx.stroke();
+            });
+            break;
+          }
+          case 2: {
+            // Horizontal Swap / Transfer Arrows (Center Video Icon)
+            // Top arrow pointing right
+            ctx.beginPath();
+            ctx.moveTo(-7.5, -3.5);
+            ctx.lineTo(7.5, -3.5);
+            ctx.moveTo(3.8, -7.0);
+            ctx.lineTo(7.5, -3.5);
+            ctx.lineTo(3.8, 0.0);
+            ctx.stroke();
+
+            // Bottom arrow pointing left
+            ctx.beginPath();
+            ctx.moveTo(7.5, 3.5);
+            ctx.lineTo(-7.5, 3.5);
+            ctx.moveTo(-3.8, 0.0);
+            ctx.lineTo(-7.5, 3.5);
+            ctx.lineTo(-3.8, 7.0);
+            ctx.stroke();
+            break;
+          }
+          case 3: {
+            // Layered Card / Wallet Stack
+            drawRoundRect(ctx, -7.5, -2.5, 15, 10, 2.2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-5.2, -5.8);
+            ctx.lineTo(5.2, -5.8);
+            ctx.moveTo(-3.2, -8.8);
+            ctx.lineTo(3.2, -8.8);
+            ctx.stroke();
+            break;
+          }
+          case 4: {
+            // Minimal User Profile
+            ctx.beginPath();
+            ctx.arc(0, -3.8, 3.6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-7.2, 8.2);
+            ctx.bezierCurveTo(-7.2, 3.2, 7.2, 3.2, 7.2, 8.2);
+            ctx.stroke();
+            break;
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      /**
+       * Exact C1 Tangent-Continuous Geometry Renderer for the White Bar + Semicircular Cradle Notch
+       *
+       * Mathematical Guarantee of Zero V-Shapes and Zero Sharp Corners:
+       * When `emerge > 0.15`, the notch is carved by a true circular cradle of radius `R_n`
+       * joined to the flat bar top `y = barTopY` via two true tangent fillet circles of radius `R_f`!
+       * Because the fillet circle centers lie at `(cx ± dx, barTopY + R_f)` where:
+       *   dx = sqrt((R_n + R_f)^2 - (R_f - d_center)^2)
+       * the tangent lines at all 4 transition points (flat->fillet, fillet->cradle, cradle->fillet, fillet->flat)
+       * match to 100% analytical precision—making V-shapes or sharp corners mathematically impossible!
+       *
+       * And when `emerge <= 0.15` (during plunge/merge, like frames 0.25s and 1.25s of the video),
+       * the notch closes completely and forms a gentle, wide liquid droplet mound/crest above `barTopY`
+       * as the white circle merges seamlessly into the white bar!
+       */
+      function drawLiquidWhiteBar(ctx, width, height, barTopY, cx, emerge) {
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(-10, height + 10);
+        ctx.lineTo(-10, barTopY);
+
+        if (emerge > 0.14) {
+          // Normalized opening factor [0..1]
+          const t = Math.min(1, (emerge - 0.14) / 0.86);
+          const smoothT = t * t * (3 - 2 * t);
+
+          // Cradle center sits deeper (+3.5px below barTopY at rest) so the notch cuts deeper downward
+          // and stays perfectly concentric with the deeper-nested floating circle (`REST_CIRCLE_OFFSET_Y = 2`)
+          const Rn = 18 + (R_NOTCH - 18) * smoothT; // Smoothly expands from 18px to full 35px cradle
+          const Rf = R_FILLET * (0.65 + 0.35 * smoothT);
+          const cradleCenterY = barTopY + 3.5 * smoothT + (1 - smoothT) * 14;
+
+          // Distance between cradle center (cx, cradleCenterY) and fillet center (cx ± dx, barTopY + Rf)
+          const sumR = Rn + Rf;
+          const dy = (barTopY + Rf) - cradleCenterY;
+
+          if (sumR > Math.abs(dy) + 0.5) {
+            const dx = Math.sqrt(sumR * sumR - dy * dy);
+            const leftFilletCx = cx - dx;
+            const rightFilletCx = cx + dx;
+            const filletCy = barTopY + Rf;
+
+            // Angle from left fillet center to cradle center
+            const angleLeftToCradle = Math.atan2(cradleCenterY - filletCy, cx - leftFilletCx);
+            // Angle from cradle center to left fillet center
+            const angleCradleToLeft = Math.atan2(filletCy - cradleCenterY, leftFilletCx - cx);
+            // Angle from cradle center to right fillet center
+            const angleCradleToRight = Math.atan2(filletCy - cradleCenterY, rightFilletCx - cx);
+            // Angle from right fillet center to cradle center
+            const angleRightToCradle = Math.atan2(cradleCenterY - filletCy, cx - rightFilletCx);
+
+            // 1. Flat top bar up to left fillet tangent point (angle = -PI/2)
+            ctx.lineTo(leftFilletCx, barTopY);
+
+            // 2. Left tangent fillet arc (clockwise from -PI/2 to angleLeftToCradle)
+            ctx.arc(leftFilletCx, filletCy, Rf, -Math.PI / 2, angleLeftToCradle, false);
+
+            // 3. Semicircular concave cradle arc (counter-clockwise from angleCradleToLeft to angleCradleToRight)
+            ctx.arc(cx, cradleCenterY, Rn, angleCradleToLeft, angleCradleToRight, true);
+
+            // 4. Right tangent fillet arc (clockwise from angleRightToCradle to -PI/2)
+            ctx.arc(rightFilletCx, filletCy, Rf, angleRightToCradle, -Math.PI / 2, false);
+          }
+        } else {
+          // Submerged Liquid Merge Crest (replicates frame 0.25s / 1.25s where the merged circle forms a gentle rounded wave!)
+          const mergeFactor = Math.max(0, emerge / 0.14); // 0 at deepest plunge, 1 right before opening
+          const crestHeight = 5.5 * (1 - mergeFactor * 0.45); // Subtle 3px-5.5px rounded liquid swell
+          const halfSpan = 46;
+
+          ctx.lineTo(cx - halfSpan, barTopY);
+          ctx.bezierCurveTo(
+            cx - halfSpan * 0.45, barTopY,
+            cx - halfSpan * 0.32, barTopY - crestHeight,
+            cx, barTopY - crestHeight
+          );
+          ctx.bezierCurveTo(
+            cx + halfSpan * 0.32, barTopY - crestHeight,
+            cx + halfSpan * 0.45, barTopY,
+            cx + halfSpan, barTopY
+          );
+        }
+
+        ctx.lineTo(width + 10, barTopY);
+        ctx.lineTo(width + 10, height + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /**
+       * Main 60/120fps Physics & Canvas Render Loop
+       */
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.033);
+        lastTime = now;
+
+        // 1. Update Plunge -> Merge -> Glide -> Pop State Machine
+        if (state.phase === 'PLUNGING') {
+          const springK = 420;
+          const damping = 26;
+          const force = (0 - state.emerge) * springK;
+          state.vEmerge = (state.vEmerge + force * dt) * Math.exp(-damping * dt);
+          state.emerge += state.vEmerge * dt;
+
+          // Advance icon wipe downward during plunge
+          iconSwapProgress = Math.min(0.5, iconSwapProgress + dt * 3.8);
+
+          if (state.emerge <= 0.05) {
+            state.emerge = 0;
+            state.vEmerge = 0;
+            state.phase = 'GLIDING';
+            state.phaseTime = 0;
+          }
+        } else if (state.phase === 'GLIDING') {
+          state.phaseTime += dt;
+          const p = Math.min(1, state.phaseTime / state.glideDuration);
+          // Smooth quintic ease-in-out
+          const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          state.x = state.fromX + (state.toX - state.fromX) * eased;
+
+          // Keep submerged inside the bar with a tiny organic ripple during transit
+          state.emerge = Math.sin(p * Math.PI) * 0.08;
+          iconSwapProgress = 0.5;
+
+          if (p >= 1) {
+            state.x = state.toX;
+            state.phase = 'POPPING';
+            state.vEmerge = 7.6; // Crisp upward spring launch out of the white bar!
+          }
+        } else if (state.phase === 'POPPING') {
+          // Finish any residual horizontal slide (e.g., after finger release)
+          state.x += (state.toX - state.x) * Math.min(1, 20 * dt);
+
+          // Critically-damped / slight elastic overshoot spring (`emerge` -> 1.0)
+          const springK = 285;
+          const damping = 17.5;
+          const force = (1.0 - state.emerge) * springK;
+          state.vEmerge = (state.vEmerge + force * dt) * Math.exp(-damping * dt);
+          state.emerge += state.vEmerge * dt;
+
+          // Rise new icon into the emerging circle
+          iconSwapProgress = Math.min(1, iconSwapProgress + dt * 3.6);
+
+          if (
+            Math.abs(1.0 - state.emerge) < 0.002 &&
+            Math.abs(state.vEmerge) < 0.015 &&
+            Math.abs(state.toX - state.x) < 0.2
+          ) {
+            state.x = state.toX;
+            state.emerge = 1.0;
+            state.vEmerge = 0;
+            iconSwapProgress = 1;
+            state.phase = 'IDLE';
+          }
+        } else if (state.phase === 'DRAGGING') {
+          // While user holds & drags finger/mouse, keep orb dipped/engaged smoothly inside the cradle
+          const targetDragEmerge = 0.68;
+          const force = (targetDragEmerge - state.emerge) * 300;
+          state.vEmerge = (state.vEmerge + force * dt) * Math.exp(-24 * dt);
+          state.emerge += state.vEmerge * dt;
+          iconSwapProgress = Math.min(1, iconSwapProgress + dt * 5);
+        }
+
+        // 2. Clear High-DPI Canvas
+        ctx.save();
+        ctx.scale(layout.dpr, layout.dpr);
+        ctx.clearRect(0, 0, layout.width, layout.height);
+
+        const barTopY = layout.barTopY;
+        const barIconRestY = barTopY + BAR_HEIGHT * 0.46; // Resting vertical center of inactive icons
+
+        // 3. Draw the Liquid Curved-Notch White Bottom Bar
+        drawLiquidWhiteBar(ctx, layout.width, layout.height, barTopY, state.x, state.emerge);
+
+        // 4. Draw Inactive Light-Gray Icons (`#CCCCCC`) on the White Bar
+        for (let i = 0; i < TABS.length; i++) {
+          const slotX = layout.slotCenters[i];
+          const dist = Math.abs(state.x - slotX);
+          // Smooth proximity mask so the resting gray icon seamlessly yields to the floating black icon
+          const prox = Math.max(0, Math.min(1, 1 - dist / 54));
+          const smoothProx = prox * prox * (3 - 2 * prox);
+          const mask = smoothProx * Math.min(1, Math.max(0, state.emerge * 1.15));
+
+          const alpha = 1 - mask;
+          const offsetY = -mask * 16;
+          const scale = 1 - mask * 0.2;
+
+          drawTabIcon(ctx, i, slotX, barIconRestY + offsetY, '#CCCCCC', scale, alpha);
+        }
+
+        // 5. Draw Floating Active White Circle (`R_circle = 27px`) + Crisp Black Icon (`#111111`)
+        // At `emerge = 1`, circle center sits deeper at `barTopY + REST_CIRCLE_OFFSET_Y` (`barTopY + 2px`),
+        // nested inside the deeper `R_notch = 35px` cradle with a clean uniform red gap all around!
+        // At `emerge = 0`, circle plunges downward into the white bar.
+        const restingOrbY = barTopY + REST_CIRCLE_OFFSET_Y;
+        const plungeDistance = 32;
+        const orbY = restingOrbY + (1 - state.emerge) * plungeDistance;
+
+        const orbScale = state.phase === 'DRAGGING'
+          ? 1.05
+          : 0.85 + 0.15 * Math.min(1.14, Math.max(0, state.emerge));
+
+        // Circle merges seamlessly into the white bar when submerged (`emerge < 0.2`)
+        const orbAlpha = state.emerge < 0.2
+          ? Math.max(0, state.emerge / 0.2)
+          : 1;
+
+        if (orbAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = orbAlpha;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 4;
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(state.x, orbY, R_CIRCLE * orbScale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Clip inside the floating circle for the vertical icon wipe transition (seen in video!)
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(state.x, orbY, (R_CIRCLE - 3) * orbScale, 0, Math.PI * 2);
+          ctx.clip();
+
+          if (iconSwapProgress < 0.5) {
+            // Old black icon sliding downward out of the plunging circle
+            const p = iconSwapProgress * 2; // 0 -> 1
+            drawTabIcon(
+              ctx,
+              oldIconIndex,
+              state.x,
+              orbY + p * 16,
+              '#111111',
+              orbScale * (1 - p * 0.2),
+              (1 - p) * orbAlpha
+            );
+          } else {
+            // New black icon rising upward into the emerging circle
+            const p = (iconSwapProgress - 0.5) * 2; // 0 -> 1
+            const easeOut = 1 - Math.pow(1 - p, 2);
+            drawTabIcon(
+              ctx,
+              newIconIndex,
+              state.x,
+              orbY + (1 - easeOut) * 16,
+              '#111111',
+              orbScale * (0.82 + 0.18 * easeOut),
+              easeOut * orbAlpha
+            );
+          }
+          ctx.restore();
+        }
+
+        // 6. Subtle Home Indicator Pill at Bottom Center (matches clean mobile bar proportions)
+        const homeBarW = Math.min(134, layout.width * 0.34);
+        const homeBarY = layout.height - Math.max(10, (layout.height - barTopY - BAR_HEIGHT) * 0.45 + 8);
+        ctx.save();
+        ctx.fillStyle = '#E5E7EB';
+        drawRoundRect(ctx, (layout.width - homeBarW) / 2, homeBarY, homeBarW, 4.5, 2.25);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+        requestAnimationFrame(frame);
+      }
+
+      // Unified Pointer Handlers: Tap + Press-and-Hold Drag/Scrubbing
+      navStage.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        stopAutoPlay();
+
+        const rect = navStage.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+
+        drag.isDown = true;
+        drag.pointerId = e.pointerId;
+        drag.startX = px;
+        drag.lastX = px;
+        drag.lastTime = performance.now();
+        drag.velocityX = 0;
+        drag.moved = false;
+
+        navStage.setPointerCapture(e.pointerId);
+        navStage.classList.add('is-dragging');
+      });
+
+      navStage.addEventListener('pointermove', (e) => {
+        if (!drag.isDown || e.pointerId !== drag.pointerId) return;
+
+        const rect = navStage.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const now = performance.now();
+        const dt = Math.max(now - drag.lastTime, 1);
+
+        if (!drag.moved && Math.abs(px - drag.startX) > 6) {
+          drag.moved = true;
+          state.phase = 'DRAGGING';
+        }
+
+        if (drag.moved) {
+          drag.velocityX = ((px - drag.lastX) / dt) * 1000;
+          drag.lastX = px;
+          drag.lastTime = now;
+
+          const minX = layout.slotCenters[0];
+          const maxX = layout.slotCenters[layout.slotCenters.length - 1];
+          const clampedX = Math.max(minX, Math.min(maxX, px));
+
+          state.x = clampedX;
+          state.fromX = clampedX;
+          state.toX = clampedX;
+
+          const nearest = findNearestTab(clampedX);
+          if (nearest !== activeIndex) {
+            oldIconIndex = newIconIndex;
+            newIconIndex = nearest;
+            iconSwapProgress = 0.55;
+            activeIndex = nearest;
+            updateActiveLabel(nearest);
+          }
+        }
+      });
+
+      function onPointerUp(e) {
+        if (!drag.isDown || e.pointerId !== drag.pointerId) return;
+
+        const rect = navStage.getBoundingClientRect();
+        const releaseX = e.clientX - rect.left;
+
+        drag.isDown = false;
+        navStage.classList.remove('is-dragging');
+        if (navStage.hasPointerCapture(e.pointerId)) {
+          navStage.releasePointerCapture(e.pointerId);
+        }
+
+        if (!drag.moved) {
+          // Pure tap -> execute full Plunge-Merge-Glide-Pop animation to tapped icon
+          const tappedIdx = findNearestTab(releaseX);
+          selectTab(tappedIdx);
+        } else {
+          // Released after dragging -> snap smoothly onto nearest tab & pop up with spring bounce
+          const projectedX = state.x + drag.velocityX * 0.06;
+          const snapIdx = findNearestTab(projectedX);
+          const destX = layout.slotCenters[snapIdx];
+
+          if (snapIdx !== activeIndex) {
+            oldIconIndex = newIconIndex;
+            newIconIndex = snapIdx;
+            iconSwapProgress = 0.55;
+            activeIndex = snapIdx;
+            updateActiveLabel(snapIdx);
+          }
+
+          state.fromX = state.x;
+          state.toX = destX;
+          state.phase = 'POPPING';
+          state.vEmerge = Math.max(state.vEmerge, 4.2);
+          if (typeof window.rkLiquidNavigate === 'function') window.rkLiquidNavigate(snapIdx);
+        }
+      }
+
+      navStage.addEventListener('pointerup', onPointerUp);
+      navStage.addEventListener('pointercancel', onPointerUp);
+
+      // Exact Video Sequence Auto-Play: Transfer (2) -> List (1) -> Grid (0) -> Profile (4) -> Transfer (2)
+      function startAutoPlay() {
+        if (autoPlayTimer) return;
+        btnAutoPlay.classList.remove('bg-white/15', 'text-white');
+        btnAutoPlay.classList.add('bg-white', 'text-[#FF002B]');
+        btnAutoPlay.setAttribute('aria-pressed', 'true');
+        autoPlayLabel.textContent = 'Stop Demo';
+        autoPlayIcon.innerHTML = `<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>`;
+
+        const videoSequence = [1, 0, 4, 2];
+        let step = 0;
+        selectTab(videoSequence[step++]);
+
+        autoPlayTimer = setInterval(() => {
+          selectTab(videoSequence[step]);
+          step = (step + 1) % videoSequence.length;
+        }, 1050);
+      }
+
+      function stopAutoPlay() {
+        if (!autoPlayTimer) return;
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btnAutoPlay.classList.remove('bg-white', 'text-[#FF002B]');
+        btnAutoPlay.classList.add('bg-white/15', 'text-white');
+        btnAutoPlay.setAttribute('aria-pressed', 'false');
+        autoPlayLabel.textContent = 'Auto Demo';
+        autoPlayIcon.innerHTML = `<path d="M8 5.5v13l10.5-6.5L8 5.5z" />`;
+      }
+
+      btnAutoPlay.addEventListener('click', () => {
+        if (autoPlayTimer) stopAutoPlay();
+        else startAutoPlay();
+      });
+
+      window.addEventListener('resize', computeLayout);
+      window.addEventListener('load', () => {
+        computeLayout();
+        requestAnimationFrame(frame);
+      });
+    })();
+    </script>
+
+    <!-- Footer -->#rkBannerSlider[data-animation="slide"] .rk-banner-slide.is-active{transform:translateX(0)}
       #rkBannerSlider[data-animation="zoom"] .rk-banner-slide{transform:scale(.88)}
       #rkBannerSlider[data-animation="zoom"] .rk-banner-slide.is-active{transform:scale(1)}
       #rkBannerSlider[data-animation="flip"] .rk-banner-slide{transform:rotateY(75deg);transform-origin:center}
@@ -2328,6 +3036,12 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
     setText('rkOrderProfileAddress', address);
     setText('rkAccountName', name);
     setText('rkAccountPhone', email);
+    setText('rkBottomProfileName', name);
+    setText('rkBottomProfileEmail', currentUser ? email : 'Sign in to manage your account');
+    setText('rkBottomProfileStatus', currentUser ? (p.address_line ? 'Profile saved' : 'Google account connected') : 'Guest mode');
+    const bottomAvatar = $('rkBottomProfileAvatar'); if (bottomAvatar) bottomAvatar.src = avatar;
+    const bottomSignIn = $('rkBottomSignIn'); if (bottomSignIn) bottomSignIn.hidden = !!currentUser;
+    const bottomSignOut = $('rkBottomSignOut'); if (bottomSignOut) bottomSignOut.hidden = !currentUser;
     const savedAddress = $('rkSavedAddress');
     if (savedAddress) savedAddress.textContent = fullAddress(p) || 'No delivery address added yet.';
     const action = $('rkSettingsProfileAction');
@@ -2661,6 +3375,24 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
       updateProfileCards();
     });
   });
+
+  // Connect the new bottom Profile sheet to the existing account and Supabase auth logic.
+  window.rkOpenCustomerProfile = function(){
+    if (typeof window.rkCloseBottomProfile === 'function') window.rkCloseBottomProfile();
+    if (currentUser) {
+      hideStartupCover();
+      if (gate) gate.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if ($('rkLoginPane')) $('rkLoginPane').hidden = true;
+      if (form) form.hidden = true;
+      if ($('rkAccountPane')) $('rkAccountPane').hidden = false;
+      $('rkGateTitle').textContent = 'My Profile';
+      $('rkGateDescription').textContent = 'Your saved customer profile and delivery address.';
+    } else { showCustomerGate(); }
+  };
+  window.rkStartCustomerSignIn = function(){ if (typeof window.rkCloseBottomProfile === 'function') window.rkCloseBottomProfile(); showCustomerGate(); };
+  window.rkEditCustomerProfile = function(){ if (typeof window.rkCloseBottomProfile === 'function') window.rkCloseBottomProfile(); if (!currentUser) showCustomerGate(); else openProfileEditor(); };
+  window.rkSignOutCustomer = function(){ if (typeof window.rkCloseBottomProfile === 'function') window.rkCloseBottomProfile(); signOutGoogle(); };
 
   updateProfileCards();
   fillProfileForm();
