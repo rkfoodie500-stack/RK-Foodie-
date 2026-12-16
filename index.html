@@ -938,14 +938,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 </style>
 
 
-<style id="rk-foodie-white-animated-footer">
-  #rkFoodieAnimatedFooter{background:#fff!important;color:#1e293b!important;border-top:1px solid #edf0f4!important}
-  body.site-dark #rkFoodieAnimatedFooter{background:#fff!important;color:#1e293b!important}
-  #rkFoodieAnimatedFooter .rk-footer-truck-wrap{width:100%;max-width:800px;margin:8px auto 0;overflow:hidden;line-height:0}
-  #rkFoodieAnimatedFooter .rk-footer-truck-wrap img{display:block;width:100%;height:auto;max-height:390px;object-fit:contain;margin:0 auto}
-  #rkFoodieAnimatedFooter .rk-footer-copyright{border-top:1px solid #e5e7eb;padding-top:12px;margin-top:4px;font-size:11px;line-height:1.6;color:#64748b!important}
-  @media(max-width:600px){#rkFoodieAnimatedFooter{padding-top:24px;padding-bottom:22px}#rkFoodieAnimatedFooter .rk-footer-truck-wrap img{max-height:260px}#rkFoodieAnimatedFooter .rk-footer-copyright{font-size:10px}}
-</style>
+
 
 </head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
@@ -1582,24 +1575,8 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
   ['rkSettingsProfileName','rkSettingsProfileEmail','rkSettingsProfileStatus','rkSettingsAvatar'].forEach(id=>{const el=byId(id);if(el)profileObserver.observe(el,{childList:true,subtree:true,attributes:true,characterData:true});});
 })();
 </script>
-    <!-- Footer -->
-    <footer id="rkFoodieAnimatedFooter" class="mt-12 py-8 border-t border-gray-100" style="background:#ffffff!important;color:#1e293b!important;">
-        <div class="max-w-5xl mx-auto px-4 text-center space-y-3">
-            <div class="flex items-center justify-center gap-2.5">
-                <div class="w-14 h-14 shrink-0 flex items-center justify-center">
-                    <img src="assets/image-7.webp" alt="RK Foodie logo" class="w-full h-full object-contain">
-                </div>
-            </div>
-            <p class="text-xs" style="color:#475569!important;">Serving Labpur with Love ❤️ | লাভপুর, বীরভূম, পশ্চিমবঙ্গ</p>
-            <p class="text-[11px]" style="color:#64748b!important;">ডেলিভারি সময়: সকাল ১০:০০ - রাত ৯:৩০ | হেল্পলাইন: +91 9907406500</p>
-            <div class="rk-footer-truck-wrap" aria-label="RK Foodie delivery truck animation">
-                <img src="assets/rk-foodie-delivery-truck.gif" alt="Animated RK Foodie delivery truck" loading="lazy">
-            </div>
-            <div class="rk-footer-copyright">
-                &copy; 2027 RK Foodie. All rights reserved. Designed for Labpur (2027 Edition).
-            </div>
-        </div>
-    </footer>
+    <!-- Blank footer area: reserved for future custom code -->
+    <footer id="rkFoodieAnimatedFooter" class="mt-12" aria-label="Reserved blank footer area" style="min-height:180px;background:#ffffff!important;"></footer>
 
     <!-- Supabase JS client for optional live menu/banner sync -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1656,9 +1633,9 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         function setSiteTheme(theme) { window.setSiteTheme(theme); }
         function toggleLanguageMenu() { const menu=document.getElementById('siteLanguageSubmenu'); menu.hidden=!menu.hidden; }
         const RK_I18N = {
-          en: {settings:'Settings',personalize:'Personalize your experience',appearance:'Appearance',lightMode:'Light mode',darkMode:'Dark mode',language:'Language',menuNote:'Fresh food, delivered with care.',cart:'Your Order',specialService:'🚀 2027 Special Service',favoriteFood:'Your favorite food, now',intro:'Enjoy biryani, fast food, cakes and sweets from the best restaurants around Labpur Bus Stand and Market, delivered to your door.',chooseCategory:'Choose a category',allFood:'All food',items:'items',notFound:'Sorry! No food found with this name.',viewAll:'View all food',yourCart:'Your Order',foodPrice:'Food price:',totalPrice:'Grand total:',deliveryAddress:'Delivery address',paymentMethod:'Payment method:',cash:'Cash on Delivery',onlineUPI:'Online UPI',confirmWhatsApp:'Confirm order on WhatsApp',whatsappNote:'When you tap the order button, your order details will be sent directly to our WhatsApp.',home:'Home',search:'Search',serving:'Serving Labpur with Love ❤️ | Labpur, Birbhum, West Bengal',deliveryTime:'Delivery hours: 10:00 AM – 9:30 PM | Helpline: +91 90000 00000',requiredFields:'Please enter your name, mobile number, and full address.',emptyCart:'Your cart is empty!'},
-          bn: {settings:'সেটিংস',personalize:'আপনার পছন্দমতো সাজান',appearance:'দেখানোর ধরন',lightMode:'লাইট মোড',darkMode:'ডার্ক মোড',language:'ভাষা',menuNote:'যত্নের সঙ্গে টাটকা খাবার ডেলিভারি।',cart:'আপনার অর্ডার',specialService:'🚀 ২০২৭ স্পেশাল সার্ভিস',favoriteFood:'আপনার পছন্দের খাবার এখন',intro:'লাভপুর বাসস্ট্যান্ড ও বাজার এলাকার সেরা রেস্টুরেন্টের বিরিয়ানি, ফাস্টফুড, কেক ও মিষ্টি কোনো বাড়তি চার্জ ছাড়াই পান আপনার দরজায়।',chooseCategory:'ক্যাটাগরি বেছে নিন',allFood:'সকল খাবার',items:'টি আইটেম',notFound:'দুঃখিত! এই নামে কোনো খাবার পাওয়া যায়নি।',viewAll:'সব খাবার দেখুন',yourCart:'আপনার অর্ডার',foodPrice:'খাবারের দাম:',totalPrice:'সর্বমোট মূল্য:',deliveryAddress:'ডেলিভারি ঠিকানা দিন',paymentMethod:'পেমেন্ট মেথড:',cash:'ক্যাশ অন ডেলিভারি',onlineUPI:'অনলাইন UPI',confirmWhatsApp:'হোয়াটসঅ্যাপে অর্ডার কনফার্ম করুন',whatsappNote:'অর্ডার বাটনে চাপ দিলে অর্ডারের তথ্য সরাসরি আমাদের হোয়াটসঅ্যাপে চলে যাবে।',home:'হোম',search:'খুঁজুন',serving:'ভালোবাসায় লাভপুরের সেবা ❤️ | লাভপুর, বীরভূম, পশ্চিমবঙ্গ',deliveryTime:'ডেলিভারি সময়: সকাল ১০টা – রাত ৯:৩০ | হেল্পলাইন: +91 90000 00000',requiredFields:'অনুগ্রহ করে নাম, মোবাইল নম্বর ও সম্পূর্ণ ঠিকানা লিখুন।',emptyCart:'আপনার কার্টে কোনো খাবার নেই!'},
-          hi: {settings:'सेटिंग्स',personalize:'अपने अनुभव को अनुकूल बनाएं',appearance:'दिखावट',lightMode:'लाइट मोड',darkMode:'डार्क मोड',language:'भाषा',menuNote:'ताज़ा खाना, ध्यान से आपके घर तक।',cart:'आपका ऑर्डर',specialService:'🚀 2027 विशेष सेवा',favoriteFood:'आपका पसंदीदा खाना अब',intro:'लाभपुर बस स्टैंड और बाज़ार के आसपास के अच्छे रेस्टोरेंट से बिरयानी, फास्ट फूड, केक और मिठाइयाँ घर पर पाएँ।',chooseCategory:'श्रेणी चुनें',allFood:'सभी भोजन',items:'आइटम',notFound:'क्षमा करें! इस नाम का कोई भोजन नहीं मिला।',viewAll:'सभी भोजन देखें',yourCart:'आपका ऑर्डर',foodPrice:'खाने की कीमत:',totalPrice:'कुल कीमत:',deliveryAddress:'डिलीवरी का पता',paymentMethod:'भुगतान का तरीका:',cash:'डिलीवरी पर नकद',onlineUPI:'ऑनलाइन UPI',confirmWhatsApp:'WhatsApp पर ऑर्डर की पुष्टि करें',whatsappNote:'ऑर्डर बटन दबाने पर आपके ऑर्डर का विवरण सीधे हमारे WhatsApp पर भेजा जाएगा।',home:'होम',search:'खोजें',serving:'प्यार के साथ लाभपुर की सेवा ❤️ | लाभपुर, बीरभूम, पश्चिम बंगाल',deliveryTime:'डिलीवरी समय: सुबह 10 बजे – रात 9:30 | हेल्पलाइन: +91 90000 00000',requiredFields:'कृपया अपना नाम, मोबाइल नंबर और पूरा पता दर्ज करें।',emptyCart:'आपका कार्ट खाली है!'}
+          en: {settings:'Settings',personalize:'Personalize your experience',appearance:'Appearance',lightMode:'Light mode',darkMode:'Dark mode',language:'Language',menuNote:'Fresh food, delivered with care.',cart:'Your Order',specialService:'🚀 2027 Special Service',favoriteFood:'Your favorite food, now',intro:'Enjoy biryani, fast food, cakes and sweets from the best restaurants around Labpur Bus Stand and Market, delivered to your door.',chooseCategory:'Choose a category',allFood:'All food',items:'items',notFound:'Sorry! No food found with this name.',viewAll:'View all food',yourCart:'Your Order',foodPrice:'Food price:',totalPrice:'Grand total:',deliveryAddress:'Delivery address',paymentMethod:'Payment method:',cash:'Cash on Delivery',onlineUPI:'Online UPI',confirmWhatsApp:'Confirm order on WhatsApp',whatsappNote:'When you tap the order button, your order details will be sent directly to our WhatsApp.',home:'Home',search:'Search',requiredFields:'Please enter your name, mobile number, and full address.',emptyCart:'Your cart is empty!'},
+          bn: {settings:'সেটিংস',personalize:'আপনার পছন্দমতো সাজান',appearance:'দেখানোর ধরন',lightMode:'লাইট মোড',darkMode:'ডার্ক মোড',language:'ভাষা',menuNote:'যত্নের সঙ্গে টাটকা খাবার ডেলিভারি।',cart:'আপনার অর্ডার',specialService:'🚀 ২০২৭ স্পেশাল সার্ভিস',favoriteFood:'আপনার পছন্দের খাবার এখন',intro:'লাভপুর বাসস্ট্যান্ড ও বাজার এলাকার সেরা রেস্টুরেন্টের বিরিয়ানি, ফাস্টফুড, কেক ও মিষ্টি কোনো বাড়তি চার্জ ছাড়াই পান আপনার দরজায়।',chooseCategory:'ক্যাটাগরি বেছে নিন',allFood:'সকল খাবার',items:'টি আইটেম',notFound:'দুঃখিত! এই নামে কোনো খাবার পাওয়া যায়নি।',viewAll:'সব খাবার দেখুন',yourCart:'আপনার অর্ডার',foodPrice:'খাবারের দাম:',totalPrice:'সর্বমোট মূল্য:',deliveryAddress:'ডেলিভারি ঠিকানা দিন',paymentMethod:'পেমেন্ট মেথড:',cash:'ক্যাশ অন ডেলিভারি',onlineUPI:'অনলাইন UPI',confirmWhatsApp:'হোয়াটসঅ্যাপে অর্ডার কনফার্ম করুন',whatsappNote:'অর্ডার বাটনে চাপ দিলে অর্ডারের তথ্য সরাসরি আমাদের হোয়াটসঅ্যাপে চলে যাবে।',home:'হোম',search:'খুঁজুন',requiredFields:'অনুগ্রহ করে নাম, মোবাইল নম্বর ও সম্পূর্ণ ঠিকানা লিখুন।',emptyCart:'আপনার কার্টে কোনো খাবার নেই!'},
+          hi: {settings:'सेटिंग्स',personalize:'अपने अनुभव को अनुकूल बनाएं',appearance:'दिखावट',lightMode:'लाइट मोड',darkMode:'डार्क मोड',language:'भाषा',menuNote:'ताज़ा खाना, ध्यान से आपके घर तक।',cart:'आपका ऑर्डर',specialService:'🚀 2027 विशेष सेवा',favoriteFood:'आपका पसंदीदा खाना अब',intro:'लाभपुर बस स्टैंड और बाज़ार के आसपास के अच्छे रेस्टोरेंट से बिरयानी, फास्ट फूड, केक और मिठाइयाँ घर पर पाएँ।',chooseCategory:'श्रेणी चुनें',allFood:'सभी भोजन',items:'आइटम',notFound:'क्षमा करें! इस नाम का कोई भोजन नहीं मिला।',viewAll:'सभी भोजन देखें',yourCart:'आपका ऑर्डर',foodPrice:'खाने की कीमत:',totalPrice:'कुल कीमत:',deliveryAddress:'डिलीवरी का पता',paymentMethod:'भुगतान का तरीका:',cash:'डिलीवरी पर नकद',onlineUPI:'ऑनलाइन UPI',confirmWhatsApp:'WhatsApp पर ऑर्डर की पुष्टि करें',whatsappNote:'ऑर्डर बटन दबाने पर आपके ऑर्डर का विवरण सीधे हमारे WhatsApp पर भेजा जाएगा।',home:'होम',search:'खोजें',requiredFields:'कृपया अपना नाम, मोबाइल नंबर और पूरा पता दर्ज करें।',emptyCart:'आपका कार्ट खाली है!'}
         };
         // One translation engine: a stable source string is kept once per element.
         const RK_TRANSLATIONS = {
@@ -1712,8 +1689,6 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           '🇬🇧 English':['English','ইংরেজি','अंग्रेज़ी'],
           '🇮🇳 हिन्दी (Hindi)':['Hindi','হিন্দি','हिन्दी'],
           'FREE (₹0)':['FREE (₹0)','FREE (₹0)','मुफ़्त (₹0)'],
-          'Serving Labpur with Love ❤️ | লাভপুর, বীরভূম, পশ্চিমবঙ্গ':['Serving Labpur with Love ❤️ | Labpur, Birbhum, West Bengal','ভালোবাসায় লাভপুরের সেবা ❤️ | লাভপুর, বীরভূম, পশ্চিমবঙ্গ','प्यार के साथ लाभपुर की सेवा ❤️ | लाभपुर, बीरभूम, पश्चिम बंगाल'],
-          'ডেলিভারি সময়: সকাল ১০:০০ - রাত ৯:৩০ | হেল্পলাইন: +91 9907406500':['Delivery hours: 10:00 AM – 9:30 PM | Helpline: +91 9907406500','ডেলিভারি সময়: সকাল ১০:০০ - রাত ৯:৩০ | হেল্পলাইন: +91 9907406500','डिलीवरी समय: सुबह 10 बजे – रात 9:30 | हेल्पलाइन: +91 90000 00000'],
           'ভেজ':['Veg','ভেজ','शाकाहारी'], 'নন-ভেজ':['Non-veg','নন-ভেজ','मांसाहारी'],
           'দাম':['Price','দাম','कीमत'],
           'আপনার কার্টে কোনো খাবার নেই!':['Your cart is empty!','আপনার কার্টে কোনো খাবার নেই!','आपका कार्ट खाली है!']
@@ -1766,7 +1741,6 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           'Customer details are required for guest checkout; no login is needed.':['Customer details are required for guest checkout; no login is needed.','অতিথি হিসেবে অর্ডার করতে গ্রাহকের তথ্য দিতে হবে; লগইন লাগবে না।','अतिथि के रूप में ऑर्डर करने के लिए ग्राहक की जानकारी ज़रूरी है; लॉगिन की आवश्यकता नहीं है।'],
           'Use Current Location Button':['Use Current Location Button','বর্তমান অবস্থান ব্যবহার করার বোতাম','वर्तमान लोकेशन इस्तेमाल करने का बटन'],
           'Price Summary':['Price Summary','দামের হিসাব','कीमत का विवरण'],
-          '© 2027 RK Foodie. All rights reserved. Designed for Labpur (2027 Edition).':['© 2027 RK Foodie. All rights reserved. Designed for Labpur (2027 Edition).','© ২০২৭ RK Foodie। সর্বস্বত্ব সংরক্ষিত। লাভপুরের জন্য তৈরি (২০২৭ সংস্করণ)।','© 2027 RK Foodie. सर्वाधिकार सुरक्षित। लाभपुर के लिए बनाया गया (2027 संस्करण)।'],
           'Your cart is empty!':['Your cart is empty!','আপনার কার্ট খালি!','आपका कार्ट खाली है!'],
           'Add to Cart':['Add to Cart','কার্টে যোগ করুন','कार्ट में जोड़ें'], 'Order now':['Order now','এখনই অর্ডার করুন','अभी ऑर्डर करें'],
           'Remove':['Remove','সরিয়ে ফেলুন','हटाएँ'], 'Quantity':['Quantity','পরিমাণ','मात्रा'],
@@ -5004,6 +4978,31 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
  });
 })();
 </script>
+
+
+<!-- RK Foodie separate animated footer: assets/car.html -->
+<style id="rk-car-footer-embed-style">
+  #rkCarFooterEmbed {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 420px;
+    max-height: 900px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: #f7f8fa;
+    overflow: hidden;
+  }
+</style>
+<iframe
+  id="rkCarFooterEmbed"
+  src="assets/car.html"
+  title="RK Foodie animated delivery footer"
+  loading="lazy"
+  scrolling="no">
+</iframe>
 
 </body>
 </html>
