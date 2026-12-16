@@ -1576,7 +1576,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
 })();
 </script>
     <!-- Blank footer area: reserved for future custom code -->
-    <footer id="rkFoodieAnimatedFooter" class="mt-12" aria-label="Reserved blank footer area" style="min-height:180px;background:#ffffff!important;"></footer>
+    <footer id="rkFoodieAnimatedFooter" aria-label="Reserved blank footer area" style="min-height:0;height:0;margin:12px 0 0!important;padding:0;background:#ffffff!important;"></footer>
 
     <!-- Supabase JS client for optional live menu/banner sync -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -4986,11 +4986,11 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
     display: block;
     width: 100%;
     /* Compact footer: keep the animation close to the end of the menu. */
-    height: clamp(310px, 34vw, 390px);
+    height: clamp(290px, 32vw, 370px);
     min-height: 0;
     max-height: none;
     border: 0;
-    margin: 0;
+    margin: 0 !important;
     padding: 0;
     background: #f7f8fa;
     overflow: hidden;
