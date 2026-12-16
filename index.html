@@ -864,15 +864,15 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 </style>
 
 <style id="rk-profile-fullscreen-celebration-css">
-#rkProfileCelebration{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at center,#fff7ed 0%,#fff 58%,#ecfdf5 100%);opacity:0;pointer-events:none;animation:rkProfileCelebrateIn 1s ease-out forwards}
+#rkProfileCelebration{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at center,#fff7ed 0%,#fff 58%,#ecfdf5 100%);opacity:0;pointer-events:none;animation:rkProfileCelebrateIn 3s cubic-bezier(.2,.7,.25,1) forwards}
 #rkProfileCelebration[hidden]{display:none!important}
-#rkProfileCelebration .rk-celebrate-center{position:relative;z-index:2;text-align:center;padding:28px 24px;animation:rkCelebratePop 1s cubic-bezier(.18,.8,.25,1) both}
+#rkProfileCelebration .rk-celebrate-center{position:relative;z-index:2;text-align:center;padding:28px 24px;animation:rkCelebratePop 3s cubic-bezier(.18,.8,.25,1) both}
 #rkProfileCelebration .rk-celebrate-check{width:82px;height:82px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:#16a34a;color:#fff;font-size:42px;box-shadow:0 12px 35px #16a34a45}
 #rkProfileCelebration .rk-celebrate-title{font-size:clamp(24px,6vw,36px);font-weight:900;color:#14532d}
 #rkProfileCelebration .rk-celebrate-sub{margin-top:7px;color:#475569;font-size:14px;font-weight:650}
-#rkProfileCelebration .rk-full-confetti{position:absolute;top:-18px;width:9px;height:15px;border-radius:2px;animation:rkFullConfettiFall 1s cubic-bezier(.15,.65,.3,1) forwards}
-@keyframes rkProfileCelebrateIn{0%{opacity:0}12%,82%{opacity:1}100%{opacity:0}}
-@keyframes rkCelebratePop{0%{transform:scale(.55);opacity:0}22%{transform:scale(1.06);opacity:1}38%,82%{transform:scale(1);opacity:1}100%{transform:scale(.96);opacity:0}}
+#rkProfileCelebration .rk-full-confetti{position:absolute;top:-18px;width:9px;height:15px;border-radius:2px;animation:rkFullConfettiFall 2.8s cubic-bezier(.15,.65,.3,1) forwards}
+@keyframes rkProfileCelebrateIn{0%{opacity:0}10%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes rkCelebratePop{0%{transform:scale(.55);opacity:0}18%{transform:scale(1.07);opacity:1}32%,78%{transform:scale(1);opacity:1}100%{transform:scale(.94);opacity:0}}
 @keyframes rkFullConfettiFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate3d(var(--drift,30px),110vh,0) rotate(650deg);opacity:0}}
 </style>
 <style id="rk-profile-map-cart-style">
@@ -935,6 +935,16 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 .rk-related-media{display:block;flex:0 0 88px;width:88px;height:82px;border-radius:12px}
 .rk-related-media img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
 @media(max-width:700px){#foodGrid .rk-food-type-sticker{left:6px!important;top:6px!important}}
+</style>
+
+
+<style id="rk-foodie-white-animated-footer">
+  #rkFoodieAnimatedFooter{background:#fff!important;color:#1e293b!important;border-top:1px solid #edf0f4!important}
+  body.site-dark #rkFoodieAnimatedFooter{background:#fff!important;color:#1e293b!important}
+  #rkFoodieAnimatedFooter .rk-footer-truck-wrap{width:100%;max-width:800px;margin:8px auto 0;overflow:hidden;line-height:0}
+  #rkFoodieAnimatedFooter .rk-footer-truck-wrap img{display:block;width:100%;height:auto;max-height:390px;object-fit:contain;margin:0 auto}
+  #rkFoodieAnimatedFooter .rk-footer-copyright{border-top:1px solid #e5e7eb;padding-top:12px;margin-top:4px;font-size:11px;line-height:1.6;color:#64748b!important}
+  @media(max-width:600px){#rkFoodieAnimatedFooter{padding-top:24px;padding-bottom:22px}#rkFoodieAnimatedFooter .rk-footer-truck-wrap img{max-height:260px}#rkFoodieAnimatedFooter .rk-footer-copyright{font-size:10px}}
 </style>
 
 </head>
@@ -1026,25 +1036,6 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
             <button type="button" data-language="bn" aria-pressed="false" onclick="setSiteLanguage('bn')">বাংলা (Bengali)</button>
             <button type="button" data-language="hi" aria-pressed="false" onclick="setSiteLanguage('hi')">🇮🇳 हिन्दी (Hindi)</button>
         </div>
-        <section id="rkSettingsProfileCard" class="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Your profile">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="font-bold text-sm text-slate-800"><i class="fa-regular fa-user mr-2 text-orange-500"></i>My Profile <i class="fa-solid fa-circle-check text-emerald-500 ml-1" aria-label="Verified profile"></i></div>
-                <span id="rkSettingsProfileStatus" class="text-[10px] rounded-full bg-slate-100 px-2 py-1 text-slate-500">Not signed in</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <img id="rkSettingsAvatar" src="https://placehold.co/96x96/fff0e2/9a4d16?text=Photo" alt="Profile photo" class="h-14 w-14 rounded-full border border-slate-200 object-cover bg-orange-50 shrink-0" />
-                <div class="min-w-0 flex-1">
-                    <div id="rkSettingsProfileName" class="font-bold text-sm text-slate-800 truncate">Guest checkout</div>
-                    <div id="rkSettingsProfileEmail" class="text-xs text-slate-500 truncate mt-1">Save your delivery details for faster ordering without login.</div>
-                    <div id="rkSettingsProfilePhone" class="text-xs text-slate-500 truncate mt-1">Phone number not saved</div>
-                </div>
-            </div>
-            <div id="rkSettingsProfileAddress" class="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">Your saved delivery address will appear here.</div>
-            <div class="grid grid-cols-2 gap-2 mt-3">
-                <button id="rkSettingsProfileAction" type="button" class="rounded-xl bg-orange-500 px-3 py-2.5 text-xs font-bold text-white hover:bg-orange-600">Create / Edit profile</button>
-                <button id="rkSettingsSignOut" type="button" hidden class="rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Sign out</button>
-            </div>
-        </section>
         <div class="mt-4 rounded-2xl bg-orange-50 p-4 text-orange-900"><div class="font-bold mb-1"><i class="fa-solid fa-utensils mr-2"></i>RK Foodie</div><p class="text-xs leading-relaxed" data-i18n="menuNote">Fresh food, delivered with care.</p></div>
     </aside>
 
@@ -1588,16 +1579,19 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
 })();
 </script>
     <!-- Footer -->
-    <footer class="bg-navy text-white mt-12 py-8 border-t border-navy-800">
+    <footer id="rkFoodieAnimatedFooter" class="mt-12 py-8 border-t border-gray-100" style="background:#ffffff!important;color:#1e293b!important;">
         <div class="max-w-5xl mx-auto px-4 text-center space-y-3">
             <div class="flex items-center justify-center gap-2.5">
                 <div class="w-14 h-14 shrink-0 flex items-center justify-center">
                     <img src="assets/image-7.webp" alt="RK Foodie logo" class="w-full h-full object-contain">
                 </div>
             </div>
-            <p class="text-xs text-slate-300">Serving Labpur with Love ❤️ | লাভপুর, বীরভূম, পশ্চিমবঙ্গ</p>
-            <p class="text-[11px] text-slate-400">ডেলিভারি সময়: সকাল ১০:০০ - রাত ৯:৩০ | হেল্পলাইন: +91 9907406500</p>
-            <div class="text-[10px] text-slate-500 pt-2 border-t border-slate-800">
+            <p class="text-xs" style="color:#475569!important;">Serving Labpur with Love ❤️ | লাভপুর, বীরভূম, পশ্চিমবঙ্গ</p>
+            <p class="text-[11px]" style="color:#64748b!important;">ডেলিভারি সময়: সকাল ১০:০০ - রাত ৯:৩০ | হেল্পলাইন: +91 9907406500</p>
+            <div class="rk-footer-truck-wrap" aria-label="RK Foodie delivery truck animation">
+                <img src="assets/rk-foodie-delivery-truck.gif" alt="Animated RK Foodie delivery truck" loading="lazy">
+            </div>
+            <div class="rk-footer-copyright">
                 &copy; 2027 RK Foodie. All rights reserved. Designed for Labpur (2027 Edition).
             </div>
         </div>
@@ -2930,16 +2924,17 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       const ctx=window.rkProfileSuccessAudioContext||(window.rkProfileSuccessAudioContext=new AudioCtx());
       if(ctx.state==='suspended')ctx.resume().catch(()=>{});
       const now=ctx.currentTime;
-      [659.25,830.61,987.77].forEach((frequency,index)=>{
+      [659.25,783.99,987.77,1318.51].forEach((frequency,index)=>{
         const osc=ctx.createOscillator(),gain=ctx.createGain();
+        const start=now+index*.14;
         osc.type='sine';osc.frequency.value=frequency;
-        gain.gain.setValueAtTime(0.0001,now+index*.11);
-        gain.gain.exponentialRampToValueAtTime(.11,now+index*.11+.025);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+index*.11+.19);
+        gain.gain.setValueAtTime(0.0001,start);
+        gain.gain.exponentialRampToValueAtTime(.095,start+.035);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+.34);
         osc.connect(gain);gain.connect(ctx.destination);
-        osc.start(now+index*.11);osc.stop(now+index*.11+.21);
+        osc.start(start);osc.stop(start+.36);
       });
-      setTimeout(()=>ctx.close().catch(()=>{}),900);
+      setTimeout(()=>ctx.close().catch(()=>{}),1600);
     }catch(error){console.warn('RK Foodie success sound unavailable:',error);}
   }
   function rkShowProfileCelebration(){
@@ -2960,7 +2955,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       overlay.appendChild(piece);
     }
     rkPlayProfileSuccessChime();
-    setTimeout(()=>{overlay.hidden=true;overlay.querySelectorAll('.rk-full-confetti').forEach(node=>node.remove());},1050);
+    setTimeout(()=>{overlay.hidden=true;overlay.querySelectorAll('.rk-full-confetti').forEach(node=>node.remove());},3000);
   }
 
   if (form) form.addEventListener('submit', async event => {
