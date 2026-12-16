@@ -404,6 +404,21 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
     flex-wrap: wrap;
     overflow: visible;
   }
+  .rk-night-timer{width:100%;margin:16px 0 20px;padding:24px 14px;text-align:center;background:linear-gradient(145deg,#101827,#1e293b);border:1px solid #334155;border-radius:20px;color:#fff;box-shadow:0 12px 30px rgba(15,23,42,.12)}
+  .rk-night-timer[hidden]{display:none!important}
+  .rk-night-timer-status{font-size:11px;font-weight:900;letter-spacing:.12em;color:#cbd5e1}
+  .rk-night-timer-status i{color:#f59e0b;margin-right:6px}
+  .rk-night-timer-clock{display:flex;align-items:center;justify-content:center;gap:7px;margin:13px 0 8px;font-variant-numeric:tabular-nums;color:#ff8a24;font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:.04em;line-height:1.1}
+  .rk-night-timer-clock b{font-size:.72em;color:#f8fafc;opacity:.75}
+  .rk-night-timer-caption{font-size:11px;color:#cbd5e1;line-height:1.6}
+  /* Always keep the Veg / Non-Veg label above the food photo. */
+  #foodGrid .rk-food-card-media{position:relative!important;isolation:isolate}
+  #foodGrid .rk-food-type-sticker{position:absolute!important;left:9px!important;top:9px!important;z-index:20!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(22,101,52,.22);border-radius:6px;background:#fff;color:#166534;font-size:10px;font-weight:900;line-height:1.1;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
+  #foodGrid .rk-food-type-sticker::before{content:"";width:7px;height:7px;border:1.5px solid currentColor;border-radius:2px;display:inline-block;flex:0 0 7px}
+  #foodGrid .rk-food-type-sticker.nonveg{color:#dc2626;border-color:rgba(220,38,38,.22)}
+  #foodGrid .rk-food-type-sticker.nonveg::before{border-radius:50%}
+  body.rk-night-menu-closed .rk-night-menu-section{display:none!important}
+  body.rk-night-menu-closed .rk-food-type-sticker{display:none!important}
   #foodGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 22px !important;
@@ -1090,6 +1105,15 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
                     </div>
                 </div>
             </div>
+        </section>
+
+        <!-- Night menu pause timer: visible only from 9:30 PM until 9:30 AM -->
+        <section id="rkNightMenuTimer" class="rk-night-timer" hidden aria-live="polite">
+          <div class="rk-night-timer-status"><i class="fa-regular fa-moon"></i> MENU OPENS AT 9:30 AM</div>
+          <div class="rk-night-timer-clock" aria-label="Time remaining until menu opens">
+            <span id="rkNightHours">00</span><b>:</b><span id="rkNightMinutes">00</span><b>:</b><span id="rkNightSeconds">00</span>
+          </div>
+          <p class="rk-night-timer-caption">রাতের বিরতি চলছে। সকাল ৯:৩০-এ খাবারের মেনু আবার খুলে যাবে।</p>
         </section>
 
         <!-- Categories Horizontal Scroll -->
@@ -2010,6 +2034,14 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             }[ch]));
         }
 
+        // Supabase may return booleans as true/false or as text; normalize both safely.
+        function rkIsVeg(value) {
+            if (value === true || value === 1) return true;
+            if (value === false || value === 0 || value == null) return false;
+            const normalized = String(value).trim().toLowerCase();
+            return ['true', '1', 'yes', 'veg', 'vegetarian'].includes(normalized);
+        }
+
         // Render compact menu cards; tapping a card opens the full food details.
         function renderFoodGrid(items) {
             const grid = document.getElementById("foodGrid");
@@ -2034,6 +2066,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                 const restaurant = rkFoodEscape(item.restaurant);
                 const image = rkFoodEscape(item.image || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie');
                 const price = Number(item.price) || 0;
+                const isVeg = rkIsVeg(item.isVeg);
                 return `
                     <article role="button" tabindex="0"
                         onclick="openFoodDetails(this.dataset.foodId)"
@@ -2041,6 +2074,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                         data-food-id="${id}" aria-label="${title} - বিস্তারিত দেখুন"
                         class="rk-food-card w-full text-left bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <div class="rk-food-card-media relative w-full overflow-hidden bg-gray-100">
+                            <span class="rk-food-type-sticker ${isVeg ? 'veg' : 'nonveg'}">${isVeg ? 'VEG' : 'NON-VEG'}</span>
                             <img src="${image}" alt="${title}" loading="lazy"
                                 class="w-full h-full object-cover transition duration-300"
                                 onerror="this.onerror=null;this.src='https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie'">
@@ -2059,6 +2093,58 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             }).join("");
             setSiteLanguage(rkCurrentLanguage);
         }
+
+
+        // RK Foodie menu hours: open 9:30 AM–9:30 PM, pause overnight.
+        // Only food categories/cards/type stickers are hidden overnight; the rest of the site stays available.
+        (function initRKNightMenuSchedule() {
+            const timerPanel = document.getElementById('rkNightMenuTimer');
+            const hourNode = document.getElementById('rkNightHours');
+            const minuteNode = document.getElementById('rkNightMinutes');
+            const secondNode = document.getElementById('rkNightSeconds');
+            if (!timerPanel || !hourNode || !minuteNode || !secondNode) return;
+
+            let lastClosedState = null;
+            document.getElementById('categoryContainer')?.closest('section')?.classList.add('rk-night-menu-section');
+            document.getElementById('foodGrid')?.closest('section')?.classList.add('rk-night-menu-section');
+            const pad = value => String(value).padStart(2, '0');
+
+            function updateMenuSchedule() {
+                const now = new Date();
+                const minutesNow = now.getHours() * 60 + now.getMinutes();
+                const openMinutes = 9 * 60 + 30;
+                const closeMinutes = 21 * 60 + 30;
+                const isClosed = minutesNow < openMinutes || minutesNow >= closeMinutes;
+
+                document.body.classList.toggle('rk-night-menu-closed', isClosed);
+                timerPanel.hidden = !isClosed;
+
+                if (isClosed) {
+                    const nextOpen = new Date(now);
+                    nextOpen.setHours(9, 30, 0, 0);
+                    if (minutesNow >= closeMinutes) nextOpen.setDate(nextOpen.getDate() + 1);
+
+                    const remainingMs = Math.max(0, nextOpen.getTime() - now.getTime());
+                    const totalSeconds = Math.floor(remainingMs / 1000);
+                    hourNode.textContent = pad(Math.floor(totalSeconds / 3600));
+                    minuteNode.textContent = pad(Math.floor((totalSeconds % 3600) / 60));
+                    secondNode.textContent = pad(totalSeconds % 60);
+                }
+
+                if (lastClosedState !== isClosed) {
+                    lastClosedState = isClosed;
+                    window.dispatchEvent(new CustomEvent('rk-foodie-menu-hours-change', {
+                        detail: { isClosed, localTime: now.toISOString() }
+                    }));
+                }
+            }
+
+            updateMenuSchedule();
+            window.setInterval(updateMenuSchedule, 1000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) updateMenuSchedule();
+            });
+        })();
 
         let activeFoodDetailsId = null;
         let foodDetailsHistoryOpen = false;
@@ -2395,7 +2481,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           restaurant: text(x.store || x.restaurant) || 'RK Foodie Partner Store',
           price: Number(x.price) || 0,
           category: text(x.category) || 'other',
-          isVeg: Boolean(x.is_veg ?? x.isVeg ?? false),
+          isVeg: rkIsVeg(x.is_veg ?? x.isVeg),
           rating: Number(x.rating) || 4.5,
           image: text(x.image_url || x.image) || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie',
           ingredients: text(x.ingredients), description: text(x.description)
