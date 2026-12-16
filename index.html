@@ -874,7 +874,8 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 @keyframes rkProfileCelebrateIn{0%{opacity:0}12%,82%{opacity:1}100%{opacity:0}}
 @keyframes rkCelebratePop{0%{transform:scale(.55);opacity:0}22%{transform:scale(1.06);opacity:1}38%,82%{transform:scale(1);opacity:1}100%{transform:scale(.96);opacity:0}}
 @keyframes rkFullConfettiFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate3d(var(--drift,30px),110vh,0) rotate(650deg);opacity:0}}
-</style>\n<style id="rk-profile-map-cart-style">
+</style>
+<style id="rk-profile-map-cart-style">
 .rk-profile-map{position:relative;height:245px!important;min-height:245px;isolation:isolate}
 .rk-profile-map .leaflet-container{height:100%!important;width:100%!important}
 .rk-profile-map .rk-profile-map-layer-toggle{top:10px;right:10px}
@@ -885,7 +886,8 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 #rkProfileSelectedPlaceName{margin-top:5px;font-size:14px;font-weight:850;color:#1e293b}
 .rk-profile-coordinate-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid #bbf7d0;font-size:10px;color:#475569;overflow-wrap:anywhere}
 @media(max-width:480px){.rk-profile-map{height:245px!important}.rk-profile-coordinate-grid{font-size:9px}}
-</style>\n<style id="rk-single-profile-screen-style">
+</style>
+<style id="rk-single-profile-screen-style">
 #rkCustomerGate .rk-steps{display:none!important}
 #rkCustomerGate .rk-content:has(#rkProfileForm:not([hidden])){width:100%;max-width:760px;margin:0 auto}
 #rkProfileForm{width:100%;padding:22px 18px 18px;background:#fff;border-radius:24px;box-shadow:0 12px 42px rgba(30,55,90,.06)}
@@ -920,11 +922,14 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 
 <style id="rk-food-type-stickers-restored">
 #foodGrid .rk-food-card-media,.rk-food-detail-media,.rk-related-media{position:relative!important;isolation:isolate!important;overflow:hidden}
-.rk-food-type-sticker{position:absolute!important;left:8px!important;top:8px!important;z-index:999!important;display:grid!important;visibility:visible!important;opacity:1!important;width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;box-sizing:border-box!important;place-items:center!important;border:2px solid #159447!important;border-radius:2px!important;background:#fff!important;box-shadow:0 1px 5px rgba(0,0,0,.25)!important;pointer-events:none!important;font-size:0!important;line-height:0!important}
+#foodGrid .rk-food-card-media{display:block!important;min-height:94px}
+.rk-food-type-sticker{position:absolute!important;left:8px!important;top:8px!important;z-index:20!important;display:grid!important;visibility:visible!important;opacity:1!important;width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;box-sizing:border-box!important;place-items:center!important;border:2px solid #159447!important;border-radius:2px!important;background:#fff!important;box-shadow:0 1px 5px rgba(0,0,0,.25)!important;pointer-events:none!important;font-size:0!important;line-height:0!important}
 .rk-food-type-sticker::before{content:""!important;display:block!important;width:8px!important;height:8px!important;border-radius:50%!important;background:#159447!important}
 .rk-food-type-sticker.nonveg{border-color:#d51f32!important}
 .rk-food-type-sticker.nonveg::before{width:0!important;height:0!important;border-radius:0!important;background:transparent!important;border-left:5px solid transparent!important;border-right:5px solid transparent!important;border-bottom:9px solid #d51f32!important}
 #foodGrid .rk-food-card-media>img{position:relative;z-index:0;display:block}
+#foodGrid .rk-food-card-media>.rk-food-type-sticker{z-index:30!important}
+#foodGrid .rk-food-card-media>.rk-heart-button{z-index:10!important}
 .rk-food-detail-media{width:100%;min-width:0}
 .rk-food-detail-media .rk-food-detail-image{display:block;width:100%;height:260px;object-fit:cover}
 .rk-related-media{display:block;flex:0 0 88px;width:88px;height:82px;border-radius:12px}
@@ -1546,7 +1551,13 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     if(nav)nav.classList.toggle('is-hidden',(window.scrollY||0)>90);
   }
   window.closeProfileFromHistory=()=>closeProfile(true);
-  byId('rkProfileQuickEdit').addEventListener('click',()=>{closeProfile(false);if(typeof window.openProfileEditor==='function')window.openProfileEditor();else byId('rkEditProfile')?.click();});
+  byId('rkProfileQuickEdit').addEventListener('click',()=>{
+    closeProfile(false);
+    setTimeout(()=>{
+      if(typeof window.openProfileEditor==='function') window.openProfileEditor();
+      else byId('rkEditProfile')?.click();
+    },120);
+  });
   byId('rkProfileMenuSignIn').addEventListener('click',()=>{closeProfile(false);byId('rkGoogleSignIn')?.click();});
   byId('rkProfileMenuSignOut').addEventListener('click',()=>{closeProfile(false);byId('rkSettingsSignOut')?.click()||byId('rkSignOut')?.click();});
   panel.addEventListener('click',e=>{if(e.target===panel)closeProfile(false);});
@@ -2080,7 +2091,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             if (value === true || value === 1) return true;
             if (value === false || value === 0) return false;
             if (value == null || String(value).trim() === '') return null;
-            const normalized = String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            const normalized = String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
             if (['true','1','yes','veg','vegetarian','pure veg'].includes(normalized)) return true;
             if (['false','0','no','non veg','nonveg','non vegetarian','nonvegetarian'].includes(normalized)) return false;
             return null;
@@ -2131,6 +2142,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                         data-food-id="${id}" aria-label="${title} - বিস্তারিত দেখুন"
                         class="rk-food-card w-full text-left bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <div class="rk-food-card-media relative w-full overflow-hidden bg-gray-100">
+                            ${rkFoodTypeSticker(item)}
                             <img src="${image}" alt="${title}" loading="lazy"
                                 class="w-full h-full object-cover transition duration-300"
                                 onerror="this.onerror=null;this.src='https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie'">
@@ -2621,7 +2633,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     setText('rkSettingsProfileEmail', email);
     setText('rkSettingsProfilePhone', phone);
     setText('rkSettingsProfileAddress', fullAddress(p) || 'No saved delivery address yet. Add it during checkout.');
-    setText('rkSettingsProfileStatus', currentUser ? (p.address_line ? 'Profile saved' : 'Google account connected') : 'Guest mode');
+    setText('rkSettingsProfileStatus', currentUser ? ((p.full_name && p.phone) ? 'Profile saved' : 'Google account connected') : 'Guest mode');
     setText('rkOrderProfileName', name);
     setText('rkOrderProfilePhone', phone);
     setText('rkOrderProfileAddress', address);
@@ -2660,8 +2672,9 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     if (!gate || !form) return;
     fillProfileForm();
     $('rkFullName').required = true; $('rkAddressPhone').required = true;
-    $('rkProfileStepOne').hidden = false;
-    $('rkProfileStepTwo').hidden = true;
+    const profileStepOne = $('rkProfileStepOne');
+    if (profileStepOne) profileStepOne.hidden = false;
+    // This is now a single-step profile form; do not access the removed step-two/map element.
     $('rkLoginPane').hidden = true;
     $('rkAccountPane').hidden = true;
     form.hidden = false;
@@ -2745,7 +2758,8 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
   async function activateUser(user) {
     await loadProfileForUser(user);
     if (currentUser && user && currentUser.id === user.id) {
-      if (profile && (profile.address_line || profile.setup_skipped)) enterWebsite();
+      const hasCompletedCustomerProfile = !!(profile && String(profile.full_name || '').trim() && String(profile.phone || '').replace(/\D/g, '').length >= 10);
+      if (hasCompletedCustomerProfile || (profile && profile.setup_skipped)) enterWebsite();
       else openProfileEditor();
     }
   }
@@ -2966,7 +2980,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       anniversary: $('rkAnniversary').value || '',
       gender: $('rkGender').value || ''
     };
-    if (!saved.full_name || !saved.phone || saved.phone.replace(/\\D/g,'').length < 10) {
+    if (!saved.full_name || !saved.phone || saved.phone.replace(/\D/g,'').length < 10) {
       showGateMessage('Please enter your name and a valid mobile number.');
       return;
     }
@@ -2987,14 +3001,10 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       syncCheckoutDetails();
       $('rkProfileForm').hidden = true;
       $('rkLoginPane').hidden = true;
-      $('rkAccountPane').hidden = false;
+      $('rkAccountPane').hidden = true;
       setProfileProgress(3);
-      $('rkGateTitle').textContent = 'Profile saved!';
-      $('rkGateDescription').textContent = 'Your RK Foodie profile is ready.';
-      $('rkGateEyebrow').textContent = '🎉 Welcome to RK Foodie';
-      $('rkAccountAvatar').src = saved.avatar_url || googleIdentity(currentUser).avatar_url || 'https://placehold.co/96x96/fff0e2/9a4d16?text=Photo';
-      $('rkEnterSite').innerHTML = '<i class="fa-solid fa-burger"></i> Continue to RK Foodie';
-      $('rkEnterSite').focus({preventScroll:true});
+      // Profile setup is complete: return directly to the food menu.
+      enterWebsite();
       rkShowProfileCelebration();
       if (saveButton) saveButton.textContent = 'Saved successfully';
     } catch (error) {
@@ -3667,8 +3677,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
      setTimeout(()=>{if(profileMap){profileMap.invalidateSize();refreshProfileMapLabels();}},220);
    }catch(error){console.warn('RK Foodie profile map:',error);const status=$('rkProfileLocationStatus');if(status)status.textContent='ম্যাপ লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';}
  };
- const profileStepTwo=$('rkProfileStepTwo');
- if(profileStepTwo){const observer=new MutationObserver(()=>{if(!profileStepTwo.hidden){window.rkInitProfileMap();}});observer.observe(profileStepTwo,{attributes:true,attributeFilter:['hidden']});}
+ // Profile setup no longer contains a delivery map. The checkout map remains available.
  window.rkEnsureCheckoutMap=initMap;
  document.addEventListener('DOMContentLoaded',()=>{const drawer=$('cartDrawer');if(drawer){const observer=new MutationObserver(()=>{if(drawer.classList.contains('drawer-open'))initMap()});observer.observe(drawer,{attributes:true,attributeFilter:['class']});}});
 })();
