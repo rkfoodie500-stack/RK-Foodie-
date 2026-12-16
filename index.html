@@ -413,10 +413,10 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   .rk-night-timer-caption{font-size:11px;color:#cbd5e1;line-height:1.6}
   /* Always keep the Veg / Non-Veg label above the food photo. */
   #foodGrid .rk-food-card-media{position:relative!important;isolation:isolate}
-  #foodGrid .rk-food-type-sticker{position:absolute!important;left:9px!important;top:9px!important;z-index:20!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(22,101,52,.22);border-radius:6px;background:#fff;color:#166534;font-size:10px;font-weight:900;line-height:1.1;box-shadow:0 2px 8px rgba(0,0,0,.2);pointer-events:none}
-  #foodGrid .rk-food-type-sticker::before{content:"";width:7px;height:7px;border:1.5px solid currentColor;border-radius:2px;display:inline-block;flex:0 0 7px}
-  #foodGrid .rk-food-type-sticker.nonveg{color:#dc2626;border-color:rgba(220,38,38,.22)}
-  #foodGrid .rk-food-type-sticker.nonveg::before{border-radius:50%}
+  #foodGrid .rk-food-type-sticker{position:absolute!important;left:9px!important;top:9px!important;z-index:20!important;width:18px;height:18px;display:grid!important;place-items:center;box-sizing:border-box;border:2px solid #159447;border-radius:2px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22);pointer-events:none;font-size:0;line-height:0}
+  #foodGrid .rk-food-type-sticker::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#159447}
+  #foodGrid .rk-food-type-sticker.nonveg{border-color:#d51f32}
+  #foodGrid .rk-food-type-sticker.nonveg::before{width:0;height:0;border-radius:0;background:transparent;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #d51f32}
   body.rk-night-menu-closed .rk-night-menu-section{display:none!important}
   body.rk-night-menu-closed .rk-food-type-sticker{display:none!important}
   #foodGrid {
@@ -2037,9 +2037,12 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         // Supabase may return booleans as true/false or as text; normalize both safely.
         function rkIsVeg(value) {
             if (value === true || value === 1) return true;
-            if (value === false || value === 0 || value == null) return false;
+            if (value === false || value === 0) return false;
+            if (value == null || String(value).trim() === '') return null;
             const normalized = String(value).trim().toLowerCase();
-            return ['true', '1', 'yes', 'veg', 'vegetarian'].includes(normalized);
+            if (['true', '1', 'yes', 'veg', 'vegetarian'].includes(normalized)) return true;
+            if (['false', '0', 'no', 'non-veg', 'nonveg', 'non vegetarian'].includes(normalized)) return false;
+            return null;
         }
 
         // Render compact menu cards; tapping a card opens the full food details.
@@ -2067,6 +2070,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                 const image = rkFoodEscape(item.image || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie');
                 const price = Number(item.price) || 0;
                 const isVeg = rkIsVeg(item.isVeg);
+                const foodTypeSticker = isVeg === null ? '' : `<span class="rk-food-type-sticker ${isVeg ? 'veg' : 'nonveg'}" role="img" aria-label="${isVeg ? 'Vegetarian' : 'Non-vegetarian'}"></span>`;
                 return `
                     <article role="button" tabindex="0"
                         onclick="openFoodDetails(this.dataset.foodId)"
@@ -2074,7 +2078,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                         data-food-id="${id}" aria-label="${title} - বিস্তারিত দেখুন"
                         class="rk-food-card w-full text-left bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <div class="rk-food-card-media relative w-full overflow-hidden bg-gray-100">
-                            <span class="rk-food-type-sticker ${isVeg ? 'veg' : 'nonveg'}">${isVeg ? 'VEG' : 'NON-VEG'}</span>
+                            ${foodTypeSticker}
                             <img src="${image}" alt="${title}" loading="lazy"
                                 class="w-full h-full object-cover transition duration-300"
                                 onerror="this.onerror=null;this.src='https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie'">
