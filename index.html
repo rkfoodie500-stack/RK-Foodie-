@@ -878,6 +878,113 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 @media(max-width:480px){#rkProfileForm .rk-field{margin-bottom:11px}#rkProfileForm .rk-profile-top{gap:12px}#rkProfileForm .rk-avatar{width:76px;height:76px}.rk-setup-step-heading strong{font-size:18px}}
 </style>
 
+
+<style id="rk-food-type-stickers-final-responsive">
+  /* Food type marker: fixed dimensions and stacking in every responsive layout. */
+  #foodGrid .rk-food-card,
+  #foodGrid .rk-food-card-media,
+  #foodDetailsMain .rk-food-detail-media,
+  #foodDetailsRelated .rk-related-media {
+    position: relative !important;
+  }
+  #foodGrid .rk-food-card-media,
+  #foodDetailsMain .rk-food-detail-media,
+  #foodDetailsRelated .rk-related-media {
+    isolation: isolate !important;
+    overflow: hidden !important;
+  }
+  .rk-food-type-sticker {
+    position: absolute !important;
+    left: 8px !important;
+    top: 8px !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: 2147483000 !important;
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 19px !important;
+    height: 19px !important;
+    min-width: 19px !important;
+    min-height: 19px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    place-items: center !important;
+    border: 2px solid #159447 !important;
+    border-radius: 2px !important;
+    background: #fff !important;
+    box-shadow: 0 1px 5px rgba(0,0,0,.28) !important;
+    pointer-events: none !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+  .rk-food-type-sticker::before {
+    content: "" !important;
+    display: block !important;
+    width: 8px !important;
+    height: 8px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #159447 !important;
+  }
+  .rk-food-type-sticker.nonveg {
+    border-color: #d51f32 !important;
+  }
+  .rk-food-type-sticker.nonveg::before {
+    width: 0 !important;
+    height: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border-left: 5px solid transparent !important;
+    border-right: 5px solid transparent !important;
+    border-bottom: 9px solid #d51f32 !important;
+  }
+  #foodGrid .rk-food-card-media > img {
+    position: relative;
+    z-index: 0;
+    display: block;
+  }
+  #foodGrid .rk-food-card-media > .rk-food-type-sticker,
+  #foodDetailsMain .rk-food-detail-media > .rk-food-type-sticker,
+  #foodDetailsRelated .rk-related-media > .rk-food-type-sticker {
+    z-index: 2147483000 !important;
+  }
+  #foodDetailsMain .rk-food-detail-media {
+    min-width: 0;
+    width: 100%;
+    min-height: 220px;
+  }
+  #foodDetailsMain .rk-food-detail-media .rk-food-detail-image {
+    display: block;
+    width: 100%;
+    height: 260px;
+    min-height: 220px;
+    object-fit: cover;
+  }
+  #foodDetailsRelated .rk-related-media {
+    display: block;
+    flex: 0 0 88px;
+    width: 88px;
+    height: 82px;
+    border-radius: 12px;
+  }
+  #foodDetailsRelated .rk-related-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  @media (max-width: 700px) {
+    #foodGrid .rk-food-card-media { position: relative !important; }
+    #foodGrid .rk-food-type-sticker { left: 6px !important; top: 6px !important; }
+  }
+  @media (min-width: 701px) {
+    #foodGrid .rk-food-type-sticker { left: 9px !important; top: 9px !important; }
+  }
+</style>
+
 </head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
   <div id="rkStartupCover" role="status" aria-live="polite">
@@ -2039,10 +2146,30 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             if (value === true || value === 1) return true;
             if (value === false || value === 0) return false;
             if (value == null || String(value).trim() === '') return null;
-            const normalized = String(value).trim().toLowerCase();
-            if (['true', '1', 'yes', 'veg', 'vegetarian'].includes(normalized)) return true;
-            if (['false', '0', 'no', 'non-veg', 'nonveg', 'non vegetarian'].includes(normalized)) return false;
+            const normalized = String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            if (['true', '1', 'yes', 'veg', 'vegetarian', 'pure veg'].includes(normalized)) return true;
+            if (['false', '0', 'no', 'non veg', 'nonveg', 'non vegetarian', 'nonvegetarian'].includes(normalized)) return false;
             return null;
+        }
+
+        // Resolve the saved food type regardless of whether the source row uses
+        // the partner app's is_veg field or a compatible legacy field.
+        function rkGetFoodVegValue(item) {
+            if (!item) return null;
+            const keys = ['is_veg', 'isVeg', 'food_type', 'foodType', 'veg_nonveg'];
+            for (const key of keys) {
+                if (Object.prototype.hasOwnProperty.call(item, key) && item[key] !== null && item[key] !== '') {
+                    const parsed = rkIsVeg(item[key]);
+                    if (parsed !== null) return parsed;
+                }
+            }
+            return null;
+        }
+
+        function rkFoodTypeSticker(item) {
+            const isVeg = rkGetFoodVegValue(item);
+            if (isVeg === null) return '';
+            return `<span class="rk-food-type-sticker ${isVeg ? 'veg' : 'nonveg'}" role="img" aria-label="${isVeg ? 'Vegetarian' : 'Non-vegetarian'}" title="${isVeg ? 'Veg' : 'Non-Veg'}"></span>`;
         }
 
         // Render compact menu cards; tapping a card opens the full food details.
@@ -2069,8 +2196,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                 const restaurant = rkFoodEscape(item.restaurant);
                 const image = rkFoodEscape(item.image || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie');
                 const price = Number(item.price) || 0;
-                const isVeg = rkIsVeg(item.isVeg);
-                const foodTypeSticker = isVeg === null ? '' : `<span class="rk-food-type-sticker ${isVeg ? 'veg' : 'nonveg'}" role="img" aria-label="${isVeg ? 'Vegetarian' : 'Non-vegetarian'}"></span>`;
+                const foodTypeSticker = rkFoodTypeSticker(item);
                 return `
                     <article role="button" tabindex="0"
                         onclick="openFoodDetails(this.dataset.foodId)"
@@ -2162,9 +2288,13 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             const safeTitle = rkFoodEscape(item.title);
             const safeRestaurant = rkFoodEscape(item.restaurant);
             const safeImage = rkFoodEscape(item.image || 'https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie');
+            const detailFoodTypeSticker = rkFoodTypeSticker(item);
             main.innerHTML = `
               <article class="rk-food-detail-layout">
-                <img class="rk-food-detail-image" src="${safeImage}" alt="${safeTitle}" onerror="this.onerror=null;this.src='https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie'">
+                <div class="rk-food-detail-media">
+                  ${detailFoodTypeSticker}
+                  <img class="rk-food-detail-image" src="${safeImage}" alt="${safeTitle}" onerror="this.onerror=null;this.src='https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie'">
+                </div>
                 <div class="rk-food-detail-copy">
                   <h1 class="text-2xl md:text-3xl font-extrabold leading-tight text-navy">${safeTitle}</h1>
                   <p class="text-sm text-gray-500"><i class="fa-solid fa-store mr-1 text-orange-500"></i>${safeRestaurant}</p>
@@ -2182,7 +2312,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             document.getElementById('foodDetailsRelated').innerHTML = related.map(food => {
               const relatedId = rkFoodEscape(food.id);
               return `<article class="rk-related-card hover:shadow-md transition">
-                <img role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)" src="${rkFoodEscape(food.image || 'https://placehold.co/180x160/1B2B48/FFFFFF?text=Food')}" alt="${rkFoodEscape(food.title)}" onerror="this.onerror=null;this.src='https://placehold.co/180x160/1B2B48/FFFFFF?text=Food'">
+                <span class="rk-related-media">${rkFoodTypeSticker(food)}<img role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)" src="${rkFoodEscape(food.image || 'https://placehold.co/180x160/1B2B48/FFFFFF?text=Food')}" alt="${rkFoodEscape(food.title)}" onerror="this.onerror=null;this.src='https://placehold.co/180x160/1B2B48/FFFFFF?text=Food'"></span>
                 <span class="min-w-0 flex-1" role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)"><span class="block text-sm font-bold text-slate-800">${rkFoodEscape(food.title)}</span><span class="block text-xs text-gray-500 mt-1">${rkFoodEscape(food.restaurant)}</span><span class="block text-sm font-extrabold text-orange-600 mt-2">₹${Number(food.price)||0}</span></span>
                 <button type="button" class="rk-heart-button" aria-label="Like food" data-food-id="${relatedId}" onclick="toggleFoodLike(this.dataset.foodId,this)"><i class="fa-regular fa-heart"></i></button>
               </article>`;
@@ -2485,7 +2615,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           restaurant: text(x.store || x.restaurant) || 'RK Foodie Partner Store',
           price: Number(x.price) || 0,
           category: text(x.category) || 'other',
-          isVeg: rkIsVeg(x.is_veg ?? x.isVeg),
+          isVeg: rkGetFoodVegValue(x),
           rating: Number(x.rating) || 4.5,
           image: text(x.image_url || x.image) || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie',
           ingredients: text(x.ingredients), description: text(x.description)
