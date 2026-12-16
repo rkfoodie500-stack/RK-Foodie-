@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RK Foodie - Labpur Delivery Footer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Lobster+Two:ital,wght@1,700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f7f8fa; color: #4a4f55; min-height: 100vh; display: flex; align-items: center; }
+
+    .rk-footer { width: 100%; background: #f7f8fa; padding: 24px 0; overflow: hidden; user-select: none; }
+    .rk-header { text-align: center; padding: 0 10px 8px; position: relative; z-index: 10; }
+    .rk-tagline { font-size: clamp(10.5px, 2.2vw, 17px); color: #4f545c; margin-bottom: 4px; white-space: nowrap; }
+    .rk-heart { display: inline-block; animation: pulse 1.8s infinite; }
+    .rk-sub { font-size: clamp(9px, 1.75vw, 13.5px); color: #5b6068; white-space: nowrap; }
+
+    .rk-stage { position: relative; width: 100%; max-width: 1120px; height: clamp(185px, 25vw, 260px); margin: 0 auto; overflow: hidden; }
+
+    /* City Skyline */
+    .rk-city { position: absolute; bottom: 22px; left: 0; display: flex; width: 200%; height: 86%; animation: cityScroll 7.5s linear infinite; }
+    .rk-city svg { width: 50%; height: 100%; flex-shrink: 0; }
+
+    /* Soft Clouds */
+    .rk-cloud { position: absolute; opacity: 0.92; z-index: 2; pointer-events: none; }
+    .c1 { top: 13%; width: clamp(68px, 9vw, 110px); animation: drift 24s linear infinite; }
+    .c2 { top: 24%; width: clamp(50px, 7vw, 82px); opacity: 0.82; animation: drift 31s linear infinite -10s; }
+
+    /* Subtle Wind Lines */
+    .wind { position: absolute; height: 2px; border-radius: 99px; background: linear-gradient(90deg, transparent, #fff, transparent); z-index: 7; pointer-events: none; opacity: 0; animation: wind 0.9s linear infinite; }
+    .w1 { top: 47%; width: 65px; }
+    .w2 { top: 62%; width: 95px; animation-delay: 0.3s; }
+    .w3 { top: 78%; width: 80px; animation-delay: 0.6s; }
+
+    /* Road & Gentle Truck */
+    .rk-road { position: absolute; bottom: 0; left: 0; width: 100%; height: 36%; z-index: 4; pointer-events: none; }
+    .rk-truck { position: absolute; bottom: clamp(30px, 4.4vw, 46px); left: 50%; transform: translateX(-50%); width: clamp(132px, 17.5vw, 190px); z-index: 6; }
+    .truck-body { animation: gentleBounce 0.42s ease-in-out infinite alternate; transform-origin: center bottom; }
+    .wheel { animation: spin 0.25s linear infinite; }
+
+    /* Falling Map Pins */
+    #pins { position: absolute; inset: 0; pointer-events: none; }
+    .pin { position: absolute; width: clamp(18px, 2.3vw, 24px); transform: translate(-50%, -100%); filter: drop-shadow(0 3px 4px rgba(0,0,0,0.15)); }
+    .ripple { position: absolute; width: 18px; height: 6px; border: 1.5px solid rgba(255,77,54,0.65); border-radius: 50%; transform: translate(-50%, -50%); animation: ripple 0.65s ease-out forwards; }
+
+    .rk-copy { text-align: center; font-size: clamp(8.5px, 1.6vw, 13px); color: #6b7280; padding: 8px 10px 0; white-space: nowrap; }
+
+    @keyframes cityScroll { to { transform: translateX(-50%); } }
+    @keyframes gentleBounce { 0% { transform: translateY(0); } 100% { transform: translateY(-1.1px) rotate(-0.15deg); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes drift { from { transform: translateX(105vw); } to { transform: translateX(-25vw); } }
+    @keyframes wind { 0% { transform: translateX(74vw); opacity: 0; } 30%, 70% { opacity: 0.9; } 100% { transform: translateX(18vw); opacity: 0; } }
+    @keyframes pulse { 50% { transform: scale(1.15); } }
+    @keyframes ripple { to { opacity: 0; transform: translate(-50%, -50%) scale(2.1); } }
+  </style>
+</head>
+<body>
+
+<footer class="rk-footer">
+  <div class="rk-header">
+    <p class="rk-tagline">Serving Labpur with Love <span class="rk-heart">❤️</span> | Labpur, Birbhum, West Bengal</p>
+    <p class="rk-sub">Delivery hours: 10:00 AM – 9:30 PM | Helpline: +91 9907406500</p>
+  </div>
+
+  <div class="rk-stage" id="stage">
+    <!-- Clouds -->
+    <svg class="rk-cloud c1" viewBox="0 0 120 42"><path d="M14 36H106C113 36 117 31 117 25 117 19 112 15 106 15 104 7 96 2 87 2 79 2 72 6 69 13 65 10 60 9 54 9 44 9 36 16 35 25 32 23 28 22 24 22 16 22 10 28 10 34 10 35 12 36 14 36Z" fill="#fff"/></svg>
+    <svg class="rk-cloud c2" viewBox="0 0 120 42"><path d="M14 36H106C113 36 117 31 117 25 117 19 112 15 106 15 104 7 96 2 87 2 79 2 72 6 69 13 65 10 60 9 54 9 44 9 36 16 35 25 32 23 28 22 24 22 16 22 10 28 10 34 10 35 12 36 14 36Z" fill="#fff"/></svg>
+
+    <!-- Detailed Modern City Skyline with Window Grids & Gaps -->
+    <div class="rk-city" id="city-track">
+      <svg id="city-svg" viewBox="0 0 1000 220" preserveAspectRatio="none">
+        <defs>
+          <!-- Window Grid Patterns for Realistic Building Facades -->
+          <pattern id="win-sm" width="12" height="14" patternUnits="userSpaceOnUse">
+            <rect x="3" y="4" width="5" height="6" rx="1" fill="#f7f8fa"/>
+          </pattern>
+          <pattern id="win-tall" width="14" height="18" patternUnits="userSpaceOnUse">
+            <rect x="4" y="4" width="5" height="9" rx="1" fill="#f7f8fa"/>
+          </pattern>
+          <pattern id="win-slit" width="20" height="11" patternUnits="userSpaceOnUse">
+            <rect x="3" y="3" width="14" height="4" rx="1" fill="#f7f8fa"/>
+          </pattern>
+        </defs>
+
+        <!-- Building 1: Left Apartment Tower -->
+        <rect x="14" y="102" width="58" height="118" rx="2" fill="#e5e7eb"/>
+        <rect x="20" y="110" width="46" height="98" fill="url(#win-sm)"/>
+        <rect x="26" y="94" width="34" height="8" fill="#dfe2e7"/>
+
+        <!-- Gap (72 to 88) -->
+
+        <!-- Building 2: Tall Corporate Tower with Windows -->
+        <rect x="88" y="48" width="72" height="172" rx="2" fill="#eaecf0"/>
+        <rect x="96" y="58" width="56" height="150" fill="url(#win-tall)"/>
+        <rect x="112" y="36" width="24" height="12" fill="#e2e5ea"/>
+        <rect x="123" y="18" width="2.5" height="18" fill="#d8dce3"/>
+
+        <!-- Gap (160 to 182) -->
+
+        <!-- Building 3: Twin-Tier Modern Office -->
+        <rect x="182" y="84" width="66" height="136" rx="2" fill="#e3e6eb"/>
+        <rect x="190" y="94" width="50" height="114" fill="url(#win-slit)"/>
+        <rect x="196" y="72" width="38" height="12" fill="#dcdfe6"/>
+
+        <!-- Gap (248 to 268) -->
+
+        <!-- Building 4: Slanted Roof Glass Skyscraper -->
+        <polygon points="268,62 344,38 344,220 268,220" fill="#eceef2"/>
+        <rect x="278" y="70" width="56" height="138" fill="url(#win-tall)"/>
+
+        <!-- Gap (344 to 368) -->
+
+        <!-- Building 5: Mid-Rise Residential Block -->
+        <rect x="368" y="112" width="64" height="108" rx="2" fill="#e4e7ec"/>
+        <rect x="376" y="120" width="48" height="88" fill="url(#win-sm)"/>
+
+        <!-- Gap (432 to 454) -->
+
+        <!-- Building 6: Landmark Spire Skyscraper -->
+        <rect x="490" y="8" width="3" height="24" fill="#d9dde4"/>
+        <rect x="480" y="32" width="23" height="14" fill="#e1e4ea"/>
+        <polygon points="491.5,46 462,74 521,74" fill="#e5e8ee"/>
+        <rect x="454" y="74" width="75" height="146" rx="2" fill="#e9ecf0"/>
+        <rect x="464" y="84" width="55" height="124" fill="url(#win-tall)"/>
+
+        <!-- Gap (529 to 554) -->
+
+        <!-- Building 7: Horizontal Window Office Block -->
+        <rect x="554" y="96" width="74" height="124" rx="2" fill="#e2e5eb"/>
+        <rect x="562" y="106" width="58" height="102" fill="url(#win-slit)"/>
+
+        <!-- Gap (628 to 648) -->
+
+        <!-- Building 8: Tall Stepped High-Rise -->
+        <rect x="674" y="30" width="34" height="16" fill="#e4e7ec"/>
+        <rect x="660" y="46" width="62" height="22" fill="#e8ebf0"/>
+        <rect x="648" y="68" width="86" height="152" rx="2" fill="#eceef2"/>
+        <rect x="658" y="78" width="66" height="130" fill="url(#win-tall)"/>
+
+        <!-- Gap (734 to 758) -->
+
+        <!-- Building 9: Classic Brick-Style Grid Apartment -->
+        <rect x="758" y="104" width="68" height="116" rx="2" fill="#e3e6eb"/>
+        <rect x="766" y="114" width="52" height="94" fill="url(#win-sm)"/>
+        <rect x="754" y="100" width="76" height="5" fill="#dcdfe6"/>
+
+        <!-- Gap (826 to 848) -->
+
+        <!-- Building 10: Tall Tower with Crown & Windows -->
+        <rect x="880" y="20" width="3" height="22" fill="#dadde4"/>
+        <rect x="866" y="42" width="32" height="16" fill="#e1e4ea"/>
+        <rect x="848" y="58" width="68" height="162" rx="2" fill="#e7eaef"/>
+        <rect x="858" y="68" width="48" height="140" fill="url(#win-tall)"/>
+
+        <!-- Gap (916 to 934) -->
+
+        <!-- Building 11: Far Right Cozy Apartment -->
+        <rect x="934" y="118" width="54" height="102" rx="2" fill="#e4e7ec"/>
+        <rect x="942" y="126" width="38" height="82" fill="url(#win-sm)"/>
+      </svg>
+    </div>
+
+    <!-- Road -->
+    <svg class="rk-road" viewBox="0 0 1200 110" preserveAspectRatio="none">
+      <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dedfe3"/><stop offset="60%" stop-color="#eceef0"/><stop offset="100%" stop-color="#f7f8fa"/></linearGradient></defs>
+      <path d="M0 32 Q600 -18 1200 32 L1200 110 L0 110 Z" fill="url(#rg)"/>
+    </svg>
+
+    <div id="pins"></div>
+    <span class="wind w1"></span><span class="wind w2"></span><span class="wind w3"></span>
+
+    <!-- Truck -->
+    <div class="rk-truck" id="truck">
+      <svg viewBox="0 0 240 130" fill="none">
+        <ellipse cx="116" cy="119" rx="92" ry="5.5" fill="#9ca3af" opacity="0.55"/>
+        <circle cx="77" cy="107" r="14" fill="#232538"/><circle cx="177" cy="107" r="14" fill="#232538"/>
+        <g class="truck-body">
+          <path d="M132 18 H158 C164 18 168 22 168 28 V96 C168 100 165 103 161 103 H132 Z" fill="#ff5722"/>
+          <path d="M24 18 H134 V103 H24 C18 103 14 99 14 93 V28 C14 22 18 18 24 18 Z" fill="#ff844b"/>
+          <g fill="#f2692e" opacity="0.45">
+            <rect x="25" y="24" width="4.5" height="72" rx="2"/><rect x="44" y="24" width="4.5" height="72" rx="2"/>
+            <rect x="63" y="24" width="4.5" height="72" rx="2"/><rect x="82" y="24" width="4.5" height="72" rx="2"/>
+            <rect x="101" y="24" width="4.5" height="72" rx="2"/><rect x="120" y="24" width="4.5" height="72" rx="2"/>
+          </g>
+          <!-- RK Foodie Branding -->
+          <g transform="translate(74, 62) rotate(-2)">
+            <rect x="-52" y="-16" width="104" height="31" rx="15.5" fill="#0d3b66" opacity="0.92"/>
+            <rect x="-50.5" y="-14.5" width="101" height="28" rx="14" fill="none" stroke="#ffd166" stroke-width="1.3"/>
+            <text x="0" y="4.5" text-anchor="middle" font-family="'Lobster Two', cursive" font-weight="700" font-style="italic" font-size="18.5">
+              <tspan fill="#ffd166">RK </tspan><tspan fill="#fff">Foodie</tspan>
+            </text>
+          </g>
+          <!-- White Cab -->
+          <path d="M140 35 H182 C187 35 191 37 195 41 L216 55 C219 57 220 60 220 64 V98 C220 103 216 107 211 107 H140 Z" fill="#e2e6f3"/>
+          <path d="M140 35 H174 C178 35 182 38 184 42 L192 58 V107 H140 Z" fill="#fff"/>
+          <path d="M150 51 H184 L191 67 H156 C152 67 150 64 150 60 Z" fill="#8990c7"/>
+          <path d="M191 51 H212 L219 67 H191 Z" fill="#636aa3"/>
+          <path d="M189 96 H220 V102 C220 106 216 109 211 109 H189 Z" fill="#c7cde3"/>
+        </g>
+        <!-- Wheels -->
+        <g transform="translate(46,105)"><g class="wheel"><circle r="15.5" fill="#2c2e43"/><circle r="7.5" fill="#8d99ae"/><circle r="3" fill="#2c2e43"/><circle cy="-11" r="1.3" fill="#6c757d"/><circle cy="11" r="1.3" fill="#6c757d"/></g></g>
+        <g transform="translate(159,105)"><g class="wheel"><circle r="15.5" fill="#2c2e43"/><circle r="7.5" fill="#8d99ae"/><circle r="3" fill="#2c2e43"/><circle cy="-11" r="1.3" fill="#6c757d"/><circle cy="11" r="1.3" fill="#6c757d"/></g></g>
+      </svg>
+    </div>
+  </div>
+
+  <p class="rk-copy">©2027 RK Foodie. All rights reserved. Designed for Labpur (2027 Edition).</p>
+</footer>
+
+<script>
+  // Clone city SVG for seamless loop
+  const track = document.getElementById('city-track');
+  track.appendChild(document.getElementById('city-svg').cloneNode(true));
+
+  const stage = document.getElementById('stage'), pinsEl = document.getElementById('pins'), truck = document.getElementById('truck');
+  const pinSVG = `<svg viewBox="0 0 36 46"><ellipse cx="18" cy="43.5" rx="7" ry="2.2" fill="rgba(0,0,0,0.2)"/><path d="M18 2C9.7 2 3 8.7 3 17 3 27.5 18 42 18 42S33 27.5 33 17C33 8.7 26.3 2 18 2Z" fill="#ff4d36" stroke="#fff" stroke-width="2"/><circle cx="18" cy="16.5" r="5.5" fill="#fff"/></svg>`;
+  const pins = [];
+  let last = performance.now();
+
+  function spawnPin() {
+    const s = stage.getBoundingClientRect(), t = truck.getBoundingClientRect();
+    if (!s.width) return;
+    const el = document.createElement('div');
+    el.className = 'pin'; el.innerHTML = pinSVG; el.style.zIndex = '5';
+    pinsEl.appendChild(el);
+    pins.push({
+      el, x: t.left - s.left + t.width * 0.36, y: t.top - s.top + t.height * 0.34,
+      roof: t.top - s.top + t.height * 0.14, ground: t.bottom - s.top - 3,
+      vy: -255, vx: -38, bounces: 0, landed: false, cleared: false, opacity: 1
+    });
+  }
+
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const w = stage.clientWidth || 1000, speed = w * 0.28;
+    for (let i = pins.length - 1; i >= 0; i--) {
+      const p = pins[i];
+      if (!p.landed) {
+        p.vy += 640 * dt; p.y += p.vy * dt; p.x += p.vx * dt;
+        if (!p.cleared && p.y <= p.roof) { p.cleared = true; p.el.style.zIndex = '7'; }
+        if (p.cleared && p.y >= p.ground && p.vy > 0) {
+          p.y = p.ground;
+          if (p.bounces++ < 1) {
+            p.vy = -125;
+            const r = document.createElement('div'); r.className = 'ripple';
+            r.style.left = p.x + 'px'; r.style.top = p.ground + 'px';
+            pinsEl.appendChild(r); setTimeout(() => r.remove(), 650);
+          } else p.landed = true;
+        }
+      } else p.x -= speed * dt;
+
+      if (p.x < w * 0.24) p.opacity = Math.max(0, (p.x - w * 0.08) / (w * 0.16));
+      p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px'; p.el.style.opacity = p.opacity;
+      if (p.x < w * 0.06) { p.el.remove(); pins.splice(i, 1); }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  setTimeout(() => { spawnPin(); setInterval(spawnPin, 2000); }, 350);
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
