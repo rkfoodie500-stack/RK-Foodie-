@@ -404,21 +404,6 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
     flex-wrap: wrap;
     overflow: visible;
   }
-  .rk-night-timer{width:100%;margin:16px 0 20px;padding:24px 14px;text-align:center;background:linear-gradient(145deg,#101827,#1e293b);border:1px solid #334155;border-radius:20px;color:#fff;box-shadow:0 12px 30px rgba(15,23,42,.12)}
-  .rk-night-timer[hidden]{display:none!important}
-  .rk-night-timer-status{font-size:11px;font-weight:900;letter-spacing:.12em;color:#cbd5e1}
-  .rk-night-timer-status i{color:#f59e0b;margin-right:6px}
-  .rk-night-timer-clock{display:flex;align-items:center;justify-content:center;gap:7px;margin:13px 0 8px;font-variant-numeric:tabular-nums;color:#ff8a24;font-size:clamp(34px,9vw,58px);font-weight:900;letter-spacing:.04em;line-height:1.1}
-  .rk-night-timer-clock b{font-size:.72em;color:#f8fafc;opacity:.75}
-  .rk-night-timer-caption{font-size:11px;color:#cbd5e1;line-height:1.6}
-  /* Always keep the Veg / Non-Veg label above the food photo. */
-  #foodGrid .rk-food-card-media{position:relative!important;isolation:isolate}
-  #foodGrid .rk-food-type-sticker{position:absolute!important;left:9px!important;top:9px!important;z-index:20!important;width:18px;height:18px;display:grid!important;place-items:center;box-sizing:border-box;border:2px solid #159447;border-radius:2px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22);pointer-events:none;font-size:0;line-height:0}
-  #foodGrid .rk-food-type-sticker::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#159447}
-  #foodGrid .rk-food-type-sticker.nonveg{border-color:#d51f32}
-  #foodGrid .rk-food-type-sticker.nonveg::before{width:0;height:0;border-radius:0;background:transparent;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #d51f32}
-  body.rk-night-menu-closed .rk-night-menu-section{display:none!important}
-  body.rk-night-menu-closed .rk-food-type-sticker{display:none!important}
   #foodGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 22px !important;
@@ -878,114 +863,29 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 @media(max-width:480px){#rkProfileForm .rk-field{margin-bottom:11px}#rkProfileForm .rk-profile-top{gap:12px}#rkProfileForm .rk-avatar{width:76px;height:76px}.rk-setup-step-heading strong{font-size:18px}}
 </style>
 
-
-<style id="rk-food-type-stickers-final-responsive">
-  /* Food type marker: fixed dimensions and stacking in every responsive layout. */
-  #foodGrid .rk-food-card,
-  #foodGrid .rk-food-card-media,
-  #foodDetailsMain .rk-food-detail-media,
-  #foodDetailsRelated .rk-related-media {
-    position: relative !important;
-  }
-  #foodGrid .rk-food-card-media,
-  #foodDetailsMain .rk-food-detail-media,
-  #foodDetailsRelated .rk-related-media {
-    isolation: isolate !important;
-    overflow: hidden !important;
-  }
-  .rk-food-type-sticker {
-    position: absolute !important;
-    left: 8px !important;
-    top: 8px !important;
-    right: auto !important;
-    bottom: auto !important;
-    z-index: 2147483000 !important;
-    display: grid !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    width: 19px !important;
-    height: 19px !important;
-    min-width: 19px !important;
-    min-height: 19px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    place-items: center !important;
-    border: 2px solid #159447 !important;
-    border-radius: 2px !important;
-    background: #fff !important;
-    box-shadow: 0 1px 5px rgba(0,0,0,.28) !important;
-    pointer-events: none !important;
-    font-size: 0 !important;
-    line-height: 0 !important;
-  }
-  .rk-food-type-sticker::before {
-    content: "" !important;
-    display: block !important;
-    width: 8px !important;
-    height: 8px !important;
-    border: 0 !important;
-    border-radius: 50% !important;
-    background: #159447 !important;
-  }
-  .rk-food-type-sticker.nonveg {
-    border-color: #d51f32 !important;
-  }
-  .rk-food-type-sticker.nonveg::before {
-    width: 0 !important;
-    height: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    border-left: 5px solid transparent !important;
-    border-right: 5px solid transparent !important;
-    border-bottom: 9px solid #d51f32 !important;
-  }
-  #foodGrid .rk-food-card-media > img {
-    position: relative;
-    z-index: 0;
-    display: block;
-  }
-  #foodGrid .rk-food-card-media > .rk-food-type-sticker,
-  #foodDetailsMain .rk-food-detail-media > .rk-food-type-sticker,
-  #foodDetailsRelated .rk-related-media > .rk-food-type-sticker {
-    z-index: 2147483000 !important;
-  }
-  #foodDetailsMain .rk-food-detail-media {
-    min-width: 0;
-    width: 100%;
-    min-height: 220px;
-  }
-  #foodDetailsMain .rk-food-detail-media .rk-food-detail-image {
-    display: block;
-    width: 100%;
-    height: 260px;
-    min-height: 220px;
-    object-fit: cover;
-  }
-  #foodDetailsRelated .rk-related-media {
-    display: block;
-    flex: 0 0 88px;
-    width: 88px;
-    height: 82px;
-    border-radius: 12px;
-  }
-  #foodDetailsRelated .rk-related-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 12px;
-  }
-  @media (max-width: 700px) {
-    #foodGrid .rk-food-card-media { position: relative !important; }
-    #foodGrid .rk-food-type-sticker { left: 6px !important; top: 6px !important; }
-  }
-  @media (min-width: 701px) {
-    #foodGrid .rk-food-type-sticker { left: 9px !important; top: 9px !important; }
-  }
-</style>
-
-</head>
+<style id="rk-profile-fullscreen-celebration-css">
+#rkProfileCelebration{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at center,#fff7ed 0%,#fff 58%,#ecfdf5 100%);opacity:0;pointer-events:none;animation:rkProfileCelebrateIn 1s ease-out forwards}
+#rkProfileCelebration[hidden]{display:none!important}
+#rkProfileCelebration .rk-celebrate-center{position:relative;z-index:2;text-align:center;padding:28px 24px;animation:rkCelebratePop 1s cubic-bezier(.18,.8,.25,1) both}
+#rkProfileCelebration .rk-celebrate-check{width:82px;height:82px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:#16a34a;color:#fff;font-size:42px;box-shadow:0 12px 35px #16a34a45}
+#rkProfileCelebration .rk-celebrate-title{font-size:clamp(24px,6vw,36px);font-weight:900;color:#14532d}
+#rkProfileCelebration .rk-celebrate-sub{margin-top:7px;color:#475569;font-size:14px;font-weight:650}
+#rkProfileCelebration .rk-full-confetti{position:absolute;top:-18px;width:9px;height:15px;border-radius:2px;animation:rkFullConfettiFall 1s cubic-bezier(.15,.65,.3,1) forwards}
+@keyframes rkProfileCelebrateIn{0%{opacity:0}12%,82%{opacity:1}100%{opacity:0}}
+@keyframes rkCelebratePop{0%{transform:scale(.55);opacity:0}22%{transform:scale(1.06);opacity:1}38%,82%{transform:scale(1);opacity:1}100%{transform:scale(.96);opacity:0}}
+@keyframes rkFullConfettiFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate3d(var(--drift,30px),110vh,0) rotate(650deg);opacity:0}}
+</style>\n<style id="rk-profile-map-cart-style">
+.rk-profile-map{position:relative;height:245px!important;min-height:245px;isolation:isolate}
+.rk-profile-map .leaflet-container{height:100%!important;width:100%!important}
+.rk-profile-map .rk-profile-map-layer-toggle{top:10px;right:10px}
+.rk-profile-map .leaflet-tooltip.village-label{white-space:normal!important;max-width:112px;text-align:center;font-family:inherit;font-size:9px;font-weight:800;line-height:1.15;color:#111!important;text-shadow:-1.4px -1.4px 2px #fff,1.4px -1.4px 2px #fff,-1.4px 1.4px 2px #fff,1.4px 1.4px 2px #fff,0 0 5px #fff;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;pointer-events:none}
+.rk-profile-map .leaflet-tooltip.village-label:before{display:none}
+.rk-profile-selected-info{margin-top:10px;padding:12px;border:1px solid #a7f3d0;border-radius:13px;background:#ecfdf5;color:#14532d}
+.rk-profile-selected-info>strong{display:block;font-size:12px;font-weight:900}
+#rkProfileSelectedPlaceName{margin-top:5px;font-size:14px;font-weight:850;color:#1e293b}
+.rk-profile-coordinate-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid #bbf7d0;font-size:10px;color:#475569;overflow-wrap:anywhere}
+@media(max-width:480px){.rk-profile-map{height:245px!important}.rk-profile-coordinate-grid{font-size:9px}}
+</style>\n</head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
   <div id="rkStartupCover" role="status" aria-live="polite">
     <div class="rk-startup-card"><img class="rk-startup-logo" src="assets/image-1.webp" alt="RK Foodie"><div class="rk-startup-title">RK Foodie</div><div class="rk-startup-sub">Checking your account…</div><div class="rk-startup-spinner" aria-hidden="true"></div></div>
@@ -1030,6 +930,14 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
                 <div class="rk-profile-map-actions"><button type="button" id="rkProfileMyLocation" class="rk-profile-location-btn"><i class="fa-solid fa-location-crosshairs"></i><span>My location</span></button><span class="rk-profile-map-hint">ম্যাপে ট্যাপ করুন অথবা পিন সরান</span></div>
                 <div id="rkProfileMap" class="rk-profile-map" role="application" aria-label="Delivery address map"></div>
                 <p id="rkProfileLocationStatus" class="rk-profile-location-status" aria-live="polite">ম্যাপে আপনার বাড়ির সঠিক জায়গায় পিন বসান।</p>
+                <div id="rkProfileSelectedLocationInfo" class="rk-profile-selected-info" aria-live="polite">
+                  <strong>নির্বাচিত ডেলিভারি লোকেশন</strong>
+                  <div id="rkProfileSelectedPlaceName">এখনও লোকেশন নির্বাচন করা হয়নি</div>
+                  <div class="rk-profile-coordinate-grid">
+                    <span>Latitude: <b id="rkProfileSelectedLatitude">—</b></span>
+                    <span>Longitude: <b id="rkProfileSelectedLongitude">—</b></span>
+                  </div>
+                </div>
               </div>
               <div class="rk-field"><label for="rkLandmark">Landmark</label><input id="rkLandmark" maxlength="120" placeholder="Near school / market"/></div>
               <div class="rk-grid"><div class="rk-field"><label for="rkCity">City / town</label><input id="rkCity" required maxlength="100" placeholder="City or town"/></div><div class="rk-field"><label for="rkState">State</label><input id="rkState" required maxlength="100" value="West Bengal"/></div></div>
@@ -1212,15 +1120,6 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
                     </div>
                 </div>
             </div>
-        </section>
-
-        <!-- Night menu pause timer: visible only from 9:30 PM until 9:30 AM -->
-        <section id="rkNightMenuTimer" class="rk-night-timer" hidden aria-live="polite">
-          <div class="rk-night-timer-status"><i class="fa-regular fa-moon"></i> MENU OPENS AT 9:30 AM</div>
-          <div class="rk-night-timer-clock" aria-label="Time remaining until menu opens">
-            <span id="rkNightHours">00</span><b>:</b><span id="rkNightMinutes">00</span><b>:</b><span id="rkNightSeconds">00</span>
-          </div>
-          <p class="rk-night-timer-caption">রাতের বিরতি চলছে। সকাল ৯:৩০-এ খাবারের মেনু আবার খুলে যাবে।</p>
         </section>
 
         <!-- Categories Horizontal Scroll -->
@@ -2141,37 +2040,6 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             }[ch]));
         }
 
-        // Supabase may return booleans as true/false or as text; normalize both safely.
-        function rkIsVeg(value) {
-            if (value === true || value === 1) return true;
-            if (value === false || value === 0) return false;
-            if (value == null || String(value).trim() === '') return null;
-            const normalized = String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
-            if (['true', '1', 'yes', 'veg', 'vegetarian', 'pure veg'].includes(normalized)) return true;
-            if (['false', '0', 'no', 'non veg', 'nonveg', 'non vegetarian', 'nonvegetarian'].includes(normalized)) return false;
-            return null;
-        }
-
-        // Resolve the saved food type regardless of whether the source row uses
-        // the partner app's is_veg field or a compatible legacy field.
-        function rkGetFoodVegValue(item) {
-            if (!item) return null;
-            const keys = ['is_veg', 'isVeg', 'food_type', 'foodType', 'veg_nonveg'];
-            for (const key of keys) {
-                if (Object.prototype.hasOwnProperty.call(item, key) && item[key] !== null && item[key] !== '') {
-                    const parsed = rkIsVeg(item[key]);
-                    if (parsed !== null) return parsed;
-                }
-            }
-            return null;
-        }
-
-        function rkFoodTypeSticker(item) {
-            const isVeg = rkGetFoodVegValue(item);
-            if (isVeg === null) return '';
-            return `<span class="rk-food-type-sticker ${isVeg ? 'veg' : 'nonveg'}" role="img" aria-label="${isVeg ? 'Vegetarian' : 'Non-vegetarian'}" title="${isVeg ? 'Veg' : 'Non-Veg'}"></span>`;
-        }
-
         // Render compact menu cards; tapping a card opens the full food details.
         function renderFoodGrid(items) {
             const grid = document.getElementById("foodGrid");
@@ -2196,7 +2064,6 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                 const restaurant = rkFoodEscape(item.restaurant);
                 const image = rkFoodEscape(item.image || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie');
                 const price = Number(item.price) || 0;
-                const foodTypeSticker = rkFoodTypeSticker(item);
                 return `
                     <article role="button" tabindex="0"
                         onclick="openFoodDetails(this.dataset.foodId)"
@@ -2204,7 +2071,6 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
                         data-food-id="${id}" aria-label="${title} - বিস্তারিত দেখুন"
                         class="rk-food-card w-full text-left bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col focus:outline-none focus:ring-2 focus:ring-orange-400">
                         <div class="rk-food-card-media relative w-full overflow-hidden bg-gray-100">
-                            ${foodTypeSticker}
                             <img src="${image}" alt="${title}" loading="lazy"
                                 class="w-full h-full object-cover transition duration-300"
                                 onerror="this.onerror=null;this.src='https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie'">
@@ -2224,58 +2090,6 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             setSiteLanguage(rkCurrentLanguage);
         }
 
-
-        // RK Foodie menu hours: open 9:30 AM–9:30 PM, pause overnight.
-        // Only food categories/cards/type stickers are hidden overnight; the rest of the site stays available.
-        (function initRKNightMenuSchedule() {
-            const timerPanel = document.getElementById('rkNightMenuTimer');
-            const hourNode = document.getElementById('rkNightHours');
-            const minuteNode = document.getElementById('rkNightMinutes');
-            const secondNode = document.getElementById('rkNightSeconds');
-            if (!timerPanel || !hourNode || !minuteNode || !secondNode) return;
-
-            let lastClosedState = null;
-            document.getElementById('categoryContainer')?.closest('section')?.classList.add('rk-night-menu-section');
-            document.getElementById('foodGrid')?.closest('section')?.classList.add('rk-night-menu-section');
-            const pad = value => String(value).padStart(2, '0');
-
-            function updateMenuSchedule() {
-                const now = new Date();
-                const minutesNow = now.getHours() * 60 + now.getMinutes();
-                const openMinutes = 9 * 60 + 30;
-                const closeMinutes = 21 * 60 + 30;
-                const isClosed = minutesNow < openMinutes || minutesNow >= closeMinutes;
-
-                document.body.classList.toggle('rk-night-menu-closed', isClosed);
-                timerPanel.hidden = !isClosed;
-
-                if (isClosed) {
-                    const nextOpen = new Date(now);
-                    nextOpen.setHours(9, 30, 0, 0);
-                    if (minutesNow >= closeMinutes) nextOpen.setDate(nextOpen.getDate() + 1);
-
-                    const remainingMs = Math.max(0, nextOpen.getTime() - now.getTime());
-                    const totalSeconds = Math.floor(remainingMs / 1000);
-                    hourNode.textContent = pad(Math.floor(totalSeconds / 3600));
-                    minuteNode.textContent = pad(Math.floor((totalSeconds % 3600) / 60));
-                    secondNode.textContent = pad(totalSeconds % 60);
-                }
-
-                if (lastClosedState !== isClosed) {
-                    lastClosedState = isClosed;
-                    window.dispatchEvent(new CustomEvent('rk-foodie-menu-hours-change', {
-                        detail: { isClosed, localTime: now.toISOString() }
-                    }));
-                }
-            }
-
-            updateMenuSchedule();
-            window.setInterval(updateMenuSchedule, 1000);
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) updateMenuSchedule();
-            });
-        })();
-
         let activeFoodDetailsId = null;
         let foodDetailsHistoryOpen = false;
         function openFoodDetails(itemId, pushHistory = true) {
@@ -2288,13 +2102,9 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             const safeTitle = rkFoodEscape(item.title);
             const safeRestaurant = rkFoodEscape(item.restaurant);
             const safeImage = rkFoodEscape(item.image || 'https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie');
-            const detailFoodTypeSticker = rkFoodTypeSticker(item);
             main.innerHTML = `
               <article class="rk-food-detail-layout">
-                <div class="rk-food-detail-media">
-                  ${detailFoodTypeSticker}
-                  <img class="rk-food-detail-image" src="${safeImage}" alt="${safeTitle}" onerror="this.onerror=null;this.src='https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie'">
-                </div>
+                <img class="rk-food-detail-image" src="${safeImage}" alt="${safeTitle}" onerror="this.onerror=null;this.src='https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie'">
                 <div class="rk-food-detail-copy">
                   <h1 class="text-2xl md:text-3xl font-extrabold leading-tight text-navy">${safeTitle}</h1>
                   <p class="text-sm text-gray-500"><i class="fa-solid fa-store mr-1 text-orange-500"></i>${safeRestaurant}</p>
@@ -2312,7 +2122,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             document.getElementById('foodDetailsRelated').innerHTML = related.map(food => {
               const relatedId = rkFoodEscape(food.id);
               return `<article class="rk-related-card hover:shadow-md transition">
-                <span class="rk-related-media">${rkFoodTypeSticker(food)}<img role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)" src="${rkFoodEscape(food.image || 'https://placehold.co/180x160/1B2B48/FFFFFF?text=Food')}" alt="${rkFoodEscape(food.title)}" onerror="this.onerror=null;this.src='https://placehold.co/180x160/1B2B48/FFFFFF?text=Food'"></span>
+                <img role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)" src="${rkFoodEscape(food.image || 'https://placehold.co/180x160/1B2B48/FFFFFF?text=Food')}" alt="${rkFoodEscape(food.title)}" onerror="this.onerror=null;this.src='https://placehold.co/180x160/1B2B48/FFFFFF?text=Food'">
                 <span class="min-w-0 flex-1" role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)"><span class="block text-sm font-bold text-slate-800">${rkFoodEscape(food.title)}</span><span class="block text-xs text-gray-500 mt-1">${rkFoodEscape(food.restaurant)}</span><span class="block text-sm font-extrabold text-orange-600 mt-2">₹${Number(food.price)||0}</span></span>
                 <button type="button" class="rk-heart-button" aria-label="Like food" data-food-id="${relatedId}" onclick="toggleFoodLike(this.dataset.foodId,this)"><i class="fa-regular fa-heart"></i></button>
               </article>`;
@@ -2615,7 +2425,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           restaurant: text(x.store || x.restaurant) || 'RK Foodie Partner Store',
           price: Number(x.price) || 0,
           category: text(x.category) || 'other',
-          isVeg: rkGetFoodVegValue(x),
+          isVeg: Boolean(x.is_veg ?? x.isVeg ?? false),
           rating: Number(x.rating) || 4.5,
           image: text(x.image_url || x.image) || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie',
           ingredients: text(x.ingredients), description: text(x.description)
@@ -3072,22 +2882,60 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       const {latitude,longitude,accuracy}=pos.coords;
       if(typeof window.rkInitProfileMap==='function') await window.rkInitProfileMap(latitude,longitude);
       if(typeof window.rkSetProfileCoordinates==='function') window.rkSetProfileCoordinates(latitude,longitude,'gps',accuracy);
-      const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat='+encodeURIComponent(latitude)+'&lon='+encodeURIComponent(longitude),{headers:{'Accept':'application/json'}});
-      if(response.ok){
-        const result=await response.json(),a=result.address||{};
-        const line=[a.house_number,a.road,a.neighbourhood||a.suburb||a.village||a.hamlet||a.town].filter(Boolean).join(', ');
-        if(line)$('rkAddressLine').value=line;
-        if(a.city||a.town||a.village||a.county)$('rkCity').value=a.city||a.town||a.village||a.county;
-        if(a.state)$('rkState').value=a.state;
-        if(a.postcode&&/^\\d{6}$/.test(a.postcode))$('rkPincode').value=a.postcode;
-      }
-      say('GPS লোকেশন ম্যাপে পিন করা হয়েছে। প্রয়োজনে পিন টেনে সঠিক জায়গায় বসান।');
+      const nearest=findNearestMapRKPlace(latitude,longitude);
+      if(nearest&&!$('rkAddressLine').value.trim())$('rkAddressLine').value=nearest.name;
+      say(nearest
+        ? 'GPS লোকেশন ঠিক হয়েছে। কাছের MAP RK এলাকা: '+nearest.name+'। প্রয়োজনে পিন টেনে বাড়ির সঠিক জায়গায় বসান।'
+        : 'GPS লোকেশন ম্যাপে পিন করা হয়েছে। বাড়ির রাস্তা/এলাকার নাম ঠিকানায় লিখুন।');
     } catch(error) { console.warn('RK Foodie profile GPS:',error); say(error.code===1?'লোকেশন অনুমতি Allow করুন।':'লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যাপে পিন বসান।'); }
     finally { profileGPS.disabled=false; profileGPS.innerHTML=old; }
   });
 
+
+  function rkPlayProfileSuccessChime(){
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(!AudioCtx)return;
+      const ctx=window.rkProfileSuccessAudioContext||(window.rkProfileSuccessAudioContext=new AudioCtx());
+      if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+      const now=ctx.currentTime;
+      [659.25,830.61,987.77].forEach((frequency,index)=>{
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type='sine';osc.frequency.value=frequency;
+        gain.gain.setValueAtTime(0.0001,now+index*.11);
+        gain.gain.exponentialRampToValueAtTime(.11,now+index*.11+.025);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+index*.11+.19);
+        osc.connect(gain);gain.connect(ctx.destination);
+        osc.start(now+index*.11);osc.stop(now+index*.11+.21);
+      });
+      setTimeout(()=>ctx.close().catch(()=>{}),900);
+    }catch(error){console.warn('RK Foodie success sound unavailable:',error);}
+  }
+  function rkShowProfileCelebration(){
+    let overlay=$('rkProfileCelebration');
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='rkProfileCelebration';overlay.hidden=true;
+      overlay.innerHTML='<div class="rk-celebrate-center"><div class="rk-celebrate-check"><i class="fa-solid fa-check"></i></div><div class="rk-celebrate-title">Profile Completed!</div><div class="rk-celebrate-sub">Welcome to RK Foodie</div></div>';
+      document.body.appendChild(overlay);
+    }
+    overlay.querySelectorAll('.rk-full-confetti').forEach(node=>node.remove());
+    overlay.hidden=false;
+    const colors=['#f97316','#16a34a','#eab308','#3b82f6','#ec4899','#8b5cf6','#06b6d4'];
+    for(let i=0;i<90;i++){
+      const piece=document.createElement('span');piece.className='rk-full-confetti';
+      piece.style.left=(Math.random()*100)+'%';piece.style.background=colors[i%colors.length];
+      piece.style.setProperty('--drift',((Math.random()-.5)*190)+'px');
+      piece.style.animationDelay=(Math.random()*.18)+'s';
+      overlay.appendChild(piece);
+    }
+    rkPlayProfileSuccessChime();
+    setTimeout(()=>{overlay.hidden=true;overlay.querySelectorAll('.rk-full-confetti').forEach(node=>node.remove());},1050);
+  }
+
   if (form) form.addEventListener('submit', async event => {
     event.preventDefault();
+    // Unlock the short success chime during the user's Save gesture.
+    try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){window.rkProfileSuccessAudioContext=window.rkProfileSuccessAudioContext||new AudioCtx();if(window.rkProfileSuccessAudioContext.state==='suspended')window.rkProfileSuccessAudioContext.resume().catch(()=>{});}}catch(_){}
     if (!currentUser || !currentUser.id) {
       showGateMessage('Please sign in with Google before saving your profile.');
       return;
@@ -3134,19 +2982,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       $('rkAccountAvatar').src = saved.avatar_url || googleIdentity(currentUser).avatar_url || 'https://placehold.co/96x96/fff0e2/9a4d16?text=Photo';
       $('rkEnterSite').innerHTML = '<i class="fa-solid fa-burger"></i> Continue to RK Foodie';
       $('rkEnterSite').focus({preventScroll:true});
-      const pane=$('rkAccountPane');
-      if(pane){
-        pane.querySelectorAll('.rk-party-spark,.rk-paper-confetti').forEach(x=>x.remove());
-        const colors=['#f97316','#16a34a','#eab308','#3b82f6','#ec4899','#8b5cf6'];
-        for(let i=0;i<64;i++){
-          const piece=document.createElement('span');piece.className='rk-paper-confetti';
-          piece.style.left=(Math.random()*100)+'%';piece.style.background=colors[i%colors.length];
-          piece.style.setProperty('--drift',((Math.random()-.5)*150)+'px');
-          piece.style.animationDelay=(Math.random()*.9)+'s';
-          piece.style.animationDuration=(2.1+Math.random()*1.2)+'s';
-          pane.appendChild(piece);
-        }
-      }
+      rkShowProfileCelebration();
       if (saveButton) saveButton.textContent = 'Saved successfully';
     } catch (error) {
       console.error('RK Foodie profile save failed:', error);
@@ -3725,7 +3561,40 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
      setStatus(messages[error.code]||'GPS লোকেশন নেওয়া যায়নি। ম্যাপে ট্যাপ করে লোকেশন সেট করতে পারেন।');
    }finally{if(btn){btn.disabled=false;btn.innerHTML=old||'<i class="fa-solid fa-location-crosshairs text-sm"></i><span>My location</span>';}}
  };
- let profileMap=null,profileMarker=null,profileMapLabels=null;
+ let profileMap=null,profileMarker=null,profileMapLabels=null,profileNormalTiles=null,profileSatelliteTiles=null,profileLayerToggle=null;
+ let profileSelectedNearest=null;
+ function updateProfileSelectedInfo(point,nearest){
+   const name=$('rkProfileSelectedPlaceName'),latEl=$('rkProfileSelectedLatitude'),lngEl=$('rkProfileSelectedLongitude');
+   if(name)name.textContent=nearest?nearest.name:'MAP RK-এ কাছের এলাকার নাম পাওয়া যায়নি';
+   if(latEl)latEl.textContent=Number(point[0]).toFixed(6);
+   if(lngEl)lngEl.textContent=Number(point[1]).toFixed(6);
+ }
+ function refreshProfileMapLabels(){
+   if(!profileMap||!profileMapLabels||!window.L)return;
+   profileMapLabels.clearLayers();
+   const zoom=profileMap.getZoom();
+   if(zoom<13)return;
+   const bounds=profileMap.getBounds(),center=profileMap.getCenter();
+   const candidates=mapRKVillages.map(v=>{
+     const lat=Number(v.latitude),lng=Number(v.longitude),name=String(v.village_name||'').trim();
+     if(!name||!Number.isFinite(lat)||!Number.isFinite(lng))return null;
+     const ll=L.latLng(lat,lng);
+     if(!bounds.contains(ll))return null;
+     return {lat,lng,name,type:String(v.locality_type||'village').toLowerCase(),pixel:profileMap.latLngToContainerPoint(ll),distance:distanceBetweenMeters(center.lat,center.lng,lat,lng)};
+   }).filter(Boolean).sort((a,b)=>a.distance-b.distance);
+   const minGap=zoom>=16?72:zoom>=15?88:zoom>=14?105:125;
+   const maxLabels=zoom>=16?18:zoom>=15?12:zoom>=14?8:5;
+   const placed=[];
+   for(const item of candidates){
+     if(placed.length>=maxLabels)break;
+     if(placed.some(p=>Math.hypot(p.x-item.pixel.x,p.y-item.pixel.y)<minGap))continue;
+     const type=['village','neighborhood','basti'].includes(item.type)?item.type:'other';
+     L.circleMarker([item.lat,item.lng],{radius:1,weight:0,opacity:0,fillOpacity:0,interactive:false})
+       .bindTooltip(String(item.name).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])),{permanent:true,direction:'center',className:'village-label village-'+type,opacity:.95})
+       .addTo(profileMapLabels);
+     placed.push({x:item.pixel.x,y:item.pixel.y});
+   }
+ }
  function setProfilePoint(lat,lng,source){
    if(!Number.isFinite(Number(lat))||!Number.isFinite(Number(lng)))return;
    const point=[Number(lat),Number(lng)];
@@ -3733,16 +3602,21 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
      if(profileMarker)profileMarker.setLatLng(point);
      else profileMarker=L.marker(point,{draggable:true}).addTo(profileMap);
      profileMarker.off('dragend').on('dragend',()=>{const p=profileMarker.getLatLng();setProfilePoint(p.lat,p.lng,'map-drag');});
-     profileMap.setView(point,16);
+     if(source==='gps'||source==='initial')profileMap.setView(point,16);
    }
    const nearest=findNearestMapRKPlace(point[0],point[1]);
-   if(nearest){
-     const address=$('rkAddressLine');
-     if(address){address.value=nearest.name;address.dispatchEvent(new Event('input',{bubbles:true}));}
-     const status=$('rkProfileLocationStatus');if(status)status.textContent='MAP RK: '+nearest.name+' · পিনটি প্রয়োজনমতো সরিয়ে নিন।';
-   }else if(source==='map-click'||source==='map-drag'){
-     const status=$('rkProfileLocationStatus');if(status)status.textContent='পিনের অবস্থান নেওয়া হয়েছে। বাড়ির রাস্তা/এলাকার নাম ঠিকানার ঘরে লিখুন।';
+   profileSelectedNearest=nearest;
+   updateProfileSelectedInfo(point,nearest);
+   // Preserve the customer's typed house/street address; only fill the field when it is empty.
+   const address=$('rkAddressLine');
+   if(nearest&&address&&!address.value.trim()){
+     address.value=nearest.name;
+     address.dispatchEvent(new Event('input',{bubbles:true}));
    }
+   const status=$('rkProfileLocationStatus');
+   if(status)status.textContent=nearest
+     ? 'কাছের MAP RK এলাকা: '+nearest.name+' · পিনটি বাড়ির সঠিক জায়গায় রাখুন।'
+     : 'পিনের অবস্থান নেওয়া হয়েছে। বাড়ির রাস্তা/এলাকার নাম ঠিকানার ঘরে লিখুন।';
    if($('customer_lat'))$('customer_lat').value=point[0].toFixed(7);
    if($('customer_lng'))$('customer_lng').value=point[1].toFixed(7);
  }
@@ -3751,17 +3625,33 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
    const box=$('rkProfileMap');if(!box)return;
    try{
      await loadLeaflet();
-     if(!mapRKVillages.length){await initMap();for(let i=0;i<20&&!mapRKVillages.length;i++)await new Promise(resolve=>setTimeout(resolve,250));}
-     if(!profileMap){
-       profileMap=L.map(box,{scrollWheelZoom:false}).setView([Number(lat)||23.82,Number(lng)||87.82],Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))?16:12);
-       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(profileMap);
-       profileMapLabels=L.layerGroup().addTo(profileMap);
-       const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-       mapRKVillages.forEach(v=>{const vLat=Number(v.latitude),vLng=Number(v.longitude),name=String(v.village_name||'');if(!name||!Number.isFinite(vLat)||!Number.isFinite(vLng))return;L.circleMarker([vLat,vLng],{radius:2,weight:0,opacity:0,fillOpacity:0,interactive:false}).bindTooltip(esc(name),{permanent:true,direction:'center',className:'village-label village-village'}).addTo(profileMapLabels);});
-       profileMap.on('click',e=>setProfilePoint(e.latlng.lat,e.latlng.lng,'map-click'));
+     if(!mapRKVillages.length){
+       await initMap();
+       for(let i=0;i<24&&!mapRKVillages.length;i++)await new Promise(resolve=>setTimeout(resolve,250));
      }
-     if(Number.isFinite(Number(lat))&&Number.isFinite(Number(lng)))setProfilePoint(Number(lat),Number(lng),'gps');
-     setTimeout(()=>profileMap&&profileMap.invalidateSize(),180);
+     if(!profileMap){
+       const hasPoint=Number.isFinite(Number(lat))&&Number.isFinite(Number(lng));
+       profileMap=L.map(box,{scrollWheelZoom:false}).setView(hasPoint?[Number(lat),Number(lng)]:[23.82,87.82],hasPoint?16:12);
+       profileNormalTiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(profileMap);
+       profileSatelliteTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri'});
+       profileLayerToggle=document.createElement('div');
+       profileLayerToggle.className='rk-map-layer-toggle rk-profile-map-layer-toggle';
+       profileLayerToggle.innerHTML='<button type="button" data-layer="normal" aria-pressed="true">Normal</button><button type="button" data-layer="satellite" aria-pressed="false">Satellite</button>';
+       box.appendChild(profileLayerToggle);
+       profileLayerToggle.addEventListener('click',event=>{
+         const button=event.target.closest('button[data-layer]');if(!button)return;
+         const satellite=button.dataset.layer==='satellite';
+         if(satellite){if(profileMap.hasLayer(profileNormalTiles))profileMap.removeLayer(profileNormalTiles);profileSatelliteTiles.addTo(profileMap);}
+         else{if(profileMap.hasLayer(profileSatelliteTiles))profileMap.removeLayer(profileSatelliteTiles);profileNormalTiles.addTo(profileMap);}
+         profileLayerToggle.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+       });
+       profileMapLabels=L.layerGroup().addTo(profileMap);
+       profileMap.on('click',e=>setProfilePoint(e.latlng.lat,e.latlng.lng,'map-click'));
+       profileMap.on('moveend zoomend',refreshProfileMapLabels);
+       refreshProfileMapLabels();
+     }
+     if(Number.isFinite(Number(lat))&&Number.isFinite(Number(lng)))setProfilePoint(Number(lat),Number(lng),'initial');
+     setTimeout(()=>{if(profileMap){profileMap.invalidateSize();refreshProfileMapLabels();}},220);
    }catch(error){console.warn('RK Foodie profile map:',error);const status=$('rkProfileLocationStatus');if(status)status.textContent='ম্যাপ লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।';}
  };
  const profileStepTwo=$('rkProfileStepTwo');
