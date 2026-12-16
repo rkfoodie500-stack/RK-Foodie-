@@ -1518,17 +1518,21 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
   }
   window.rkSetBottomNavActive=setActive;
   function syncProfilePanel(){
-    const name=byId('rkSettingsProfileName')?.textContent?.trim()||'Guest checkout';
-    const email=byId('rkSettingsProfileEmail')?.textContent?.trim()||'Sign in to connect your Google account';
-    const status=byId('rkSettingsProfileStatus')?.textContent?.trim()||'RK Foodie account';
-    const avatar=byId('rkSettingsAvatar')?.src;
-    const address=byId('rkSettingsProfileAddress')?.textContent?.trim()||'';
-    byId('rkProfileScreenName').textContent=name;byId('rkProfileScreenEmail').textContent=email;byId('rkProfileScreenStatus').textContent=status;
-    if(avatar)byId('rkProfileScreenAvatar').src=avatar;
+    // Read the live customer profile snapshot supplied by the auth/profile module.
+    const data = typeof window.rkCustomerProfileSnapshot === 'function' ? window.rkCustomerProfileSnapshot() : null;
+    const name = data?.name || 'Guest checkout';
+    const email = data?.email || 'Sign in to connect your Google account';
+    const status = data?.status || 'RK Foodie account';
+    const avatar = data?.avatar || '';
+    const address = data?.address || '';
+    const setText=(id,value)=>{const el=byId(id);if(el)el.textContent=value;};
+    setText('rkProfileScreenName',name);setText('rkProfileScreenEmail',email);setText('rkProfileScreenStatus',status);
+    if(avatar && byId('rkProfileScreenAvatar'))byId('rkProfileScreenAvatar').src=avatar;
     const addressBox=byId('rkProfileScreenAddress');
-    if(addressBox){const hasAddress=!!address&&!/no saved address|add one|no delivery address/i.test(address);addressBox.textContent=hasAddress?'Delivery address: '+address:'';addressBox.hidden=!hasAddress;}
-    const hasAccount=/connected|saved/i.test(status)||(!/guest|not signed/i.test(status)&&!!email&&!/sign in to connect/i.test(email));
-    byId('rkProfileMenuSignIn').hidden=hasAccount;byId('rkProfileMenuSignOut').hidden=!hasAccount;
+    if(addressBox){addressBox.textContent=address?'Delivery address: '+address:'';addressBox.hidden=!address;}
+    const hasAccount=!!data?.signedIn;
+    if(byId('rkProfileMenuSignIn'))byId('rkProfileMenuSignIn').hidden=hasAccount;
+    if(byId('rkProfileMenuSignOut'))byId('rkProfileMenuSignOut').hidden=!hasAccount;
   }
   window.openProfileFromBottomNav=function(){
     syncProfilePanel();panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
@@ -2637,7 +2641,22 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     if (savedAddress) savedAddress.textContent = fullAddress(p) || 'No delivery address added yet.';
     const action = $('rkSettingsProfileAction');
     if (action) action.textContent = p.full_name || currentUser ? 'Edit profile' : 'Create profile';
+
+    // The current Profile screen has its own IDs; older Settings IDs are not in this HTML.
+    const screenName = $('rkProfileScreenName'); if (screenName) screenName.textContent = name;
+    const screenEmail = $('rkProfileScreenEmail'); if (screenEmail) screenEmail.textContent = email;
+    const screenStatus = $('rkProfileScreenStatus'); if (screenStatus) screenStatus.textContent = currentUser ? ((p.full_name && p.phone) ? 'Profile saved' : 'Google account connected') : 'Guest mode';
+    const screenAvatar = $('rkProfileScreenAvatar'); if (screenAvatar) screenAvatar.src = avatar;
+    const screenAddress = $('rkProfileScreenAddress');
+    const savedFullAddress = fullAddress(p);
+    if (screenAddress) { screenAddress.textContent = savedFullAddress ? 'Delivery address: ' + savedFullAddress : ''; screenAddress.hidden = !savedFullAddress; }
+    const signInItem = $('rkProfileMenuSignIn'); if (signInItem) signInItem.hidden = !!currentUser;
+    const signOutItem = $('rkProfileMenuSignOut'); if (signOutItem) signOutItem.hidden = !currentUser;
   }
+  window.rkCustomerProfileSnapshot = function () {
+    const p = profile || {}; const identity = currentUser ? googleIdentity(currentUser) : {};
+    return { name: p.full_name || identity.full_name || 'Guest checkout', email: p.email || identity.email || 'Sign in to connect your Google account', status: currentUser ? ((p.full_name && p.phone) ? 'Profile saved' : 'Google account connected') : 'Guest mode', avatar: p.avatar_url || identity.avatar_url || '', address: fullAddress(p), signedIn: !!currentUser };
+  };
   function syncCheckoutDetails() {
     const p = profile || {};
     if ($('custName') && p.full_name) $('custName').value = p.full_name;
@@ -2737,7 +2756,10 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         if (error) {
           console.warn('RK Foodie profile cloud read failed. Run supabase/customer_profiles.sql and check RLS:', error.message);
         } else if (data) {
-          profile = { ...profile, ...data, email: data.email || identity.email || '', full_name: data.full_name || identity.full_name, avatar_url: data.avatar_url || identity.avatar_url };
+          const keepIfBlank = ['full_name','email','phone','avatar_url','address_line','landmark','city','state','pincode','title','receiver_name','date_of_birth','anniversary','gender'];
+          const merged = { ...profile, ...data };
+          keepIfBlank.forEach(key => { if ((data[key] === null || data[key] === undefined || data[key] === '') && profile[key]) merged[key] = profile[key]; });
+          profile = { ...merged, email: merged.email || identity.email || '', full_name: merged.full_name || identity.full_name, avatar_url: merged.avatar_url || identity.avatar_url };
           writeProfile(profile, user.id);
         }
       } catch (error) {
@@ -2987,7 +3009,16 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     const saveButton = $('rkSaveProfile');
     if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Saving securely…'; }
     try {
-      const payload = { id: currentUser.id, full_name: saved.full_name, email: saved.email, phone: saved.phone, avatar_url: saved.avatar_url, date_of_birth: saved.date_of_birth || null, anniversary: saved.anniversary || null, gender: saved.gender || null, setup_skipped: false, updated_at: new Date().toISOString() };
+      const payload = {
+        id: currentUser.id, full_name: saved.full_name, email: saved.email, phone: saved.phone,
+        avatar_url: saved.avatar_url, date_of_birth: saved.date_of_birth || null,
+        anniversary: saved.anniversary || null, gender: saved.gender || null,
+        // Keep checkout/address details already saved for this customer; do not blank them on profile edits.
+        title: profile.title || 'Home', receiver_name: profile.receiver_name || '',
+        address_line: profile.address_line || '', landmark: profile.landmark || '',
+        city: profile.city || '', state: profile.state || '', pincode: profile.pincode || '',
+        setup_skipped: false, updated_at: new Date().toISOString()
+      };
       const { data, error } = await client.from('customer_profiles').upsert(payload, { onConflict: 'id' }).select('*').single();
       if (error) throw error;
       profile = { ...saved, ...(data || {}), email: saved.email || currentUser.email };
@@ -3023,6 +3054,20 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       profile = p;
       writeProfile(p);
       updateProfileCards();
+      // Keep saved checkout details attached to the signed-in customer account too.
+      if (currentUser && currentUser.id && window.RKFoodieSupabase && typeof window.RKFoodieSupabase.from === 'function') {
+        const cloudPatch = {
+          id: currentUser.id, full_name: p.full_name || '', email: p.email || currentUser.email || '',
+          phone: p.phone || '', avatar_url: p.avatar_url || '',
+          title: p.title || 'Home', receiver_name: p.receiver_name || '',
+          address_line: p.address_line || '', landmark: p.landmark || '', city: p.city || '',
+          state: p.state || '', pincode: p.pincode || '',
+          date_of_birth: p.date_of_birth || null, anniversary: p.anniversary || null,
+          gender: p.gender || null, setup_skipped: !!p.setup_skipped, updated_at: new Date().toISOString()
+        };
+        window.RKFoodieSupabase.from('customer_profiles').upsert(cloudPatch, { onConflict: 'id' })
+          .then(({error}) => { if (error) console.warn('RK Foodie checkout profile sync failed:', error.message); });
+      }
     });
   });
 
