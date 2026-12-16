@@ -885,7 +885,54 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 #rkProfileSelectedPlaceName{margin-top:5px;font-size:14px;font-weight:850;color:#1e293b}
 .rk-profile-coordinate-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid #bbf7d0;font-size:10px;color:#475569;overflow-wrap:anywhere}
 @media(max-width:480px){.rk-profile-map{height:245px!important}.rk-profile-coordinate-grid{font-size:9px}}
-</style>\n</head>
+</style>\n<style id="rk-single-profile-screen-style">
+#rkCustomerGate .rk-steps{display:none!important}
+#rkCustomerGate .rk-content:has(#rkProfileForm:not([hidden])){width:100%;max-width:760px;margin:0 auto}
+#rkProfileForm{width:100%;padding:22px 18px 18px;background:#fff;border-radius:24px;box-shadow:0 12px 42px rgba(30,55,90,.06)}
+#rkProfileForm .rk-profile-avatar-wrap{position:relative;width:142px;height:142px;margin:0 auto 48px}
+#rkProfileForm .rk-avatar{width:142px;height:142px;border-radius:50%;object-fit:cover;background:#dbeafe;border:0}
+#rkProfileForm .rk-avatar-edit{position:absolute;right:-2px;bottom:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#475569;box-shadow:0 5px 18px rgba(15,23,42,.14);font-size:20px;cursor:pointer}
+#rkProfileForm .rk-profile-fields{display:grid;gap:18px}
+#rkProfileForm .rk-profile-input-wrap{position:relative;min-width:0}
+#rkProfileForm .rk-profile-input-wrap input,#rkProfileForm .rk-profile-input-wrap select{width:100%;height:66px;border:1.5px solid #cbd5e1;border-radius:15px;padding:15px 20px;background:#fff;color:#182033;font-size:19px;font-weight:500;outline:none;box-sizing:border-box}
+#rkProfileForm .rk-profile-input-wrap input:focus,#rkProfileForm .rk-profile-input-wrap select:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.12)}
+#rkProfileForm .rk-profile-input-wrap input::placeholder{color:#aab2c0}
+#rkProfileForm .rk-profile-input-wrap>label{position:absolute;left:17px;top:-10px;padding:0 7px;background:#fff;color:#94a3b8;font-size:14px;z-index:1}
+#rkProfileForm .rk-profile-change-row input{padding-right:112px}
+#rkProfileForm .rk-profile-change{position:absolute;right:16px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#f04455;font-size:16px;font-weight:700}
+#rkProfileForm .rk-profile-save-button{margin-top:32px;min-height:64px;border-radius:15px;font-size:19px;font-weight:700}
+#rkProfileForm .rk-profile-input-wrap select{appearance:auto;color:#64748b}
+#rkProfileForm input[type=date]:not(:valid){color:#aab2c0}
+@media(max-width:600px){
+ #rkCustomerGate .rk-shell{padding:14px!important}
+ #rkCustomerGate .rk-panel{display:block!important;padding:18px 12px!important}
+ #rkCustomerGate .rk-brand,#rkCustomerGate .rk-hero{display:none!important}
+ #rkCustomerGate .rk-content{padding:4px!important}
+ #rkCustomerGate #rkGateTitle,#rkCustomerGate #rkGateDescription,#rkCustomerGate #rkGateEyebrow{display:none!important}
+ #rkProfileForm{padding:18px 12px 16px;border-radius:22px}
+ #rkProfileForm .rk-profile-avatar-wrap{width:126px;height:126px;margin-bottom:40px}
+ #rkProfileForm .rk-avatar{width:126px;height:126px}
+ #rkProfileForm .rk-profile-fields{gap:14px}
+ #rkProfileForm .rk-profile-input-wrap input,#rkProfileForm .rk-profile-input-wrap select{height:60px;font-size:17px;padding:13px 16px}
+ #rkProfileForm .rk-profile-save-button{position:sticky;bottom:8px;margin-top:24px}
+}
+</style>
+
+<style id="rk-food-type-stickers-restored">
+#foodGrid .rk-food-card-media,.rk-food-detail-media,.rk-related-media{position:relative!important;isolation:isolate!important;overflow:hidden}
+.rk-food-type-sticker{position:absolute!important;left:8px!important;top:8px!important;z-index:999!important;display:grid!important;visibility:visible!important;opacity:1!important;width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;box-sizing:border-box!important;place-items:center!important;border:2px solid #159447!important;border-radius:2px!important;background:#fff!important;box-shadow:0 1px 5px rgba(0,0,0,.25)!important;pointer-events:none!important;font-size:0!important;line-height:0!important}
+.rk-food-type-sticker::before{content:""!important;display:block!important;width:8px!important;height:8px!important;border-radius:50%!important;background:#159447!important}
+.rk-food-type-sticker.nonveg{border-color:#d51f32!important}
+.rk-food-type-sticker.nonveg::before{width:0!important;height:0!important;border-radius:0!important;background:transparent!important;border-left:5px solid transparent!important;border-right:5px solid transparent!important;border-bottom:9px solid #d51f32!important}
+#foodGrid .rk-food-card-media>img{position:relative;z-index:0;display:block}
+.rk-food-detail-media{width:100%;min-width:0}
+.rk-food-detail-media .rk-food-detail-image{display:block;width:100%;height:260px;object-fit:cover}
+.rk-related-media{display:block;flex:0 0 88px;width:88px;height:82px;border-radius:12px}
+.rk-related-media img{display:block;width:100%;height:100%;object-fit:cover;border-radius:12px}
+@media(max-width:700px){#foodGrid .rk-food-type-sticker{left:6px!important;top:6px!important}}
+</style>
+
+</head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
   <div id="rkStartupCover" role="status" aria-live="polite">
     <div class="rk-startup-card"><img class="rk-startup-logo" src="assets/image-1.webp" alt="RK Foodie"><div class="rk-startup-title">RK Foodie</div><div class="rk-startup-sub">Checking your account…</div><div class="rk-startup-spinner" aria-hidden="true"></div></div>
@@ -915,34 +962,22 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
             <div class="rk-preview" id="rkSetupNote" hidden><strong>Google sign-in setup needed</strong><br/>Add your Supabase Project URL and public publishable key, then enable Google under Supabase Authentication → Sign In / Providers and add your Google OAuth Client ID and Secret. Set the authorized redirect URL in Google Cloud and Supabase. You can preview the website without signing in.</div>
             <button class="rk-btn rk-secondary rk-wide" id="rkPreviewSite" type="button" hidden>Preview website without login</button>
           </div>
-          <form id="rkProfileForm" hidden>
+          <form id="rkProfileForm" hidden class="rk-single-profile-form">
             <div id="rkProfileStepOne" class="rk-setup-step">
-              <div class="rk-profile-top"><img id="rkAvatarPreview" class="rk-avatar" alt="Profile photo preview" src="https://placehold.co/160x160/fff0e2/9a4d16?text=Photo"/><div><strong>Set up your profile</strong><p class="rk-muted">Add your photo and contact details.</p><label class="rk-btn rk-secondary" for="rkAvatarFile" style="margin-top:8px;cursor:pointer">Upload photo</label><input id="rkAvatarFile" type="file" accept="image/*" hidden/></div></div>
-              <div class="rk-field"><label for="rkFullName">Full name</label><input id="rkFullName" required maxlength="80" autocomplete="name" placeholder="Your full name"/></div>
-              <div class="rk-field"><label for="rkEmail">Email</label><input id="rkEmail" type="email" autocomplete="email" placeholder="you@example.com" readonly/></div>
-              <div class="rk-field"><label for="rkAddressPhone">Mobile number</label><input id="rkAddressPhone" type="tel" inputmode="tel" required maxlength="16" autocomplete="tel" placeholder="+91 98765 43210"/></div>
-              <button class="rk-btn rk-primary rk-wide" id="rkProfileNext" type="button">Next <i class="fa-solid fa-arrow-right-long"></i></button>
-              <button class="rk-btn rk-secondary rk-wide" id="rkSkipProfile" type="button" style="margin-top:9px">Skip for now</button>
-            </div>
-            <div id="rkProfileStepTwo" class="rk-setup-step" hidden>
-              <div class="rk-setup-step-heading"><span>STEP 02 OF 02</span><strong>Delivery address</strong><p class="rk-muted">Where should we deliver your order?</p></div>
-              <div class="rk-field"><label for="rkAddressLine">House no., street, village / locality</label><textarea id="rkAddressLine" rows="2" required maxlength="300" placeholder="House, road, village or locality"></textarea>
-                <div class="rk-profile-map-actions"><button type="button" id="rkProfileMyLocation" class="rk-profile-location-btn"><i class="fa-solid fa-location-crosshairs"></i><span>My location</span></button><span class="rk-profile-map-hint">ম্যাপে ট্যাপ করুন অথবা পিন সরান</span></div>
-                <div id="rkProfileMap" class="rk-profile-map" role="application" aria-label="Delivery address map"></div>
-                <p id="rkProfileLocationStatus" class="rk-profile-location-status" aria-live="polite">ম্যাপে আপনার বাড়ির সঠিক জায়গায় পিন বসান।</p>
-                <div id="rkProfileSelectedLocationInfo" class="rk-profile-selected-info" aria-live="polite">
-                  <strong>নির্বাচিত ডেলিভারি লোকেশন</strong>
-                  <div id="rkProfileSelectedPlaceName">এখনও লোকেশন নির্বাচন করা হয়নি</div>
-                  <div class="rk-profile-coordinate-grid">
-                    <span>Latitude: <b id="rkProfileSelectedLatitude">—</b></span>
-                    <span>Longitude: <b id="rkProfileSelectedLongitude">—</b></span>
-                  </div>
-                </div>
+              <div class="rk-profile-avatar-wrap">
+                <img id="rkAvatarPreview" class="rk-avatar" alt="Profile photo preview" src="https://placehold.co/160x160/fff0e2/9a4d16?text=Photo"/>
+                <label class="rk-avatar-edit" for="rkAvatarFile" aria-label="Change profile photo"><i class="fa-solid fa-pen-to-square"></i></label>
+                <input id="rkAvatarFile" type="file" accept="image/*" hidden/>
               </div>
-              <div class="rk-field"><label for="rkLandmark">Landmark</label><input id="rkLandmark" maxlength="120" placeholder="Near school / market"/></div>
-              <div class="rk-grid"><div class="rk-field"><label for="rkCity">City / town</label><input id="rkCity" required maxlength="100" placeholder="City or town"/></div><div class="rk-field"><label for="rkState">State</label><input id="rkState" required maxlength="100" value="West Bengal"/></div></div>
-              <div class="rk-field"><label for="rkPincode">PIN code</label><input id="rkPincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN"/></div>
-              <div class="rk-setup-actions"><button class="rk-btn rk-secondary" id="rkProfileBack" type="button"><i class="fa-solid fa-arrow-left"></i> Back</button><button class="rk-btn rk-primary" id="rkSaveProfile" type="submit">Save profile</button></div>
+              <div class="rk-profile-fields">
+                <div class="rk-profile-input-wrap"><label for="rkFullName">Name</label><input id="rkFullName" required maxlength="80" autocomplete="name" placeholder="Your full name"/></div>
+                <div class="rk-profile-input-wrap rk-profile-change-row"><input id="rkAddressPhone" type="tel" inputmode="tel" required maxlength="16" autocomplete="tel" placeholder="Mobile number"/><button type="button" class="rk-profile-change" data-focus="rkAddressPhone">CHANGE</button></div>
+                <div class="rk-profile-input-wrap rk-profile-change-row"><label for="rkEmail">Email</label><input id="rkEmail" type="email" autocomplete="email" placeholder="you@example.com"/><button type="button" class="rk-profile-change" data-focus="rkEmail">CHANGE</button></div>
+                <div class="rk-profile-input-wrap"><input id="rkDateOfBirth" type="date" aria-label="Date of birth" placeholder="Date of birth"/></div>
+                <div class="rk-profile-input-wrap"><input id="rkAnniversary" type="date" aria-label="Anniversary" placeholder="Anniversary"/></div>
+                <div class="rk-profile-input-wrap"><select id="rkGender" aria-label="Gender"><option value="">Gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option></select></div>
+              </div>
+              <button class="rk-btn rk-primary rk-wide rk-profile-save-button" id="rkSaveProfile" type="submit">Update profile</button>
             </div>
           </form>
           <div id="rkAccountPane" class="rk-profile-celebration" hidden>
@@ -2041,6 +2076,31 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         }
 
         // Render compact menu cards; tapping a card opens the full food details.
+        function rkIsVeg(value) {
+            if (value === true || value === 1) return true;
+            if (value === false || value === 0) return false;
+            if (value == null || String(value).trim() === '') return null;
+            const normalized = String(value).trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ');
+            if (['true','1','yes','veg','vegetarian','pure veg'].includes(normalized)) return true;
+            if (['false','0','no','non veg','nonveg','non vegetarian','nonvegetarian'].includes(normalized)) return false;
+            return null;
+        }
+        function rkGetFoodVegValue(item) {
+            if (!item) return null;
+            for (const key of ['is_veg','isVeg','food_type','foodType','veg_nonveg']) {
+                if (Object.prototype.hasOwnProperty.call(item,key) && item[key] !== null && item[key] !== '') {
+                    const parsed = rkIsVeg(item[key]);
+                    if (parsed !== null) return parsed;
+                }
+            }
+            return null;
+        }
+        function rkFoodTypeSticker(item) {
+            const isVeg = rkGetFoodVegValue(item);
+            if (isVeg === null) return '';
+            return `<span class="rk-food-type-sticker ${isVeg ? 'veg' : 'nonveg'}" role="img" aria-label="${isVeg ? 'Vegetarian' : 'Non-vegetarian'}" title="${isVeg ? 'Veg' : 'Non-Veg'}"></span>`;
+        }
+
         function renderFoodGrid(items) {
             const grid = document.getElementById("foodGrid");
             const noResults = document.getElementById("noResults");
@@ -2104,7 +2164,8 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             const safeImage = rkFoodEscape(item.image || 'https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie');
             main.innerHTML = `
               <article class="rk-food-detail-layout">
-                <img class="rk-food-detail-image" src="${safeImage}" alt="${safeTitle}" onerror="this.onerror=null;this.src='https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie'">
+                <div class="rk-food-detail-media">${rkFoodTypeSticker(item)}
+                <img class="rk-food-detail-image" src="${safeImage}" alt="${safeTitle}" onerror="this.onerror=null;this.src='https://placehold.co/700x500/1B2B48/FFFFFF?text=RK+Foodie'"></div>
                 <div class="rk-food-detail-copy">
                   <h1 class="text-2xl md:text-3xl font-extrabold leading-tight text-navy">${safeTitle}</h1>
                   <p class="text-sm text-gray-500"><i class="fa-solid fa-store mr-1 text-orange-500"></i>${safeRestaurant}</p>
@@ -2122,7 +2183,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             document.getElementById('foodDetailsRelated').innerHTML = related.map(food => {
               const relatedId = rkFoodEscape(food.id);
               return `<article class="rk-related-card hover:shadow-md transition">
-                <img role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)" src="${rkFoodEscape(food.image || 'https://placehold.co/180x160/1B2B48/FFFFFF?text=Food')}" alt="${rkFoodEscape(food.title)}" onerror="this.onerror=null;this.src='https://placehold.co/180x160/1B2B48/FFFFFF?text=Food'">
+                <span class="rk-related-media">${rkFoodTypeSticker(food)}<img role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)" src="${rkFoodEscape(food.image || 'https://placehold.co/180x160/1B2B48/FFFFFF?text=Food')}" alt="${rkFoodEscape(food.title)}" onerror="this.onerror=null;this.src='https://placehold.co/180x160/1B2B48/FFFFFF?text=Food'"></span>
                 <span class="min-w-0 flex-1" role="button" tabindex="0" data-food-id="${relatedId}" onclick="openFoodDetails(this.dataset.foodId, false)"><span class="block text-sm font-bold text-slate-800">${rkFoodEscape(food.title)}</span><span class="block text-xs text-gray-500 mt-1">${rkFoodEscape(food.restaurant)}</span><span class="block text-sm font-extrabold text-orange-600 mt-2">₹${Number(food.price)||0}</span></span>
                 <button type="button" class="rk-heart-button" aria-label="Like food" data-food-id="${relatedId}" onclick="toggleFoodLike(this.dataset.foodId,this)"><i class="fa-regular fa-heart"></i></button>
               </article>`;
@@ -2425,7 +2486,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           restaurant: text(x.store || x.restaurant) || 'RK Foodie Partner Store',
           price: Number(x.price) || 0,
           category: text(x.category) || 'other',
-          isVeg: Boolean(x.is_veg ?? x.isVeg ?? false),
+          isVeg: rkGetFoodVegValue(x),
           rating: Number(x.rating) || 4.5,
           image: text(x.image_url || x.image) || 'https://placehold.co/500x300/1B2B48/FFFFFF?text=RK+Foodie',
           ingredients: text(x.ingredients), description: text(x.description)
@@ -2550,16 +2611,16 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     const p = profile || {};
     const identity = currentUser ? googleIdentity(currentUser) : {};
     const name = p.full_name || identity.full_name || 'Guest checkout';
-    const email = (currentUser && currentUser.email) || p.email || 'No email added';
+    const email = p.email || (currentUser && currentUser.email) || 'No email added';
     const phone = p.phone || 'Phone number not saved';
-    const address = fullAddress(p) || 'Add your delivery address in your profile or at checkout.';
+    const address = fullAddress(p) || 'Add your delivery address during checkout.';
     const avatar = p.avatar_url || identity.avatar_url || 'https://placehold.co/96x96/fff0e2/9a4d16?text=Photo';
     const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
     ['rkSettingsAvatar', 'rkOrderProfileAvatar', 'rkAccountAvatar'].forEach(id => { const el = $(id); if (el) el.src = avatar; });
     setText('rkSettingsProfileName', name);
     setText('rkSettingsProfileEmail', email);
     setText('rkSettingsProfilePhone', phone);
-    setText('rkSettingsProfileAddress', fullAddress(p) || 'No saved address yet. Add one using Edit profile / address.');
+    setText('rkSettingsProfileAddress', fullAddress(p) || 'No saved delivery address yet. Add it during checkout.');
     setText('rkSettingsProfileStatus', currentUser ? (p.address_line ? 'Profile saved' : 'Google account connected') : 'Guest mode');
     setText('rkOrderProfileName', name);
     setText('rkOrderProfilePhone', phone);
@@ -2588,14 +2649,10 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       $('rkEmail').readOnly = !!currentUser;
       $('rkEmail').title = currentUser ? 'This email comes from your signed-in Google account.' : '';
     }
-    if ($('rkAddressTitle')) $('rkAddressTitle').value = p.title || 'Home';
-    if ($('rkRecipient')) $('rkRecipient').value = p.receiver_name || p.full_name || identity.full_name || '';
     if ($('rkAddressPhone')) $('rkAddressPhone').value = p.phone || '';
-    if ($('rkAddressLine')) $('rkAddressLine').value = p.address_line || '';
-    if ($('rkLandmark')) $('rkLandmark').value = p.landmark || '';
-    if ($('rkCity')) $('rkCity').value = p.city || '';
-    if ($('rkState')) $('rkState').value = p.state || 'West Bengal';
-    if ($('rkPincode')) $('rkPincode').value = p.pincode || '';
+    if ($('rkDateOfBirth')) $('rkDateOfBirth').value = p.date_of_birth || '';
+    if ($('rkAnniversary')) $('rkAnniversary').value = p.anniversary || '';
+    if ($('rkGender')) $('rkGender').value = p.gender || '';
     avatarData = p.avatar_url || identity.avatar_url || '';
     if ($('rkAvatarPreview')) $('rkAvatarPreview').src = avatarData || 'https://placehold.co/160x160/fff0e2/9a4d16?text=Photo';
   }
@@ -2609,7 +2666,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     $('rkAccountPane').hidden = true;
     form.hidden = false;
     $('rkGateTitle').textContent = profile.full_name ? 'Edit your profile' : 'Complete your profile';
-    $('rkGateDescription').textContent = 'Add your delivery details now, or skip and add them later from Settings.';
+    $('rkGateDescription').textContent = 'Update your personal details to continue to RK Foodie.';
     $('rkGateEyebrow').textContent = 'Your RK Foodie profile';
     const alert = $('rkGateAlert');
     if (alert) { alert.style.display = 'none'; alert.textContent = ''; }
@@ -2663,7 +2720,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     currentUser = user;
     const identity = googleIdentity(user);
     const local = readProfile(user.id);
-    profile = { ...identity, ...local, email: identity.email || local.email || '', full_name: local.full_name || identity.full_name, avatar_url: local.avatar_url || identity.avatar_url };
+    profile = { ...identity, ...local, email: local.email || identity.email || '', full_name: local.full_name || identity.full_name, avatar_url: local.avatar_url || identity.avatar_url };
     updateProfileCards();
     const client = window.RKFoodieSupabase;
     if (client && typeof client.from === 'function') {
@@ -2673,7 +2730,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         if (error) {
           console.warn('RK Foodie profile cloud read failed. Run supabase/customer_profiles.sql and check RLS:', error.message);
         } else if (data) {
-          profile = { ...profile, ...data, email: identity.email || data.email || '', full_name: data.full_name || identity.full_name, avatar_url: data.avatar_url || identity.avatar_url };
+          profile = { ...profile, ...data, email: data.email || identity.email || '', full_name: data.full_name || identity.full_name, avatar_url: data.avatar_url || identity.avatar_url };
           writeProfile(profile, user.id);
         }
       } catch (error) {
@@ -2845,52 +2902,12 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     dots.forEach((dot,index)=>{if(!dot)return;dot.classList.remove('active','step-two','step-three');if(index===0&&step===1)dot.classList.add('active');if(index===1&&step===2)dot.classList.add('step-two');if(index===2&&step===3)dot.classList.add('step-three');});
   }
   setProfileProgress(1);
-  const profileNext = $('rkProfileNext');
-  if (profileNext) profileNext.addEventListener('click', () => {
-    const name = $('rkFullName').value.trim();
-    const phone = $('rkAddressPhone').value.trim();
-    if (!name || !phone) { showGateMessage('Please enter your name and mobile number before continuing.'); return; }
-    if (phone.replace(/\D/g,'').length < 10) { showGateMessage('Please enter a valid mobile number.'); return; }
-    $('rkProfileStepOne').hidden = true;
-    $('rkFullName').required = false; $('rkAddressPhone').required = false;
-    $('rkProfileStepTwo').hidden = false;
-    setProfileProgress(2);
-    const alertBox = $('rkGateAlert'); if (alertBox) { alertBox.style.display='none'; alertBox.textContent=''; }
-    $('rkGateTitle').textContent = 'Delivery address';
-    $('rkGateDescription').textContent = 'Add the address where your food should arrive.';
-    $('rkAddressLine').focus({preventScroll:true});
-    $('rkProfileForm').scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('#rkProfileForm [data-focus]').forEach(button => {
+    button.addEventListener('click', () => {
+      const field = $(button.dataset.focus);
+      if (field) { field.readOnly = false; field.focus(); }
+    });
   });
-  const profileBack = $('rkProfileBack');
-  if (profileBack) profileBack.addEventListener('click', () => {
-    $('rkProfileStepTwo').hidden = true; $('rkProfileStepOne').hidden = false;
-    $('rkFullName').required = true; $('rkAddressPhone').required = true;
-    setProfileProgress(1);
-    $('rkGateTitle').textContent = profile.full_name ? 'Edit your profile' : 'Complete your profile';
-    $('rkGateDescription').textContent = 'Add your photo and contact details.';
-    $('rkProfileForm').scrollIntoView({behavior:'smooth',block:'start'});
-  });
-  const profileGPS = $('rkProfileMyLocation');
-  if (profileGPS) profileGPS.addEventListener('click', async () => {
-    const status = $('rkProfileLocationStatus');
-    const say = message => { if(status) status.textContent = message; };
-    if (!navigator.geolocation) { say('এই ডিভাইসে GPS সুবিধা পাওয়া যাচ্ছে না।'); return; }
-    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') { say('My location ব্যবহার করতে HTTPS ওয়েবসাইট প্রয়োজন।'); return; }
-    const old = profileGPS.innerHTML; profileGPS.disabled = true; profileGPS.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>Finding location…</span>'; say('আপনার GPS অবস্থান নেওয়া হচ্ছে…');
-    try {
-      const pos = await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:25000,maximumAge:0}));
-      const {latitude,longitude,accuracy}=pos.coords;
-      if(typeof window.rkInitProfileMap==='function') await window.rkInitProfileMap(latitude,longitude);
-      if(typeof window.rkSetProfileCoordinates==='function') window.rkSetProfileCoordinates(latitude,longitude,'gps',accuracy);
-      const nearest=findNearestMapRKPlace(latitude,longitude);
-      if(nearest&&!$('rkAddressLine').value.trim())$('rkAddressLine').value=nearest.name;
-      say(nearest
-        ? 'GPS লোকেশন ঠিক হয়েছে। কাছের MAP RK এলাকা: '+nearest.name+'। প্রয়োজনে পিন টেনে বাড়ির সঠিক জায়গায় বসান।'
-        : 'GPS লোকেশন ম্যাপে পিন করা হয়েছে। বাড়ির রাস্তা/এলাকার নাম ঠিকানায় লিখুন।');
-    } catch(error) { console.warn('RK Foodie profile GPS:',error); say(error.code===1?'লোকেশন অনুমতি Allow করুন।':'লোকেশন পাওয়া যায়নি। আবার চেষ্টা করুন অথবা ম্যাপে পিন বসান।'); }
-    finally { profileGPS.disabled=false; profileGPS.innerHTML=old; }
-  });
-
 
   function rkPlayProfileSuccessChime(){
     try{
@@ -2942,19 +2959,15 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     }
     const saved = {
       full_name: $('rkFullName').value.trim(),
-      email: currentUser.email || '',
-      title: 'Home',
-      receiver_name: $('rkFullName').value.trim(),
+      email: $('rkEmail').value.trim() || currentUser.email || '',
       phone: $('rkAddressPhone').value.trim(),
-      address_line: $('rkAddressLine').value.trim(),
-      landmark: $('rkLandmark').value.trim(),
-      city: $('rkCity').value.trim(),
-      state: $('rkState').value.trim(),
-      pincode: $('rkPincode').value.trim(),
-      avatar_url: avatarData || googleIdentity(currentUser).avatar_url || ''
+      avatar_url: avatarData || googleIdentity(currentUser).avatar_url || '',
+      date_of_birth: $('rkDateOfBirth').value || '',
+      anniversary: $('rkAnniversary').value || '',
+      gender: $('rkGender').value || ''
     };
-    if (!saved.full_name || !saved.phone || !saved.address_line || !saved.city || !saved.state || !/^[0-9]{6}$/.test(saved.pincode)) {
-      showGateMessage('Please complete your name, mobile number, full address, city/town, state and 6-digit PIN code.');
+    if (!saved.full_name || !saved.phone || saved.phone.replace(/\\D/g,'').length < 10) {
+      showGateMessage('Please enter your name and a valid mobile number.');
       return;
     }
     const client = window.RKFoodieSupabase;
@@ -2965,10 +2978,10 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     const saveButton = $('rkSaveProfile');
     if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'Saving securely…'; }
     try {
-      const payload = { id: currentUser.id, ...saved, setup_skipped: false, updated_at: new Date().toISOString() };
+      const payload = { id: currentUser.id, full_name: saved.full_name, email: saved.email, phone: saved.phone, avatar_url: saved.avatar_url, date_of_birth: saved.date_of_birth || null, anniversary: saved.anniversary || null, gender: saved.gender || null, setup_skipped: false, updated_at: new Date().toISOString() };
       const { data, error } = await client.from('customer_profiles').upsert(payload, { onConflict: 'id' }).select('*').single();
       if (error) throw error;
-      profile = { ...saved, ...(data || {}), email: currentUser.email || saved.email };
+      profile = { ...saved, ...(data || {}), email: saved.email || currentUser.email };
       if (!writeProfile(profile, currentUser.id)) console.warn('RK Foodie: cloud profile saved, but local profile cache could not be updated.');
       updateProfileCards();
       syncCheckoutDetails();
