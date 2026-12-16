@@ -4985,10 +4985,10 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   #rkCarFooterEmbed {
     display: block;
     width: 100%;
-    height: 100vh;
-    height: 100svh;
-    min-height: 420px;
-    max-height: 900px;
+    /* Compact footer: keep the animation close to the end of the menu. */
+    height: clamp(310px, 34vw, 390px);
+    min-height: 0;
+    max-height: none;
     border: 0;
     margin: 0;
     padding: 0;
