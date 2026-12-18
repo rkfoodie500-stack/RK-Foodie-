@@ -944,16 +944,32 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 
 
 
+
+<style id="rk-startup-layout-correction">
+  #rkStartupCover{position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;box-sizing:border-box!important;background:#f8fafc!important;}
+  #rkStartupCover[hidden]{display:none!important;}
+  #rkStartupCover .rk-startup-card{width:min(100%,360px)!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;text-align:center!important;}
+  #rkStartupCover .rk-startup-logo{display:block!important;width:clamp(132px,24vw,190px)!important;height:clamp(132px,24vw,190px)!important;object-fit:contain!important;margin:0 auto 18px!important;order:0!important;}
+  #rkStartupCover .rk-startup-brand-name{display:block!important;margin:0 0 30px!important;padding:0!important;color:#111827!important;font-family:'Poppins',sans-serif!important;font-size:clamp(34px,7vw,48px)!important;font-weight:800!important;font-style:italic!important;line-height:1.12!important;letter-spacing:-1.5px!important;order:1!important;}
+  #rkStartupCover .rk-startup-loader{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:14px!important;order:2!important;}
+  #rkStartupCover .rk-chasing-squares{position:relative!important;width:48px!important;height:48px!important;margin:0!important;}
+  #rkStartupCover .rk-startup-loading-text{display:block!important;margin:0!important;font:600 12px/1.4 'Poppins',sans-serif!important;color:#a1a8b2!important;letter-spacing:3px!important;text-transform:uppercase!important;}
+  @media(max-height:560px){#rkStartupCover .rk-startup-logo{width:100px!important;height:100px!important;margin-bottom:10px!important}#rkStartupCover .rk-startup-brand-name{font-size:32px!important;margin-bottom:18px!important}}
+  @media(prefers-reduced-motion:reduce){#rkStartupCover .rk-square,#rkStartupCover .rk-startup-loading-text{animation:none!important}}
+</style>
 </head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
   <div id="rkStartupCover" role="status" aria-live="polite" data-rk-no-translate>
     <div class="rk-startup-card">
-      <div class="rk-chasing-squares" aria-hidden="true">
-        <span class="rk-square rk-square-r">R</span>
-        <span class="rk-square rk-square-k">K</span>
-      </div>
-      <div class="rk-startup-loading-text">Loading...</div>
       <img class="rk-startup-logo" src="assets/image-1.webp" alt="RK Foodie">
+      <h1 class="rk-startup-brand-name">RK Foodie</h1>
+      <div class="rk-startup-loader" aria-label="Loading">
+        <div class="rk-chasing-squares" aria-hidden="true">
+          <span class="rk-square rk-square-r">R</span>
+          <span class="rk-square rk-square-k">K</span>
+        </div>
+        <div class="rk-startup-loading-text">Loading...</div>
+      </div>
     </div>
   </div>
 
