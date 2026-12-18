@@ -832,14 +832,18 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
     }
   }
   /* Startup session-check cover: prevents the login gate flashing for saved sessions. */
-  #rkStartupCover{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:#f7f8fb;color:#172033;}
+  #rkStartupCover{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;background:#fff;color:#172033;}
   #rkStartupCover[hidden]{display:none!important}
-  #rkStartupCover .rk-startup-card{text-align:center;padding:28px 24px;}
-  #rkStartupCover .rk-startup-logo{width:76px;height:76px;object-fit:contain;margin:0 auto 14px;}
-  #rkStartupCover .rk-startup-title{font:800 23px/1.2 'Poppins',sans-serif;letter-spacing:-.03em;}
-  #rkStartupCover .rk-startup-sub{font:500 13px/1.5 'Poppins',sans-serif;color:#718096;margin-top:7px;}
-  #rkStartupCover .rk-startup-spinner{width:25px;height:25px;border:3px solid #ff6b0022;border-top-color:#ff6b00;border-radius:50%;margin:22px auto 0;animation:rkStartupSpin .75s linear infinite;}
-  @keyframes rkStartupSpin{to{transform:rotate(360deg)}}
+  #rkStartupCover .rk-startup-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:28px 24px;min-width:150px}
+  #rkStartupCover .rk-chasing-squares{position:relative;width:48px;height:48px}
+  #rkStartupCover .rk-square{position:absolute;width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:800 11px/1 'Poppins',sans-serif;user-select:none;animation:rkChaseSquares 2s infinite ease-in-out}
+  #rkStartupCover .rk-square-r{background:#ea580c;color:#c2410c;text-shadow:0 1px .5px #ffffff40,0 -.5px .5px #00000040;box-shadow:0 2px 6px #ea580c40}
+  #rkStartupCover .rk-square-k{background:#1d4ed8;color:#1e40af;text-shadow:0 1px .5px #ffffff40,0 -.5px .5px #00000047;box-shadow:0 2px 6px #1d4ed840;animation-delay:-1s}
+  @keyframes rkChaseSquares{0%,100%{top:0;left:0;transform:rotate(0)}25%{top:0;left:28px;transform:rotate(90deg) scale(.85)}50%{top:28px;left:28px;transform:rotate(180deg)}75%{top:28px;left:0;transform:rotate(270deg) scale(.85)}}
+  #rkStartupCover .rk-startup-loading-text{font:600 9px/1.4 'Poppins',sans-serif;color:#475569;letter-spacing:1.5px;text-transform:uppercase;animation:rkLoadingPulse 1.5s infinite}
+  @keyframes rkLoadingPulse{0%,100%{opacity:1}50%{opacity:.35}}
+  #rkStartupCover .rk-startup-logo{display:block;width:76px;height:76px;object-fit:contain;margin:8px auto 0}
+  @media(prefers-reduced-motion:reduce){#rkStartupCover .rk-square,#rkStartupCover .rk-startup-loading-text{animation:none!important}}
 </style>
 
 
@@ -942,8 +946,15 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 
 </head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
-  <div id="rkStartupCover" role="status" aria-live="polite">
-    <div class="rk-startup-card"><img class="rk-startup-logo" src="assets/image-1.webp" alt="RK Foodie"><div class="rk-startup-title">RK Foodie</div><div class="rk-startup-sub">Checking your account…</div><div class="rk-startup-spinner" aria-hidden="true"></div></div>
+  <div id="rkStartupCover" role="status" aria-live="polite" data-rk-no-translate>
+    <div class="rk-startup-card">
+      <div class="rk-chasing-squares" aria-hidden="true">
+        <span class="rk-square rk-square-r">R</span>
+        <span class="rk-square rk-square-k">K</span>
+      </div>
+      <div class="rk-startup-loading-text">Loading...</div>
+      <img class="rk-startup-logo" src="assets/image-1.webp" alt="RK Foodie">
+    </div>
   </div>
 
     <!-- RK Foodie Customer Login Gate. Google sign-in only. -->
@@ -1773,7 +1784,153 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           'Map data © OpenStreetMap contributors. Route estimate may vary with traffic and road conditions.':['Map data © OpenStreetMap contributors. Route estimate may vary with traffic and road conditions.','মানচিত্রের তথ্য © OpenStreetMap অবদানকারীরা। যানজট ও রাস্তার অবস্থার কারণে রুটের সময় বদলাতে পারে।','मानचित्र डेटा © OpenStreetMap योगदानकर्ता। ट्रैफ़िक और सड़क की स्थिति के कारण रास्ते का अनुमान बदल सकता है।'],
           'Food item':['Food item','খাবারের আইটেম','खाने का आइटम'], 'Order total:':['Order total:','অর্ডারের মোট:','ऑर्डर का कुल:'],
           'This order has no secure tracking information.':['This order has no secure tracking information.','এই অর্ডারের নিরাপদ ট্র্যাকিং তথ্য পাওয়া যায়নি।','इस ऑर्डर की सुरक्षित ट्रैकिंग जानकारी उपलब्ध नहीं है।'],
-          'Live tracking update unavailable:':['Live tracking update unavailable:','লাইভ ট্র্যাকিং আপডেট পাওয়া যায়নি:','लाइव ट्रैकिंग अपडेट उपलब्ध नहीं है:']
+          'Live tracking update unavailable:':['Live tracking update unavailable:','লাইভ ট্র্যাকিং আপডেট পাওয়া যায়নি:','लाइव ट्रैकिंग अपडेट उपलब्ध नहीं है:'],
+          "অর্ডার ও ডেলিভারি আপডেট":["Order & delivery updates","অর্ডার ও ডেলিভারি আপডেট","Order & delivery updates"],
+          "আপনার বাছাই করা খাবার":["Your selected food","আপনার বাছাই করা খাবার","Your selected food"],
+          "আপনার পছন্দের খাবার":["Your favourite food","আপনার পছন্দের খাবার","Your favourite food"],
+          "সহজেই অর্ডার করুন!":["Order easily!","সহজেই অর্ডার করুন!","Order easily!"],
+          "খাবারের বিস্তারিত":["Food details","খাবারের বিস্তারিত","Food details"],
+          "আরও খাবার দেখুন":["See more food","আরও খাবার দেখুন","See more food"],
+          "হোম পেজ":["Home page","হোম পেজ","Home page"],
+          "পরিমাণ ঠিক করে অর্ডার এগিয়ে নিন":["Choose the quantity and continue","পরিমাণ ঠিক করে অর্ডার এগিয়ে নিন","Choose the quantity and continue"],
+          "খাবারের দাম":["Food price","খাবারের দাম","Food price"],
+          "ডেলিভারি চার্জ":["Delivery charge","ডেলিভারি চার্জ","Delivery charge"],
+          "সর্বমোট":["Grand total","সর্বমোট","Grand total"],
+          "অর্ডার নিশ্চিত করার আগে আপনার ঠিকানা ও পেমেন্ট যাচাই করুন":["Check your address and payment before confirming the order","অর্ডার নিশ্চিত করার আগে আপনার ঠিকানা ও পেমেন্ট যাচাই করুন","Check your address and payment before confirming the order"],
+          "অর্ডার নিশ্চিত করুন":["Confirm order","অর্ডার নিশ্চিত করুন","Confirm order"],
+          "অর্ডার দেওয়ার আগে সব তথ্য মিলিয়ে নিন":["Review all details before placing your order","অর্ডার দেওয়ার আগে সব তথ্য মিলিয়ে নিন","Review all details before placing your order"],
+          "আপনার নির্বাচিত খাবার":["Your selected items","আপনার নির্বাচিত খাবার","Your selected items"],
+          "কাস্টমার ডিটেলস":["Customer details","কাস্টমার ডিটেলস","Customer details"],
+          "আপনার সেভ করা প্রোফাইল অনুযায়ী":["According to your saved profile","আপনার সেভ করা প্রোফাইল অনুযায়ী","According to your saved profile"],
+          "তথ্য পরিবর্তন করতে আগের কার্টের ঠিকানা ফর্মে ফিরে যান।":["To change your details, return to the address form in the cart.","তথ্য পরিবর্তন করতে আগের কার্টের ঠিকানা ফর্মে ফিরে যান।","To change your details, return to the address form in the cart."],
+          "ডেলিভারি লোকেশন ও দূরত্ব":["Delivery location & distance","ডেলিভারি লোকেশন ও দূরত্ব","Delivery location & distance"],
+          "GPS, ম্যাপ পিন অথবা দূরত্ব লিখুন":["Use GPS, a map pin or enter the distance","GPS, ম্যাপ পিন অথবা দূরত্ব লিখুন","Use GPS, a map pin or enter the distance"],
+          "বর্তমান GPS নিন":["Get current GPS location","বর্তমান GPS নিন","Get current GPS location"],
+          "ম্যাপে পিন সেট করুন":["Set pin on map","ম্যাপে পিন সেট করুন","Set pin on map"],
+          "GPS না থাকলে দূরত্ব লিখুন (কিমি)":["If GPS is unavailable, enter distance (km)","GPS না থাকলে দূরত্ব লিখুন (কিমি)","If GPS is unavailable, enter distance (km)"],
+          "লোকেশন না থাকলে বেস ডেলিভারি চার্জ ₹২৫ প্রযোজ্য হবে।":["If location is unavailable, the base delivery charge of ₹25 will apply.","লোকেশন না থাকলে বেস ডেলিভারি চার্জ ₹২৫ প্রযোজ্য হবে।","If location is unavailable, the base delivery charge of ₹25 will apply."],
+          "পেমেন্ট সারাংশ":["Payment summary","পেমেন্ট সারাংশ","Payment summary"],
+          "ডেলিভারি দূরত্ব":["Delivery distance","ডেলিভারি দূরত্ব","Delivery distance"],
+          "খাবারের দাম + ডেলিভারি চার্জ":["Food price + delivery charge","খাবারের দাম + ডেলিভারি চার্জ","Food price + delivery charge"],
+          "পেমেন্ট পদ্ধতি":["Payment method","পেমেন্ট পদ্ধতি","Payment method"],
+          "Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।":["Press Continue to send the order to WhatsApp and save it to Supabase when available.","Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।","Press Continue to send the order to WhatsApp and save it to Supabase when available."],
+          "আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান":["Review your order details to continue","আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান","Review your order details to continue"],
+          "ডেলিভারি তথ্য":["Delivery details","ডেলিভারি তথ্য","Delivery details"],
+          "অর্ডার দিতে নাম, মোবাইল ও সম্পূর্ণ ঠিকানা দিন":["Enter your name, mobile number and full address to order","অর্ডার দিতে নাম, মোবাইল ও সম্পূর্ণ ঠিকানা দিন","Enter your name, mobile number and full address to order"],
+          "প্রোফাইল তৈরি / এডিট":["Create / edit profile","প্রোফাইল তৈরি / এডিট","Create / edit profile"],
+          "আপনার নাম *":["Your name *","আপনার নাম *","Your name *"],
+          "মোবাইল নম্বর *":["Mobile number *","মোবাইল নম্বর *","Mobile number *"],
+          "সম্পূর্ণ ডেলিভারির ঠিকানা *":["Full delivery address *","সম্পূর্ণ ডেলিভারির ঠিকানা *","Full delivery address *"],
+          "🗺️ ডেলিভারি লোকেশন ঠিক করুন":["🗺️ Set delivery location","🗺️ ডেলিভারি লোকেশন ঠিক করুন","🗺️ Set delivery location"],
+          "পিনটি টেনে সরান":["Drag the pin to move it","পিনটি টেনে সরান","Drag the pin to move it"],
+          "GPS বাটনে চাপ দিন অথবা ম্যাপে ট্যাপ করে ডেলিভারি পিন সেট করুন।":["Tap the GPS button or tap the map to set your delivery pin.","GPS বাটনে চাপ দিন অথবা ম্যাপে ট্যাপ করে ডেলিভারি পিন সেট করুন।","Tap the GPS button or tap the map to set your delivery pin."],
+          "নির্বাচিত ডেলিভারি লোকেশন":["Selected delivery location","নির্বাচিত ডেলিভারি লোকেশন","Selected delivery location"],
+          "এখনও লোকেশন নির্বাচন করা হয়নি":["No location selected yet","এখনও লোকেশন নির্বাচন করা হয়নি","No location selected yet"],
+          "দোকান থেকে দূরত্ব:":["Distance from shop:","দোকান থেকে দূরত্ব:","Distance from shop:"],
+          "দূরত্ব GPS কো-অর্ডিনেট থেকে সরলরেখায় হিসাব করা আনুমানিক দূরত্ব; রাস্তার পথের দূরত্ব আলাদা হতে পারে।":["Distance is an approximate straight-line calculation from GPS coordinates; road distance may differ.","দূরত্ব GPS কো-অর্ডিনেট থেকে সরলরেখায় হিসাব করা আনুমানিক দূরত্ব; রাস্তার পথের দূরত্ব আলাদা হতে পারে।","Distance is an approximate straight-line calculation from GPS coordinates; road distance may differ."],
+          "মোবাইল নম্বর দেওয়া হয়নি":["Mobile number not provided","মোবাইল নম্বর দেওয়া হয়নি","Mobile number not provided"],
+          "ডেলিভারি ঠিকানা এখানে দেখানো হবে।":["Your delivery address will appear here.","ডেলিভারি ঠিকানা এখানে দেখানো হবে।","Your delivery address will appear here."],
+          "ডেলিভারি দূরত্ব:":["Delivery distance:","ডেলিভারি দূরত্ব:","Delivery distance:"],
+          "ডেলিভারি চার্জ:":["Delivery charge:","ডেলিভারি চার্জ:","Delivery charge:"],
+          "লাইক করা খাবারগুলো এখানে জমা থাকবে":["Your liked food items will appear here","লাইক করা খাবারগুলো এখানে জমা থাকবে","Your liked food items will appear here"],
+          "অর্ডার সফলভাবে গৃহীত হয়েছে!":["Your order has been received successfully!","অর্ডার সফলভাবে গৃহীত হয়েছে!","Your order has been received successfully!"],
+          "আপনার খাবার প্রস্তুত করা শুরু হয়েছে":["Your food preparation has started","আপনার খাবার প্রস্তুত করা শুরু হয়েছে","Your food preparation has started"],
+          "আনুমানিক ডেলিভারি সময়":["Estimated delivery time","আনুমানিক ডেলিভারি সময়","Estimated delivery time"],
+          "৩০:০০ মিনিট":["30:00 minutes","৩০:০০ মিনিট","30:00 minutes"],
+          "লাভপুর শহরের মধ্যে দ্রুততম সময়ে পৌঁছে দেওয়া হবে":["We will deliver as quickly as possible within Labpur","লাভপুর শহরের মধ্যে দ্রুততম সময়ে পৌঁছে দেওয়া হবে","We will deliver as quickly as possible within Labpur"],
+          "অর্ডারের বিবরণ":["Order details","অর্ডারের বিবরণ","Order details"],
+          "অর্ডার নম্বর:":["Order number:","অর্ডার নম্বর:","Order number:"],
+          "গ্রাহকের নাম:":["Customer name:","গ্রাহকের নাম:","Customer name:"],
+          "মোবাইল নম্বর:":["Mobile number:","মোবাইল নম্বর:","Mobile number:"],
+          "মোট মূল্য:":["Total amount:","মোট মূল্য:","Total amount:"],
+          "ডেলিভারি ঠিকানা ও ল্যান্ডমার্ক":["Delivery address & landmark","ডেলিভারি ঠিকানা ও ল্যান্ডমার্ক","Delivery address & landmark"],
+          "হোম পেজে ফিরে যান":["Return to home page","হোম পেজে ফিরে যান","Return to home page"],
+          "আপনার ফিডব্যাক জমা হয়েছে। ধন্যবাদ!":["Your feedback has been submitted. Thank you!","আপনার ফিডব্যাক জমা হয়েছে। ধন্যবাদ!","Your feedback has been submitted. Thank you!"],
+          "মতামত দিন":["Leave feedback","মতামত দিন","Leave feedback"],
+          "ফিডব্যাক":["Feedback","ফিডব্যাক","Feedback"],
+          "অ্যাপটি ব্যবহার করতে কেমন লাগছে? আরো কী উন্নতি দরকার?":["How is your experience using the app? What could be improved?","অ্যাপটি ব্যবহার করতে কেমন লাগছে? আরো কী উন্নতি দরকার?","How is your experience using the app? What could be improved?"],
+          "স্টার সিলেক্ট করুন":["Select a star rating","স্টার সিলেক্ট করুন","Select a star rating"],
+          "সেন্ড ➤":["Send ➤","সেন্ড ➤","Send ➤"],
+          "পেমেন্ট পদ্ধতি:":["পেমেন্ট পদ্ধতি:","Payment method:","Payment method:"],
+          "Fresh Food":["Fresh Food","টাটকা খাবার","টাটকা খাবার"],
+          "Happy Mood ♡":["Happy Mood ♡","আনন্দময় মুহূর্ত ♡","আনন্দময় মুহূর্ত ♡"],
+          "Guest access":["Guest access","অতিথি হিসেবে প্রবেশ","অতিথি হিসেবে প্রবেশ"],
+          "Fast access":["Fast access","দ্রুত প্রবেশ","দ্রুত প্রবেশ"],
+          "Easy ordering":["Easy ordering","সহজে অর্ডার করুন","সহজে অর্ডার করুন"],
+          "Eat Good · Live Good":["Eat Good · Live Good","ভালো খান · ভালো থাকুন","ভালো খান · ভালো থাকুন"],
+          "Add your Supabase Project URL and public publishable key, then enable Google under Supabase Authentication → Sign In / Providers and add your Google OAuth Client ID and Secret. Set the authorized redirect URL in Google Cloud and Supabase. You can preview the website without signing in.":["Add your Supabase Project URL and public publishable key, then enable Google under Supabase Authentication → Sign In / Providers and add your Google OAuth Client ID and Secret. Set the authorized redirect URL in Google Cloud and Supabase. You can preview the website without signing in.","আপনার Supabase Project URL ও public publishable key যোগ করুন। এরপর Supabase Authentication → Sign In / Providers-এ Google চালু করুন এবং Google OAuth Client ID ও Secret যোগ করুন। Google Cloud ও Supabase-এ অনুমোদিত redirect URL সেট করুন। সাইন ইন ছাড়াও ওয়েবসাইটের Preview দেখা যাবে।","আপনার Supabase Project URL ও public publishable key যোগ করুন। এরপর Supabase Authentication → Sign In / Providers-এ Google চালু করুন এবং Google OAuth Client ID ও Secret যোগ করুন। Google Cloud ও Supabase-এ অনুমোদিত redirect URL সেট করুন। সাইন ইন ছাড়াও ওয়েবসাইটের Preview দেখা যাবে।"],
+          "Name":["Name","নাম","নাম"],
+          "CHANGE":["CHANGE","পরিবর্তন","পরিবর্তন"],
+          "Email":["Email","ইমেল","ইমেল"],
+          "Gender":["Gender","লিঙ্গ","লিঙ্গ"],
+          "Male":["Male","পুরুষ","পুরুষ"],
+          "Female":["Female","মহিলা","মহিলা"],
+          "Other":["Other","অন্যান্য","অন্যান্য"],
+          "Prefer not to say":["Prefer not to say","বলতে অনিচ্ছুক","বলতে অনিচ্ছুক"],
+          "Update profile":["Update profile","প্রোফাইল আপডেট করুন","প্রোফাইল আপডেট করুন"],
+          "Welcome!":["Welcome!","স্বাগতম!","স্বাগতম!"],
+          "Personalize your experience":["Personalize your experience","আপনার অভিজ্ঞতা নিজের পছন্দমতো সাজান","আপনার অভিজ্ঞতা নিজের পছন্দমতো সাজান"],
+          "Your Ordered":["Your Ordered","আপনার অর্ডার","আপনার অর্ডার"],
+          "Like":["Like","পছন্দ","পছন্দ"],
+          "Appearance":["Appearance","দেখানোর ধরন","দেখানোর ধরন"],
+          "Dark mode":["Dark mode","ডার্ক মোড","ডার্ক মোড"],
+          "Language":["Language","ভাষা","ভাষা"],
+          "Labpur Food Menu":["Labpur Food Menu","লাভপুরের খাবারের মেনু","লাভপুরের খাবারের মেনু"],
+          "RK FOODIE • ORDER REVIEW":["RK FOODIE • ORDER REVIEW","RK FOODIE • অর্ডার পর্যালোচনা","RK FOODIE • অর্ডার পর্যালোচনা"],
+          "Your selected food":["Your selected food","আপনার বাছাই করা খাবার","আপনার বাছাই করা খাবার"],
+          "RK FOODIE · CHECKOUT":["RK FOODIE · CHECKOUT","RK FOODIE · চেকআউট","RK FOODIE · চেকআউট"],
+          "Total Amount":["Total Amount","সর্বমোট টাকা","সর্বমোট টাকা"],
+          "Continue":["Continue","এগিয়ে যান","এগিয়ে যান"],
+          "My location":["My location","আমার অবস্থান","আমার অবস্থান"],
+          "Save location":["Save location","অবস্থান সংরক্ষণ করুন","অবস্থান সংরক্ষণ করুন"],
+          "Latitude:":["Latitude:","অক্ষাংশ:","অক্ষাংশ:"],
+          "Longitude:":["Longitude:","দ্রাঘিমাংশ:","দ্রাঘিমাংশ:"],
+          "Guest checkout":["Guest checkout","অতিথি হিসেবে অর্ডার","অতিথি হিসেবে অর্ডার"],
+          "Profile":["Profile","প্রোফাইল","প্রোফাইল"],
+          "RK FOODIE ACCOUNT":["RK FOODIE ACCOUNT","RK FOODIE অ্যাকাউন্ট","RK FOODIE অ্যাকাউন্ট"],
+          "My Profile":["My Profile","আমার প্রোফাইল","আমার প্রোফাইল"],
+          "Sign in to connect your Google account":["Sign in to connect your Google account","আপনার Google অ্যাকাউন্ট সংযুক্ত করতে সাইন ইন করুন","আপনার Google অ্যাকাউন্ট সংযুক্ত করতে সাইন ইন করুন"],
+          "RK Foodie account":["RK Foodie account","RK Foodie অ্যাকাউন্ট","RK Foodie অ্যাকাউন্ট"],
+          "Sign In":["Sign In","সাইন ইন","সাইন ইন"],
+          "Continue with your Google account":["Continue with your Google account","আপনার Google অ্যাকাউন্ট দিয়ে এগিয়ে যান","আপনার Google অ্যাকাউন্ট দিয়ে এগিয়ে যান"],
+          "Sign Out":["Sign Out","সাইন আউট","সাইন আউট"],
+          "Sign out of this Google account":["Sign out of this Google account","এই Google অ্যাকাউন্ট থেকে সাইন আউট করুন","এই Google অ্যাকাউন্ট থেকে সাইন আউট করুন"],
+          "Your account and saved delivery details are protected by RK Foodie.":["Your account and saved delivery details are protected by RK Foodie.","আপনার অ্যাকাউন্ট ও সংরক্ষিত ডেলিভারি তথ্য RK Foodie দ্বারা সুরক্ষিত।","আপনার অ্যাকাউন্ট ও সংরক্ষিত ডেলিভারি তথ্য RK Foodie দ্বারা সুরক্ষিত।"],
+          "এখনও কোনো অর্ডার নেই। খাবার অর্ডার করলে সম্পূর্ণ বিবরণ এখানে দেখা যাবে।":["There are no orders yet. Your full order details will appear here after you place an order.","এখনও কোনো অর্ডার নেই। খাবার অর্ডার করলে সম্পূর্ণ বিবরণ এখানে দেখা যাবে।","There are no orders yet. Your full order details will appear here after you place an order."],
+          "আপনার অর্ডার":["Your order","আপনার অর্ডার","Your order"],
+          "খাবারটি আপনার সেভ করা কার্টে যোগ হয়েছে।":["The food item has been added to your saved cart.","খাবারটি আপনার সেভ করা কার্টে যোগ হয়েছে।","The food item has been added to your saved cart."],
+          "সরান":["Remove","সরান","Remove"],
+          "Google account থেকে ইমেল পাওয়া যায়নি":["Email was not received from the Google account","Google account থেকে ইমেল পাওয়া যায়নি","Email was not received from the Google account"],
+          "খাবার":["Food","খাবার","Food"],
+          "আপনার লোকেশন":["Your location","আপনার লোকেশন","Your location"],
+          "ডেলিভারি পার্টনার":["Delivery partner","ডেলিভারি পার্টনার","Delivery partner"],
+          "পার্টনারের রাস্তা":["Partner route","পার্টনারের রাস্তা","Partner route"],
+          "অর্ডারের লোকেশন ও ডেলিভারি আপডেট লোড হচ্ছে…":["Loading order location and delivery updates…","অর্ডারের লোকেশন ও ডেলিভারি আপডেট লোড হচ্ছে…","Loading order location and delivery updates…"],
+          "ইমেল":["Email","ইমেল","Email"],
+          "কোনো খাবার নির্বাচন করা হয়নি।":["No food item selected.","কোনো খাবার নির্বাচন করা হয়নি।","No food item selected."],
+          "ডেলিভারি ঠিকানা":["Delivery address","ডেলিভারি ঠিকানা","Delivery address"],
+          "ডেলিভারি সম্পন্ন করার সময় পার্টনারকে এই ৪-ডিজিট PIN দিন":["Give this 4-digit PIN to the delivery partner when the order is delivered","ডেলিভারি সম্পন্ন করার সময় পার্টনারকে এই ৪-ডিজিট PIN দিন","Give this 4-digit PIN to the delivery partner when the order is delivered"],
+          "নাম":["Name","নাম","Name"],
+          "পরিমাণ:":["Quantity:","পরিমাণ:","Quantity:"],
+          "মোবাইল":["Mobile","মোবাইল","Mobile"],
+          "ম্যাপে আপনার ডেলিভারি ঠিকানা ও পার্টনারের সর্বশেষ লাইভ GPS অবস্থান দেখা যাবে।":["Your delivery address and the partner’s latest live GPS location will appear on the map.","ম্যাপে আপনার ডেলিভারি ঠিকানা ও পার্টনারের সর্বশেষ লাইভ GPS অবস্থান দেখা যাবে।","Your delivery address and the partner’s latest live GPS location will appear on the map."],
+          "লোকেশন পাওয়া গেলে দূরত্ব ও ETA দেখানো হবে।":["Distance and ETA will be shown when the location is available.","লোকেশন পাওয়া গেলে দূরত্ব ও ETA দেখানো হবে।","Distance and ETA will be shown when the location is available."],
+          "অনুগ্রহ করে আপনার নাম লিখুন।":["Please enter your name.","অনুগ্রহ করে আপনার নাম লিখুন।","Please enter your name."],
+          "অনুগ্রহ করে সম্পূর্ণ ডেলিভারি ঠিকানা লিখুন।":["Please enter the complete delivery address.","অনুগ্রহ করে সম্পূর্ণ ডেলিভারি ঠিকানা লিখুন।","Please enter the complete delivery address."],
+          "আপনার কার্ট খালি রয়েছে!":["Your cart is empty!","আপনার কার্ট খালি রয়েছে!","Your cart is empty!"],
+          "আনুমানিক ডেলিভারি সময় এসে গেছে":["The estimated delivery time has arrived","আনুমানিক ডেলিভারি সময় এসে গেছে","The estimated delivery time has arrived"],
+          "আনুমানিক সময় শেষ — আপডেটের জন্য দোকানের সঙ্গে যোগাযোগ করুন":["The estimated time has passed — contact the shop for an update","আনুমানিক সময় শেষ — আপডেটের জন্য দোকানের সঙ্গে যোগাযোগ করুন","The estimated time has passed — contact the shop for an update"],
+          "কাছাকাছি MAP RK এলাকার নাম পাওয়া যায়নি":["No nearby MAP RK area name was found","কাছাকাছি MAP RK এলাকার নাম পাওয়া যায়নি","No nearby MAP RK area name was found"],
+          "দূরত্ব পাওয়া যায়নি":["Distance unavailable","দূরত্ব পাওয়া যায়নি","Distance unavailable"],
+          "কেক":["Cake","কেক","Cake"],
+          "ড্রিংক":["Drinks","ড্রিংক","Drinks"],
+          "পানীয়":["Beverages","পানীয়","Beverages"],
+          "বিরিয়ানি":["Biryani","বিরিয়ানি","Biryani"],
+          "বিরিয়ানি":["Biryani","বিরিয়ানি","Biryani"],
+          "বেকারি":["Bakery","বেকারি","Bakery"],
+          "মিষ্টি":["Sweets","মিষ্টি","Sweets"],
+          "সঠিক মোবাইল নম্বর লিখুন (১০–১৫টি সংখ্যা)।":["Enter a valid mobile number (10–15 digits).","সঠিক মোবাইল নম্বর লিখুন (১০–১৫টি সংখ্যা)।","Enter a valid mobile number (10–15 digits)."],
+          "💝 পছন্দের তালিকায় যোগ হয়েছে":["💝 Added to favourites","💝 পছন্দের তালিকায় যোগ হয়েছে","💝 Added to favourites"],
         };
 
         let rkCurrentLanguage = 'en';
@@ -1782,7 +1939,17 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           const key = (source || '').trim();
           const index = { en: 0, bn: 1, hi: 2 }[lang];
           const entry = RK_TRANSLATIONS[key] || RK_TRANSLATIONS_EXTRA[key];
-          return entry ? entry[index] : source;
+          if (entry) return entry[index];
+          // Translate known full phrases inside mixed/dynamic text nodes (for example, item names plus a status message).
+          let result = source;
+          const allEntries = Object.assign({}, RK_TRANSLATIONS, RK_TRANSLATIONS_EXTRA);
+          const phraseKeys = Object.keys(allEntries)
+            .filter(candidate => candidate.length >= 5 && /\s/.test(candidate) && result.includes(candidate))
+            .sort((a,b) => b.length - a.length);
+          phraseKeys.forEach(candidate => {
+            result = result.split(candidate).join(allEntries[candidate][index]);
+          });
+          return result;
         }
 
         // Translate text nodes (including labels that contain icons/other child elements),
@@ -5038,9 +5205,8 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    readyResolved=true;
    resolveReady(state);
  }
- function setStartupMessage(message){
-   const sub=$('rkStartupCover')?.querySelector('.rk-startup-sub');
-   if(sub)sub.textContent=message;
+ function setStartupMessage(){
+   // Keep startup screen limited to the RK animation, Loading text and logo.
  }
  function setLocationMessage(message,kind){
    state.message=message;
