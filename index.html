@@ -5004,5 +5004,272 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   scrolling="no">
 </iframe>
 
+
+<!-- RK Foodie: detect the customer's current delivery location during startup -->
+<style id="rk-auto-live-location-style">
+#rkStartupCover .rk-startup-location-note{font-size:11px;line-height:1.45;color:#64748b;margin-top:8px;max-width:280px}
+#rkLocationStatus.rk-live-location-ok{color:#047857;font-weight:700}
+#rkLocationStatus.rk-live-location-warn{color:#b45309;font-weight:700}
+</style>
+<script id="rk-auto-live-location-system">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const MAX_AUTO_ACCURACY_METERS=120;
+ const GEO_TIMEOUT_MS=18000;
+ const REVERSE_TIMEOUT_MS=9000;
+ let settingAutoAddress=false;
+ let userChangedAddress=false;
+ let userManuallySetLocation=false;
+ let resolveReady;
+ let readyResolved=false;
+ const state={
+   status:'pending',
+   lat:null,lng:null,accuracy:null,
+   address:'',
+   source:'startup-gps',
+   updatedAt:null,
+   message:'বর্তমান লোকেশন খোঁজা হচ্ছে…'
+ };
+ window.RKCurrentLocationState=state;
+ window.RKCurrentLocationReady=new Promise(resolve=>{resolveReady=resolve;});
+ function finishReady(){
+   if(readyResolved)return;
+   readyResolved=true;
+   resolveReady(state);
+ }
+ function setStartupMessage(message){
+   const sub=$('rkStartupCover')?.querySelector('.rk-startup-sub');
+   if(sub)sub.textContent=message;
+ }
+ function setLocationMessage(message,kind){
+   state.message=message;
+   const el=$('rkLocationStatus');
+   if(el){
+     el.textContent=message;
+     el.classList.toggle('rk-live-location-ok',kind==='ok');
+     el.classList.toggle('rk-live-location-warn',kind==='warn');
+   }
+ }
+ function validPoint(lat,lng){
+   return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&(lat!==0||lng!==0);
+ }
+ function setAddressFromGPS(value){
+   const box=$('custAddress');
+   if(!box||userChangedAddress||userManuallySetLocation)return;
+   settingAutoAddress=true;
+   box.value=value;
+   box.dispatchEvent(new Event('input',{bubbles:true}));
+   settingAutoAddress=false;
+   state.address=value;
+ }
+ function cleanParts(parts){
+   const seen=new Set();
+   return parts.map(x=>String(x||'').trim()).filter(x=>{
+     if(!x)return false;
+     const key=x.toLocaleLowerCase();
+     if(seen.has(key))return false;
+     seen.add(key);return true;
+   });
+ }
+ function formatReverseAddress(data){
+   const a=data&&data.address||{};
+   const parts=cleanParts([
+     [a.house_number,a.road].filter(Boolean).join(' '),
+     a.building,
+     a.neighbourhood||a.suburb||a.quarter,
+     a.village||a.hamlet||a.town||a.city||a.municipality,
+     a.county||a.state_district,
+     a.state,
+     a.postcode,
+     a.country
+   ]);
+   if(parts.length>=2)return parts.join(', ');
+   const display=String(data&&data.display_name||'').trim();
+   return display||'';
+ }
+ async function reverseGeocode(lat,lng){
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),REVERSE_TIMEOUT_MS);
+   try{
+     const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+
+       encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng)+
+       '&zoom=18&addressdetails=1&accept-language=bn,en';
+     const response=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});
+     if(!response.ok)throw new Error('Reverse geocoding unavailable: '+response.status);
+     const data=await response.json();
+     const a=data&&data.address||{};
+     const hasNearbyPlace=!!(a.house_number||a.road||a.neighbourhood||a.suburb||a.quarter||a.village||a.hamlet||a.town||a.city||a.municipality);
+     return hasNearbyPlace?formatReverseAddress(data):'';
+   }finally{clearTimeout(timer)}
+ }
+ function clearOldCheckoutLocation(){
+   const lat=$('customer_lat'),lng=$('customer_lng');
+   if(lat)lat.value='';
+   if(lng)lng.value='';
+   const loc=window.RKCustomerLocation;
+   if(loc){loc.lat=null;loc.lng=null;loc.accuracy=null;loc.source=null;}
+   window.RKFoodieRoadDistanceCache=null;
+   // Keep the customer's saved profile address intact; clear only the checkout draft.
+   const address=$('custAddress');
+   if(address)address.value='';
+ }
+ function applyCurrentAddressAfterProfileRestore(){
+   const box=$('custAddress');
+   if(!box)return;
+   if(state.status==='ready'&&state.address&&!userChangedAddress&&!userManuallySetLocation){
+     setAddressFromGPS(state.address);
+   }else if(state.status!=='ready'&&!userManuallySetLocation&&!userChangedAddress){
+     box.value='';
+   }
+ }
+ function setLocationReadyFromManual(source,lat,lng,accuracy){
+   if(source==='gps-auto')return;
+   if(!validPoint(Number(lat),Number(lng)))return;
+   userManuallySetLocation=true;
+   state.lat=Number(lat);state.lng=Number(lng);
+   state.accuracy=Number.isFinite(Number(accuracy))?Number(accuracy):null;
+   state.source=source||'manual-map';
+   state.status=(source==='gps'&&state.accuracy!==null&&state.accuracy>MAX_AUTO_ACCURACY_METERS)
+     ?'needs-manual-confirmation':'ready';
+   state.updatedAt=new Date().toISOString();
+   state.message=state.status==='ready'
+     ?'ডেলিভারি লোকেশন ম্যাপে সেট করা হয়েছে।'
+     :'GPS নির্ভুলতা কম। ম্যাপে পিনটি হাতে ঠিক জায়গায় বসান।';
+   finishReady();
+ }
+ // Any manual address edit must be geocoded/saved or confirmed with a map pin before ordering.
+ const addressBox=$('custAddress');
+ if(addressBox){
+   addressBox.addEventListener('input',event=>{
+     if(settingAutoAddress)return;
+     if(!event.isTrusted&&['gps','map-click','map-drag','address-save'].includes(state.source))return;
+     userChangedAddress=true;
+     state.status='needs-manual-confirmation';
+     state.message='ঠিকানা পরিবর্তন করেছেন। সঠিক পিন বসাতে Save location চাপুন অথবা ম্যাপে পিন সেট করুন।';
+     setLocationMessage(state.message,'warn');
+   });
+ }
+ // Wrap the existing coordinate setter without replacing its map, labels or delivery-distance logic.
+ const originalSetCoordinates=window.rkSetCheckoutCoordinates;
+ if(typeof originalSetCoordinates==='function'){
+   window.rkSetCheckoutCoordinates=function(lat,lng,source,accuracy){
+     const result=originalSetCoordinates.apply(this,arguments);
+     if(source!=='gps-auto')setLocationReadyFromManual(source,lat,lng,accuracy);
+     return result;
+   };
+ }
+ async function locateAtStartup(){
+   clearOldCheckoutLocation();
+   setStartupMessage('আপনার বর্তমান ডেলিভারি লোকেশন খোঁজা হচ্ছে…');
+   if(!navigator.geolocation){
+     state.status='unavailable';
+     setLocationMessage('এই ডিভাইসে GPS পাওয়া যাচ্ছে না। ঠিকানা লিখে Save location করুন অথবা ম্যাপে পিন বসান।','warn');
+     setStartupMessage('লোকেশন পাওয়া যায়নি · ঠিকানা নিশ্চিত করুন');
+     finishReady();return state;
+   }
+   if(!window.isSecureContext&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
+     state.status='unavailable';
+     setLocationMessage('GPS-এর জন্য HTTPS প্রয়োজন। ঠিকানা লিখে Save location করুন অথবা ম্যাপে পিন বসান।','warn');
+     setStartupMessage('GPS সংযোগের জন্য নিরাপদ HTTPS প্রয়োজন');
+     finishReady();return state;
+   }
+   setLocationMessage('অ্যাপ চালুর সময় GPS থেকে বর্তমান অবস্থান নেওয়া হচ্ছে…','warn');
+   try{
+     const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{
+       enableHighAccuracy:true,timeout:GEO_TIMEOUT_MS,maximumAge:0
+     }));
+     if(userManuallySetLocation)return state;
+     const lat=Number(position.coords.latitude),lng=Number(position.coords.longitude);
+     const accuracy=Number(position.coords.accuracy)||null;
+     if(!validPoint(lat,lng))throw new Error('GPS returned invalid coordinates');
+     state.lat=lat;state.lng=lng;state.accuracy=accuracy;state.updatedAt=new Date().toISOString();
+     state.source='gps-auto';
+     if(typeof window.rkSetCheckoutCoordinates==='function'){
+       window.rkSetCheckoutCoordinates(lat,lng,'gps-auto',accuracy);
+     }else{
+       const loc=window.RKCustomerLocation||(window.RKCustomerLocation={});
+       Object.assign(loc,{lat,lng,accuracy,source:'gps-auto'});
+       if($('customer_lat'))$('customer_lat').value=lat.toFixed(7);
+       if($('customer_lng'))$('customer_lng').value=lng.toFixed(7);
+     }
+     setStartupMessage('GPS পাওয়া গেছে · কাছের ঠিকানা যাচাই করা হচ্ছে…');
+     setLocationMessage('GPS পয়েন্ট পাওয়া গেছে। ঠিকানা যাচাই করা হচ্ছে…','warn');
+     const address=await reverseGeocode(lat,lng);
+     if(userManuallySetLocation)return state;
+     if(!address)throw new Error('No readable nearby address was returned');
+     state.address=address;
+     if(accuracy!==null&&accuracy>MAX_AUTO_ACCURACY_METERS){
+       state.status='needs-manual-confirmation';
+       setAddressFromGPS(address);
+       setLocationMessage(`কাছের ঠিকানা পাওয়া গেছে, তবে GPS নির্ভুলতা প্রায় ${Math.round(accuracy)} মিটার। ম্যাপে পিন মিলিয়ে নিন, তারপর অর্ডার করুন।`,'warn');
+       setStartupMessage('লোকেশন পাওয়া গেছে · ম্যাপে পিন নিশ্চিত করুন');
+       finishReady();return state;
+     }
+     state.status='ready';
+     setAddressFromGPS(address);
+     const place=$('rkSelectedPlaceName');
+     if(place)place.textContent=address;
+     setLocationMessage(`বর্তমান ঠিকানা শনাক্ত হয়েছে · GPS নির্ভুলতা প্রায় ${accuracy===null?'অজানা':Math.round(accuracy)+' মিটার'}। অর্ডারের আগে ঠিকানা ও পিন মিলিয়ে নিন।`,'ok');
+     setStartupMessage('বর্তমান লোকেশন পাওয়া গেছে');
+     finishReady();return state;
+   }catch(error){
+     console.warn('RK Foodie automatic startup location:',error);
+     if(userManuallySetLocation)return state;
+     state.status='unavailable';
+     state.address='';
+     const message=error&&error.code===1
+       ?'লোকেশন অনুমতি দেওয়া হয়নি। Browser Location Allow করুন, অথবা ঠিকানা লিখে Save location / ম্যাপে পিন ব্যবহার করুন।'
+       :error&&error.code===2
+       ?'বর্তমান GPS অবস্থান পাওয়া যায়নি। Location চালু করে আবার চেষ্টা করুন, অথবা ঠিকানা ও ম্যাপ পিন সেট করুন।'
+       :'বর্তমান লোকেশন/ঠিকানা পাওয়া যায়নি। পুরোনো ঠিকানা ব্যবহার করা হবে না; ঠিকানা ও ম্যাপ পিন নিশ্চিত করুন।';
+     setLocationMessage(message,'warn');
+     setStartupMessage('বর্তমান লোকেশন পাওয়া যায়নি · ঠিকানা নিশ্চিত করুন');
+     finishReady();return state;
+   }
+ }
+ // Profile restoration can finish after GPS. Re-apply the live checkout address after the startup cover closes.
+ const cover=$('rkStartupCover');
+ if(cover&&window.MutationObserver){
+   const observer=new MutationObserver(()=>{if(cover.hidden||getComputedStyle(cover).display==='none')applyCurrentAddressAfterProfileRestore();});
+   observer.observe(cover,{attributes:true,attributeFilter:['hidden','style','class']});
+ }
+ window.RKCurrentLocationReady=window.RKCurrentLocationReady;
+ window.RKRefreshCurrentDeliveryLocation=locateAtStartup;
+ const startupRun=()=>{if(!state._started){state._started=true;window.RKCurrentLocationReady=locateAtStartup();}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startupRun,{once:true});
+ else startupRun();
+ // Do not allow a stale saved profile address to reappear after the startup profile sync.
+ setTimeout(applyCurrentAddressAfterProfileRestore,6500);
+ setTimeout(applyCurrentAddressAfterProfileRestore,9000);
+
+ // Wait for startup GPS when placing an order. If it failed, require a freshly confirmed manual map/address.
+ const originalSubmit=window.submitOrderViaWhatsApp;
+ if(typeof originalSubmit==='function'){
+   window.submitOrderViaWhatsApp=async function(){
+     if(state.status==='pending'){
+       await Promise.race([
+         window.RKCurrentLocationReady,
+         new Promise(resolve=>setTimeout(resolve,GEO_TIMEOUT_MS+REVERSE_TIMEOUT_MS+1000))
+       ]);
+     }
+     if(state.status!=='ready'){
+       alert(state.message||'অর্ডারের আগে বর্তমান ডেলিভারি লোকেশন নিশ্চিত করুন।');
+       if(typeof window.toggleCart==='function')window.toggleCart(true);
+       setTimeout(()=>{const map=$('rkCheckoutMap');if(map)map.scrollIntoView({behavior:'smooth',block:'center'});},250);
+       return;
+     }
+     const box=$('custAddress');
+     if(!box||!box.value.trim()){
+       alert('বর্তমান ডেলিভারি ঠিকানা পাওয়া যায়নি। ঠিকানা লিখে Save location চাপুন।');
+       if(typeof window.toggleCart==='function')window.toggleCart(true);
+       return;
+     }
+     return originalSubmit.apply(this,arguments);
+   };
+ }
+})();
+</script>
+
 </body>
 </html>
