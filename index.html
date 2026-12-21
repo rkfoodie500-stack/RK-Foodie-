@@ -3668,6 +3668,12 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
    return locationState;
  }
  window.rkSetCheckoutCoordinates=saveCoords;
+ // Exact GPS/map coordinates remain authoritative; MAP RK supplies only the nearby readable locality name.
+ window.rkResolveMAPRKPlace=async function(lat,lng){
+   await initMap();
+   for(let i=0;i<40&&!mapRKVillages.length;i++)await new Promise(resolve=>setTimeout(resolve,250));
+   return findNearestMapRKPlace(Number(lat),Number(lng));
+ };
  function loadLeaflet(){
    if(window.L)return Promise.resolve();
    if(leafletPromise)return leafletPromise;
@@ -3775,7 +3781,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
      const {latitude,longitude,accuracy}=position.coords;
      await initMap();
      saveCoords(latitude,longitude,'gps',accuracy);
-     setStatus('GPS পয়েন্ট পাওয়া গেছে · MAP RK থেকে কাছের এলাকার নাম নেওয়া হচ্ছে…');
+     // saveCoords() resolves the nearby MAP RK label asynchronously; do not overwrite its final status.
    }catch(error){
      const messages={1:'লোকেশন অনুমতি দেওয়া হয়নি। ব্রাউজারের Location permission Allow করুন।',2:'GPS লোকেশন পাওয়া যায়নি। Location চালু করে আবার চেষ্টা করুন।',3:'GPS পেতে সময় শেষ হয়েছে। আবার চেষ্টা করুন।'};
      setStatus(messages[error.code]||'GPS লোকেশন নেওয়া যায়নি। ম্যাপে ট্যাপ করে লোকেশন সেট করতে পারেন।');
@@ -5129,34 +5135,30 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
  const escText=v=>String(v||'').trim();
  saveBtn.addEventListener('click',async function(){
    const address=escText($('custAddress')&&$('custAddress').value);
-   if(!address){setMessage('প্রথমে ডেলিভারির ঠিকানা লিখুন, তারপর Save location চাপুন।');$('custAddress')?.focus();return;}
+   if(!address){setMessage('প্রথমে ডেলিভারির ঠিকানা লিখুন।');$('custAddress')?.focus();return;}
+   const loc=window.RKCustomerLocation||{};
+   const lat=Number(loc.lat),lng=Number(loc.lng);
+   const valid=Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat!==0||lng!==0);
+   if(!valid){
+     setMessage('সঠিক ডেলিভারি GPS পয়েন্ট পাওয়া যায়নি। My location চাপুন অথবা ম্যাপে নীল পিনটি গ্রাহকের সঠিক জায়গায় বসিয়ে তারপর Save location চাপুন।');
+     return;
+   }
    const old=saveBtn.innerHTML;saveBtn.disabled=true;
    saveBtn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>Saving...</span>';
-   setMessage('আপনার ঠিকানা থেকে ম্যাপের অবস্থান খোঁজা হচ্ছে…');
    try{
-     if(typeof window.rkEnsureCheckoutMap==='function')await window.rkEnsureCheckoutMap();
-     const query=/west bengal|পশ্চিমবঙ্গ/i.test(address)?address:(address+', Birbhum, West Bengal, India');
-     const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&countrycodes=in&q='+encodeURIComponent(query);
-     const response=await fetch(url,{headers:{'Accept':'application/json'}});
-     if(!response.ok)throw new Error('ঠিকানা খোঁজার সার্ভিসে সংযোগ করা যায়নি।');
-     const results=await response.json();
-     if(!Array.isArray(results)||!results.length){
-       setMessage('এই ঠিকানাটি ম্যাপে খুঁজে পাওয়া যায়নি। গ্রামের নাম/পোস্ট অফিস/পিনকোড যোগ করে আবার চেষ্টা করুন, অথবা ম্যাপে নীল পিনটি হাতে সঠিক জায়গায় বসান।');
-       return;
-     }
-     const result=results[0],lat=Number(result.lat),lng=Number(result.lon);
-     if(!Number.isFinite(lat)||!Number.isFinite(lng))throw new Error('ঠিকানার সঠিক কো-অর্ডিনেট পাওয়া যায়নি।');
+     // Keep the exact selected GPS/map coordinates. Typed text is descriptive only and must not move the pin.
      if(typeof window.rkSetCheckoutCoordinates!=='function')throw new Error('ম্যাপ লোকেশন ব্যবস্থা প্রস্তুত নয়।');
-     window.rkSetCheckoutCoordinates(lat,lng,'address-save',null);
+     window.rkSetCheckoutCoordinates(lat,lng,'address-save',Number(loc.accuracy)||null);
+     const nearest=typeof window.rkResolveMAPRKPlace==='function'?await window.rkResolveMAPRKPlace(lat,lng):null;
      const place=$('rkSelectedPlaceName');
-     if(place)place.textContent=escText(result.display_name)||address;
-     const addressBox=$('custAddress');
-     if(addressBox){addressBox.value=address;addressBox.dispatchEvent(new Event('input',{bubbles:true}));addressBox.dispatchEvent(new Event('change',{bubbles:true}));}
+     if(place&&nearest)place.textContent=nearest.name;
      if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.refresh==='function')window.RKFoodieDelivery.refresh();
-     setMessage('ঠিকানা সেভ হয়েছে। নীল পিনটি পাওয়া কো-অর্ডিনেটে বসানো হয়েছে। দোকান থেকে দূরত্ব ও ডেলিভারি চার্জ আপডেট হয়েছে।');
+     setMessage(nearest
+       ?`ঠিকানা ও সঠিক GPS পয়েন্ট সেভ হয়েছে। কাছের MAP RK এলাকা: ${nearest.name}। Latitude/Longitude অপরিবর্তিত রাখা হয়েছে।`
+       :'GPS পয়েন্ট সেভ হয়েছে। MAP RK-এ কাছের এলাকার নাম পাওয়া যায়নি; নীল পিনটি গ্রাহকের সঠিক জায়গায় আছে কি না মিলিয়ে নিন।');
    }catch(error){
      console.warn('RK Foodie Save location:',error);
-     setMessage((error&&error.message?error.message:'লোকেশন সেভ করা যায়নি।')+' ঠিকানা যাচাই করে আবার চেষ্টা করুন।');
+     setMessage((error&&error.message?error.message:'লোকেশন সেভ করা যায়নি।')+' আবার চেষ্টা করুন।');
    }finally{saveBtn.disabled=false;saveBtn.innerHTML=old;}
  });
 })();
@@ -5271,19 +5273,10 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    return display||'';
  }
  async function reverseGeocode(lat,lng){
-   const controller=new AbortController();
-   const timer=setTimeout(()=>controller.abort(),REVERSE_TIMEOUT_MS);
-   try{
-     const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+
-       encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng)+
-       '&zoom=18&addressdetails=1&accept-language=bn,en';
-     const response=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});
-     if(!response.ok)throw new Error('Reverse geocoding unavailable: '+response.status);
-     const data=await response.json();
-     const a=data&&data.address||{};
-     const hasNearbyPlace=!!(a.house_number||a.road||a.neighbourhood||a.suburb||a.quarter||a.village||a.hamlet||a.town||a.city||a.municipality);
-     return hasNearbyPlace?formatReverseAddress(data):'';
-   }finally{clearTimeout(timer)}
+   if(typeof window.rkResolveMAPRKPlace!=='function')throw new Error('MAP RK এলাকার নাম খোঁজার ব্যবস্থা প্রস্তুত নয়');
+   const nearest=await window.rkResolveMAPRKPlace(lat,lng);
+   // Never substitute a generic geocoder result or its approximate coordinates for the customer's GPS point.
+   return nearest&&nearest.name?String(nearest.name).trim():'';
  }
  function clearOldCheckoutLocation(){
    const lat=$('customer_lat'),lng=$('customer_lng');
@@ -5325,7 +5318,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
  if(addressBox){
    addressBox.addEventListener('input',event=>{
      if(settingAutoAddress)return;
-     if(!event.isTrusted&&['gps','map-click','map-drag','address-save'].includes(state.source))return;
+     if(!event.isTrusted&&['gps','gps-auto','map-click','map-drag','address-save'].includes(state.source))return;
      userChangedAddress=true;
      state.status='needs-manual-confirmation';
      state.message='ঠিকানা পরিবর্তন করেছেন। সঠিক পিন বসাতে Save location চাপুন অথবা ম্যাপে পিন সেট করুন।';
