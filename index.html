@@ -957,6 +957,26 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   @media(max-height:560px){#rkStartupCover .rk-startup-logo{width:100px!important;height:100px!important;margin-bottom:10px!important}#rkStartupCover .rk-startup-brand-name{font-size:32px!important;margin-bottom:18px!important}}
   @media(prefers-reduced-motion:reduce){#rkStartupCover .rk-square,#rkStartupCover .rk-startup-loading-text{animation:none!important}}
 </style>
+
+<style id="rk-multi-store-style">
+.rk-store-selector-section{background:linear-gradient(135deg,#fff 0%,#fff8f1 100%);border:1px solid #f5d9c4;border-radius:18px;padding:15px 16px;box-shadow:0 5px 18px rgba(110,65,30,.055)}
+.rk-store-selector-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rk-store-eyebrow{display:block;color:#d65d13;font-size:9px;font-weight:900;letter-spacing:1.5px;margin-bottom:3px}
+.rk-store-selector-heading h2{margin:0;color:#172033;font-size:17px;font-weight:850}
+.rk-store-selector-heading p{margin:3px 0 0;color:#687386;font-size:11px}
+.rk-store-count{flex:none;border-radius:999px;background:#fff0e3;color:#b94c0c;padding:5px 9px;font-size:10px;font-weight:800}
+.rk-store-select-wrap{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #f2c6a5;border-radius:13px;padding:0 13px;min-height:48px}
+.rk-store-select-wrap>i:first-child{color:#e86b1b;font-size:16px}
+.rk-store-select-wrap select{appearance:none;flex:1;min-width:0;border:0;outline:0;background:transparent;color:#182337;font-size:14px;font-weight:750;padding:12px 24px 12px 0}
+.rk-store-chevron{position:absolute;right:13px;color:#8792a1;font-size:11px;pointer-events:none}
+.rk-store-selected-info{margin-top:8px;color:#667085;font-size:11px;line-height:1.5}
+.rk-store-closed{color:#b45309;font-weight:750}
+body.site-dark .rk-store-selector-section{background:linear-gradient(135deg,#172338,#1e293b);border-color:#38475b}
+body.site-dark .rk-store-selector-heading h2,body.site-dark .rk-store-select-wrap select{color:#f8fafc}
+body.site-dark .rk-store-selector-heading p,body.site-dark .rk-store-selected-info{color:#b8c3d2}
+body.site-dark .rk-store-select-wrap{background:#101b2b;border-color:#6b4a34}
+@media(min-width:760px){.rk-store-selector-section{padding:17px 20px}.rk-store-select-wrap{max-width:560px}}
+</style>
 </head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
   <div id="rkStartupCover" role="status" aria-live="polite" data-rk-no-translate>
@@ -1171,6 +1191,20 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
                     </div>
                 </div>
             </div>
+        </section>
+
+        <!-- RK Foodie Multi-Store Selector -->
+        <section id="rkStoreSelectorSection" class="rk-store-selector-section" aria-label="দোকান নির্বাচন">
+          <div class="rk-store-selector-heading">
+            <div><span class="rk-store-eyebrow">CHOOSE YOUR STORE</span><h2>দোকান নির্বাচন করুন</h2><p>একটি দোকান বেছে নিলে শুধু সেই দোকানের খাবার দেখাবে।</p></div>
+            <span class="rk-store-count" id="rkStoreCount">লোড হচ্ছে…</span>
+          </div>
+          <div class="rk-store-select-wrap">
+            <i class="fa-solid fa-store"></i>
+            <select id="rkStoreSelect" aria-label="দোকান নির্বাচন করুন"><option value="">দোকান লোড হচ্ছে…</option></select>
+            <i class="fa-solid fa-chevron-down rk-store-chevron"></i>
+          </div>
+          <div class="rk-store-selected-info" id="rkStoreSelectedInfo">দোকানের তথ্য লোড হচ্ছে…</div>
         </section>
 
         <!-- Categories Horizontal Scroll -->
@@ -2248,7 +2282,9 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             currentCategory = catId;
             renderCategories();
             
-            const filtered = catId === "all" ? foodItems : foodItems.filter(item => item.category === catId);
+            const selectedName = String(window.RKFoodieSelectedStore?.name || '').toLowerCase();
+            const storeFoods = selectedName ? foodItems.filter(item => String(item.storeName || item.restaurant || '').toLowerCase() === selectedName) : foodItems;
+            const filtered = (catId === "all" ? storeFoods : storeFoods.filter(item => item.category === catId));
             renderFoodGrid(filtered);
 
             // Update Title
@@ -2415,7 +2451,9 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         // Live Search Filter
         function filterItems() {
             const query = document.getElementById("searchInput").value.toLowerCase().trim();
-            const filtered = foodItems.filter(item => 
+            const selectedName = String(window.RKFoodieSelectedStore?.name || '').toLowerCase();
+            const storeFoods = selectedName ? foodItems.filter(item => String(item.storeName || item.restaurant || '').toLowerCase() === selectedName) : foodItems;
+            const filtered = storeFoods.filter(item => 
                 item.title.toLowerCase().includes(query) || 
                 item.restaurant.toLowerCase().includes(query)
             );
@@ -2431,6 +2469,13 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         function addToCart(itemId) {
             const item = foodItems.find(i => String(i.id) === String(itemId));
             if (!item) return;
+            const selectedStoreId = String(window.RKFoodieSelectedStore?.id || item.store_id || '');
+            if (cart.length && String(cart[0].store_id || '') !== selectedStoreId) {
+                alert('একটি অর্ডারে এক দোকানের খাবারই নেওয়া যাবে। আগের কার্ট খালি করে আবার চেষ্টা করো।');
+                return;
+            }
+            item.store_id = selectedStoreId;
+            item.storeName = window.RKFoodieSelectedStore?.name || item.storeName || item.restaurant;
             const existing = cart.find(c => String(c.id) === String(itemId));
 
             if (existing) {
@@ -2673,6 +2718,8 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
           id: x.id ?? `remote-food-${i}`,
           title: text(x.name || x.title) || 'Food item',
           restaurant: text(x.store || x.restaurant) || 'RK Foodie Partner Store',
+          storeName: text(x.store || x.restaurant) || 'RK Foodie Partner Store',
+          store_id: text(x.store_id) || '',
           price: Number(x.price) || 0,
           category: text(x.category) || 'other',
           isVeg: rkGetFoodVegValue(x),
@@ -2724,10 +2771,60 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         slider.addEventListener('mouseleave',slider._rkBannerMouseLeave);
         show(0);start();
       }
+      function rkStoreSafe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+      function rkApplyStoreFilter(){
+        const selected=window.RKFoodieSelectedStore;
+        const storeName=text(selected?.name);
+        if(!selected||selected.is_open===false){renderFoodGrid([]);const info=document.getElementById('rkStoreSelectedInfo');if(info)info.textContent='দুঃখিত, বর্তমানে কোনো খোলা দোকান নেই। পরে আবার চেষ্টা করুন।';return;}
+        const base=foodItems.filter(item=>text(item.storeName||item.restaurant).toLowerCase()===storeName.toLowerCase());
+        const query=(document.getElementById('searchInput')?.value||'').toLowerCase().trim();
+        const filtered=base.filter(item=>(currentCategory==='all'||item.category===currentCategory)&&(!query||item.title.toLowerCase().includes(query)||item.restaurant.toLowerCase().includes(query)));
+        renderFoodGrid(filtered);
+        const count=document.getElementById('rkStoreCount');
+        const info=document.getElementById('rkStoreSelectedInfo');
+        if(count)count.textContent=(window.RKFoodieStores||[]).filter(s=>s.is_open!==false).length+'টি দোকান';
+        if(info)info.innerHTML=selected?`${rkStoreSafe(selected.address||'ঠিকানা যোগ করা হয়নি')} ${selected.is_open===false?'<span class="rk-store-closed">· বর্তমানে বন্ধ</span>':''}`:'দোকান নির্বাচন করুন';
+        const title=document.getElementById('sectionTitle');
+        if(title){const cat=categories.find(c=>c.id===currentCategory);title.innerHTML=`<i class="fa-solid ${cat?.icon||'fa-fire'} text-brandOrange"></i> ${rkStoreSafe(selected?.name||'দোকান')} · ${rkStoreSafe(cat?.name||'সকল খাবার')}`;}
+      }
+      function rkApplyStores(rows){
+        const stores=(Array.isArray(rows)?rows:[]).filter(s=>s&&s.id&&s.name).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+        window.RKFoodieStores=stores;
+        const select=document.getElementById('rkStoreSelect');
+        if(!select)return;
+        const open=stores.filter(s=>s.is_open!==false);
+        const currentId=window.RKFoodieSelectedStore?.id||'';
+        let selected=stores.find(s=>String(s.id)===String(currentId)&&s.is_open!==false)||open.find(s=>String(s.id)==='store-1792521742008')||open[0]||null;
+        if(!selected){
+          select.innerHTML=stores.length?'<option value="">সব দোকান বর্তমানে বন্ধ</option>':'<option value="">কোনো দোকান পাওয়া যায়নি</option>';
+          window.RKFoodieSelectedStore=null;rkApplyStoreFilter();return;
+        }
+        window.RKFoodieSelectedStore=selected;
+        select.innerHTML=stores.map(s=>`<option value="${rkStoreSafe(s.id)}" ${String(s.id)===String(selected.id)?'selected':''} ${s.is_open===false?'disabled':''}>${rkStoreSafe(s.name)}${s.is_open===false?' · বন্ধ':''}</option>`).join('');
+        select.value=String(selected.id);
+        if(typeof window.rkSetSelectedStoreForOrder==='function')window.rkSetSelectedStoreForOrder(selected);
+        rkApplyStoreFilter();
+      }
+      document.getElementById('rkStoreSelect')?.addEventListener('change',event=>{
+        const next=(window.RKFoodieStores||[]).find(s=>String(s.id)===String(event.target.value));
+        if(!next||next.is_open===false)return;
+        if(Array.isArray(cart)&&cart.length&&String(cart[0].store_id||'')!==String(next.id)){
+          alert('তোমার কার্টে অন্য দোকানের খাবার আছে। আগে কার্ট খালি করে তারপর দোকান পরিবর্তন করো।');
+          event.target.value=String(window.RKFoodieSelectedStore?.id||'');return;
+        }
+        window.RKFoodieSelectedStore=next;
+        if(typeof window.rkSetSelectedStoreForOrder==='function')window.rkSetSelectedStoreForOrder(next);
+        rkApplyStoreFilter();
+      });
       async function loadLiveContent() {
+        try {
+          const stores = await fetchRows('stores');
+          rkApplyStores(stores);
+        } catch (e) { console.warn('RK Foodie: could not load stores from Supabase. Check stores table and public read policy.', e.message); }
         try {
           const foods = await fetchRows(RK_TABLES.foods);
           applyFoods(foods);
+          rkApplyStoreFilter();
         } catch (e) { console.warn('RK Foodie: could not load foods from Supabase. Check table name and SELECT policy.', e.message); }
         try {
           const banners = await fetchRows(RK_TABLES.banners, 'sort_order');
@@ -5101,14 +5198,14 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 <script id="rk-distance-based-delivery-pricing">
 (function(){
  'use strict';
- const config=window.RKFoodieDeliveryConfig=Object.freeze({
+ const initialStore=window.RKFoodieSelectedStore||{id:'store-1792521742008',name:'Yummy 😋',address:'Yummy, Labpur, Labhpur, Birbhum, West Bengal, India',latitude:23.8107014,longitude:87.7984388};
+ const config=window.RKFoodieDeliveryConfig={
   BASE_CHARGE:25,FREE_KM:2,PER_KM_CHARGE:8,
   MIN_ORDER_DISTANCE_KM:5,MIN_ORDER_VALUE:199,
   MAX_DELIVERY_KM:10,ENFORCE_MAX_RANGE:true,
-  // Verified Yummy store GPS saved in public.stores.
-  PICKUP_LAT:23.8107014,PICKUP_LNG:87.7984388,
-  STORE_ID:'store-1792521742008',STORE_NAME:'Yummy 😋',STORE_ADDRESS:'Yummy, Labpur, Labhpur, Birbhum, West Bengal, India'
- });
+  PICKUP_LAT:Number(initialStore.latitude)||23.8107014,PICKUP_LNG:Number(initialStore.longitude)||87.7984388,
+  STORE_ID:String(initialStore.id||'store-1792521742008'),STORE_NAME:String(initialStore.name||'Yummy 😋'),STORE_ADDRESS:String(initialStore.address||'')
+ };
  const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
  const valid=(lat,lng)=>Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&(lat!==0||lng!==0);
  const rad=n=>n*Math.PI/180;
@@ -5158,6 +5255,19 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   return q;
  }
  window.RKFoodieDelivery={config,getQuote,haversineKm,refresh};
+ window.rkSetSelectedStoreForOrder=function(store){
+   if(!store)return;
+   config.STORE_ID=String(store.id||'');
+   config.STORE_NAME=String(store.name||'');
+   config.STORE_ADDRESS=String(store.address||'');
+   config.PICKUP_LAT=Number(store.latitude);
+   config.PICKUP_LNG=Number(store.longitude);
+   window.RKFoodieRoadDistanceCache=null;
+   refresh();
+   const loc=window.RKCustomerLocation||{};
+   const lat=Number(loc.lat),lng=Number(loc.lng);
+   if(Number.isFinite(lat)&&Number.isFinite(lng)&&typeof window.RKFoodieDelivery.updateRoadDistance==='function')window.RKFoodieDelivery.updateRoadDistance(lat,lng);
+ };
  window.RKFoodieDelivery.updateRoadDistance=async function(lat,lng){
   if(!valid(lat,lng)||!valid(config.PICKUP_LAT,config.PICKUP_LNG))return null;
   const url=`https://router.project-osrm.org/route/v1/driving/${config.PICKUP_LNG},${config.PICKUP_LAT};${lng},${lat}?overview=false&steps=false`;
