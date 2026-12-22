@@ -6066,12 +6066,24 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
     return {minute:out.hour*60+out.minute,second:out.second};
   };
   const isClosed=()=>timeParts().minute>=END;
-  const message='আজকের অর্ডার নেওয়া বন্ধ। আগামীকাল আবার অর্ডার করতে পারবেন। ❤️';
+  const message='আজকের অর্ডার নেওয়া বন্ধ। আগামীকাল আবার অর্ডার করতে পারবেন। RK Foodie-তে থাকার জন্য ধন্যবাদ। 🫡🌷';
+  function showClosedToast(){
+    let toast=document.getElementById('rkNightOrderToast');
+    if(!toast){
+      toast=document.createElement('div'); toast.id='rkNightOrderToast';
+      toast.setAttribute('role','status'); toast.setAttribute('aria-live','polite');
+      Object.assign(toast.style,{position:'fixed',left:'50%',bottom:'24px',transform:'translateX(-50%)',zIndex:'999999',width:'min(92vw,390px)',padding:'13px 16px',borderRadius:'13px',background:'#e5f7eb',border:'1px solid #86c99a',color:'#246b3b',boxShadow:'0 8px 28px rgba(0,0,0,.18)',fontSize:'13px',lineHeight:'1.5',fontWeight:'600',textAlign:'center',opacity:'0',transition:'opacity .2s'});
+      document.body.appendChild(toast);
+    }
+    toast.textContent=message; toast.style.opacity='1';
+    clearTimeout(window.__rkNightToastTimer);
+    window.__rkNightToastTimer=setTimeout(()=>{toast.style.opacity='0';},3600);
+  }
   function ensureTimer(){
     let el=document.getElementById('rkNightlyOrderTimer'); if(el)return el;
     el=document.createElement('section'); el.id='rkNightlyOrderTimer'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
-    const anchor=document.getElementById('rkStoreSelectedInfo')||document.getElementById('rkStoreCount')||document.querySelector('main');
-    if(anchor) anchor.insertAdjacentElement('afterend',el); else document.body.prepend(el);
+    const anchor=document.getElementById('rkStoreSelectedInfo')||document.getElementById('rkStoreCount')||document.querySelector('main')||document.body;
+    if(anchor===document.body) anchor.prepend(el); else anchor.insertAdjacentElement('afterend',el);
     return el;
   }
   function update(){
@@ -6089,19 +6101,27 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
     }else{
       el.style.display='none'; el.className=''; el.textContent='';
     }
-    const closed=minute>=END;
+    // Do not disable order buttons here: clicks must reach the guard so the customer sees the toast.
     document.querySelectorAll('#foodDetailsMain button,#rkOrderSheet button,#cartFooter button,button[onclick*="addToCart"],button[onclick*="orderFromFoodDetails"],button[onclick*="proceedToCheckout"],button[onclick*="submitOrder"]').forEach(btn=>{
-      if(!btn.dataset.rkNightOriginalDisabled) btn.dataset.rkNightOriginalDisabled=btn.disabled?'1':'0';
-      if(closed){btn.disabled=true;btn.setAttribute('aria-disabled','true');btn.title=message;}
-      else if(btn.dataset.rkNightOriginalDisabled==='0') {btn.disabled=false;btn.removeAttribute('aria-disabled');btn.removeAttribute('title');}
+      if(closed){btn.setAttribute('aria-disabled','true');btn.title=message;}
+      else {btn.removeAttribute('aria-disabled');if(btn.title===message)btn.removeAttribute('title');}
     });
   }
   const previous=window.rkCanPlaceStoreOrder;
   window.rkCanPlaceStoreOrder=function(showMessage){
-    if(isClosed()) { if(showMessage!==false) alert(message); return false; }
+    if(isClosed()) { if(showMessage!==false) showClosedToast(); return false; }
     return typeof previous==='function'?previous.apply(this,arguments):false;
   };
   window.rkIsNightOrderingClosed=isClosed;
+  document.addEventListener('click',function(event){
+    if(!isClosed()) return;
+    const target=event.target && event.target.closest ? event.target.closest('button,[role=button],a') : null;
+    if(!target) return;
+    const text=(target.innerText||target.textContent||'').trim().toLowerCase();
+    const action=target.getAttribute('onclick')||'';
+    const looksLikeOrder=/add.?cart|buy.?now|checkout|order|অর্ডার|কার্ট|কিনুন/i.test(text+' '+action);
+    if(looksLikeOrder){event.preventDefault();event.stopImmediatePropagation();showClosedToast();}
+  },true);
   function start(){update();setInterval(update,1000);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
