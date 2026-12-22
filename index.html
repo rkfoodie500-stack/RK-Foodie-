@@ -1301,15 +1301,37 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
   const email=$('rkSettingsProfileEmail')?.textContent||'';
   const landmark=$('rkSettingsProfileAddress')?.textContent||'';
   const pinMatch=address.match(/(?:^|[, ]|PIN(?:\s*code)?\s*:?)\s*(\d{6})(?:$|[, ])/i);
-  $('rkFinalCustomerDetails').innerHTML=`<div class="rk-final-customer-row"><i class="fa-solid fa-user"></i><div><p class="text-[10px] text-slate-400">নাম</p><strong>${esc(name)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-phone"></i><div><p class="text-[10px] text-slate-400">মোবাইল</p><strong>${esc(phone)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-envelope"></i><div><p class="text-[10px] text-slate-400">ইমেল</p><strong class="break-all">${esc(email||'Google account থেকে ইমেল পাওয়া যায়নি')}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-location-dot"></i><div><p class="text-[10px] text-slate-400">ডেলিভারি ঠিকানা</p><strong>${esc(address)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-map-pin"></i><div><p class="text-[10px] text-slate-400">PIN কোড</p><strong>${esc(pinMatch?pinMatch[1]:'সেভ করা ঠিকানা থেকে পাওয়া যায়নি')}</strong></div></div>`;
+  $('rkFinalCustomerDetails').innerHTML=`<div class="rk-final-customer-row"><i class="fa-solid fa-user"></i><div><p class="text-[10px] text-slate-400">নাম</p><strong>${esc(name)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-phone"></i><div><p class="text-[10px] text-slate-400">মোবাইল</p><strong>${esc(phone)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-envelope"></i><div><p class="text-[10px] text-slate-400">ইমেল</p><strong class="break-all">${esc(email||'Google account থেকে ইমেল পাওয়া যায়নি')}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-location-dot"></i><div><p class="text-[10px] text-slate-400">ডেলিভারি ঠিকানা</p><strong>${esc(address)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-map-pin"></i><div><p class="text-[10px] text-slate-400">PIN কোড</p><strong>${esc(pinMatch?pinMatch[1]:'সেভ করা ঠিকানা থেকে পাওয়া যায়নি')}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-location-crosshairs"></i><div><p class="text-[10px] text-slate-400">সঠিক ডেলিভারি GPS</p><strong>${Number.isFinite(Number(window.RKCustomerLocation?.lat))?Number(window.RKCustomerLocation.lat).toFixed(7):'—'}, ${Number.isFinite(Number(window.RKCustomerLocation?.lng))?Number(window.RKCustomerLocation.lng).toFixed(7):'—'}</strong></div></div>`;
   $('rkFinalFoodSubtotal').textContent=money(currentSubtotal());
   $('rkFinalDeliveryFee').textContent=money(DELIVERY_FEE);
   $('rkFinalTotal').textContent=money(currentTotal());const payment=document.querySelector('input[name="payment"]:checked');$('rkFinalPayment').textContent=payment?(payment.value==='Cash on Delivery'?'ক্যাশ অন ডেলিভারি':payment.value):'ক্যাশ অন ডেলিভারি';
  }
  window.renderRKFinalCheckout=renderFinal;
  window.closeFinalCheckout=function(){const modal=$('rkFinalCheckout');if(!modal)return;modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';};
- window.openFinalCheckout=function(){if(!getCart().length){alert('প্রথমে কার্টে খাবার যোগ করুন।');return;}renderFinal();const modal=$('rkFinalCheckout');modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';};
- window.confirmFinalCheckout=function(){const name=$('custName')?.value.trim(),phone=$('custPhone')?.value.trim(),address=$('custAddress')?.value.trim(),digits=(phone||'').replace(/\D/g,'');if(!name||!phone||digits.length<10||digits.length>15||!address){window.closeFinalCheckout();if(typeof window.toggleCart==='function')window.toggleCart(true);const target=!name?$('custName'):!phone||digits.length<10||digits.length>15?$('custPhone'):$('custAddress');target?.focus();alert(!name?'অর্ডার সম্পূর্ণ করতে আপনার নাম লিখুন।':!phone||digits.length<10||digits.length>15?'সঠিক মোবাইল নম্বর লিখুন (১০–১৫টি সংখ্যা)।':'অর্ডার সম্পূর্ণ করতে সম্পূর্ণ ঠিকানা লিখুন।');return;}window.closeFinalCheckout();if(typeof window.submitOrderViaWhatsApp==='function')window.submitOrderViaWhatsApp();};
+ window.openFinalCheckout=function(){
+  if(!getCart().length){alert('প্রথমে কার্টে খাবার যোগ করুন।');return;}
+  const loc=window.RKCustomerLocation||{},lat=Number(loc.lat),lng=Number(loc.lng);
+  const valid=Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat!==0||lng!==0);
+  if(!valid){
+    if(typeof window.closeOrderSheet==='function')window.closeOrderSheet();
+    if(typeof window.toggleCart==='function')window.toggleCart(true);
+    setTimeout(()=>{const status=$('rkLocationStatus');if(status)status.textContent='Buy Now করার আগে My Location চাপুন অথবা ম্যাপে নীল পিন বসিয়ে লোকেশন নির্বাচন করুন।';$('getCurrentLocationBtn')?.scrollIntoView({behavior:'smooth',block:'center'});},120);
+    return;
+  }
+  renderFinal();const modal=$('rkFinalCheckout');modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ };
+ window.confirmFinalCheckout=function(){
+  const name=$('custName')?.value.trim(),phone=$('custPhone')?.value.trim(),address=$('custAddress')?.value.trim(),digits=(phone||'').replace(/\D/g,'');
+  const loc=window.RKCustomerLocation||{},lat=Number(loc.lat),lng=Number(loc.lng),validGPS=Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&(lat!==0||lng!==0);
+  if(!name||!phone||digits.length<10||digits.length>15||!address||!validGPS){
+    window.closeFinalCheckout();if(typeof window.toggleCart==='function')window.toggleCart(true);
+    const target=!name?$('custName'):!phone||digits.length<10||digits.length>15?$('custPhone'):!address?$('custAddress'):$('getCurrentLocationBtn');
+    target?.focus();
+    alert(!name?'অর্ডার সম্পূর্ণ করতে আপনার নাম লিখুন।':!phone||digits.length<10||digits.length>15?'সঠিক মোবাইল নম্বর লিখুন (১০–১৫টি সংখ্যা)।':!address?'অর্ডার সম্পূর্ণ করতে সম্পূর্ণ ঠিকানা লিখুন।':'অর্ডার সম্পূর্ণ করতে My Location চাপুন অথবা ম্যাপে সঠিক পিন বসান।');
+    return;
+  }
+  window.closeFinalCheckout();if(typeof window.submitOrderViaWhatsApp==='function')window.submitOrderViaWhatsApp();
+ };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rkFinalCheckout')?.classList.contains('is-open'))window.closeFinalCheckout();});
 })();
 </script>
@@ -2386,10 +2408,8 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
             updateCartUI();
             document.getElementById('detailsCartBadge').textContent = cart.reduce((sum, food) => sum + food.quantity, 0);
             const notice = document.getElementById('foodDetailOrderNotice');
-            notice.textContent = `${item.title} কার্টে যোগ হয়েছে। ডেলিভারি ঠিকানা দিন এবং Buy Now চাপুন।`;
+            notice.textContent = `${item.title} অর্ডার কার্টে যোগ হয়েছে। উপরের ব্যাগ আইকনে চাপ দিয়ে অর্ডার সম্পূর্ণ করুন।`;
             notice.classList.remove('hidden');
-            // Order Now must take the customer straight to the cart.
-            if (typeof toggleCart === 'function') toggleCart(true);
         }
 
         // Live Search Filter
@@ -3445,7 +3465,11 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
   window.orderFromFoodDetails=function(itemId){
     const item=foodItems.find(food=>String(food.id)===String(itemId));if(!item)return;
     const existing=cart.find(food=>String(food.id)===String(itemId));if(existing)existing.quantity=(Number(existing.quantity)||1)+1;else cart.push({...item,quantity:1});
-    saveCart();if(typeof window.updateCartUI==='function')window.updateCartUI();renderSheet();openSheet();
+    saveCart();if(typeof window.updateCartUI==='function')window.updateCartUI();
+    if(typeof window.closeOrderSheet==='function')window.closeOrderSheet();
+    if(typeof window.toggleCart==='function')window.toggleCart(true);
+    // Keep the customer in the cart flow; location is requested there via My Location.
+    setTimeout(()=>{const drawer=document.getElementById('cartDrawer');if(drawer)drawer.scrollTop=0;},80);
   };
   window.changeSavedCartQuantity=function(itemId,change){
     const item=cart.find(food=>String(food.id)===String(itemId));if(!item)return;item.quantity=(Number(item.quantity)||1)+change;if(item.quantity<=0)cart.splice(cart.indexOf(item),1);
@@ -3611,28 +3635,61 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
    return nearest&&nearest.distance<=2500?nearest:null;
  }
  async function showPlaceName(lat,lng,source){
-   const request=++geocodeRequest,placeEl=$('rkSelectedPlaceName');
-   if(placeEl)placeEl.textContent='ম্যাপের কাছের এলাকার নাম খোঁজা হচ্ছে…';
-   // Wait briefly for the MAP RK village list if the customer taps GPS before it finishes loading.
+   const request=++geocodeRequest,placeEl=$('rkSelectedPlaceName'),addressBox=$('custAddress');
+   if(placeEl)placeEl.textContent='আপনার ঠিকানা খোঁজা হচ্ছে…';
+   setStatus('GPS পাওয়া গেছে · কাছের রাস্তা ও এলাকার ঠিকানা খোঁজা হচ্ছে…');
+   // Wait for MAP RK locality data; never alter the exact GPS coordinates.
    if(!mapRKVillages.length){
-     for(let i=0;i<20&&!mapRKVillages.length;i++)await new Promise(resolve=>setTimeout(resolve,250));
+     for(let i=0;i<24&&!mapRKVillages.length;i++)await new Promise(resolve=>setTimeout(resolve,250));
    }
    if(request!==geocodeRequest)return;
    const nearest=findNearestMapRKPlace(Number(lat),Number(lng));
-   const addressBox=$('custAddress');
-   if(nearest){
+   let addressParts=[];
+   // Nominatim contributes readable road/house/locality text only. Its returned coordinates are never used.
+   try{
+     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+     let response;
+     try{
+       response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng),{
+         method:'GET',headers:{'Accept':'application/json','Accept-Language':'bn,en'},signal:controller.signal,cache:'no-store'
+       });
+     }finally{clearTimeout(timer)}
+     if(response.ok){
+       const data=await response.json(),a=data&&data.address||{};
+       addressParts=[
+         a.house_number,a.road,a.pedestrian,a.residential,a.neighbourhood,a.suburb,
+         a.hamlet,a.village,a.town,a.city_district,a.county,a.state_district,
+         a.state,a.postcode
+       ].filter(Boolean).map(String);
+     }
+   }catch(error){console.warn('RK Foodie reverse address lookup:',error)}
+   if(request!==geocodeRequest)return;
+   const unique=(arr)=>arr.filter((v,i)=>arr.findIndex(x=>x.toLocaleLowerCase()===v.toLocaleLowerCase())===i);
+   const parts=unique(addressParts);
+   if(nearest&&nearest.name&&!parts.some(x=>x.toLocaleLowerCase()===nearest.name.toLocaleLowerCase()))parts.push(nearest.name);
+   const readable=parts.join(', ');
+   if(readable){
+     if(placeEl)placeEl.textContent=nearest?nearest.name+' · '+readable:readable;
+     if(addressBox&&['gps','map-click','map-drag'].includes(source)){
+       addressBox.value=readable;
+       addressBox.dispatchEvent(new Event('input',{bubbles:true}));
+       addressBox.dispatchEvent(new Event('change',{bubbles:true}));
+     }
+     setStatus('ঠিকানা পাওয়া গেছে। GPS পিনের সঠিক Latitude/Longitude অপরিবর্তিত আছে।');
+   }else if(nearest){
      if(placeEl)placeEl.textContent=nearest.name;
      if(addressBox&&['gps','map-click','map-drag'].includes(source)){
        addressBox.value=nearest.name;
        addressBox.dispatchEvent(new Event('input',{bubbles:true}));
        addressBox.dispatchEvent(new Event('change',{bubbles:true}));
      }
-     setStatus(`MAP RK এলাকার নাম: ${nearest.name} · নিকটতম ম্যাপ-লেবেল ${Math.round(nearest.distance)} মিটার দূরে`);
+     setStatus('MAP RK থেকে কাছের এলাকার নাম পাওয়া গেছে: '+nearest.name+'। বাড়ি/রাস্তার বিবরণ প্রয়োজন হলে ঠিকানায় যোগ করুন।');
    }else{
-     if(placeEl)placeEl.textContent='কাছাকাছি MAP RK এলাকার নাম পাওয়া যায়নি';
-     setStatus('GPS পয়েন্ট পাওয়া গেছে, কিন্তু ২.৫ কিমির মধ্যে MAP RK-এর কোনো এলাকার নাম নেই। ম্যাপে নীল পিনটি ঠিক জায়গায় সরিয়ে দিন বা ঠিকানা লিখুন।');
+     if(placeEl)placeEl.textContent='GPS পয়েন্ট পাওয়া গেছে';
+     setStatus('GPS পয়েন্ট পাওয়া গেছে, কিন্তু ঠিকানার নাম পাওয়া যায়নি। নীল পিন ঠিক রেখে ঠিকানার ঘরে বাড়ি/রাস্তার বিবরণ লিখুন।');
    }
  }
+
  function updateSelectedLocationInfo(){
    const latEl=$('rkSelectedLatitude'),lngEl=$('rkSelectedLongitude'),distanceEl=$('rkSelectedDistance');
    const placeEl=$('rkSelectedPlaceName');
@@ -3665,7 +3722,8 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
    }
    setStatus(`লোকেশন সেট হয়েছে: ${locationState.lat.toFixed(6)}, ${locationState.lng.toFixed(6)}${accuracy?` (GPS নির্ভুলতা প্রায় ${Math.round(accuracy)} মিটার)`:''}`);
    if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.refresh==='function')window.RKFoodieDelivery.refresh();
-   if(source==='gps'||source==='map-click'||source==='map-drag')showPlaceName(locationState.lat,locationState.lng,source);
+   locationState.placePromise=(source==='gps'||source==='map-click'||source==='map-drag')
+     ?showPlaceName(locationState.lat,locationState.lng,source):Promise.resolve();
    if(window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.updateRoadDistance==='function')window.RKFoodieDelivery.updateRoadDistance(locationState.lat,locationState.lng);
    return locationState;
  }
@@ -3783,27 +3841,8 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
      const {latitude,longitude,accuracy}=position.coords;
      await initMap();
      saveCoords(latitude,longitude,'gps',accuracy);
-     // Resolve a readable street-level address while keeping the GPS coordinates unchanged.
-     setStatus('GPS পাওয়া গেছে। সম্পূর্ণ ঠিকানা খোঁজা হচ্ছে…');
-     const controller=new AbortController();
-     const timeoutId=setTimeout(()=>controller.abort(),10000);
-     try{
-       const response=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,{
-         headers:{'Accept':'application/json'},signal:controller.signal
-       });
-       if(!response.ok)throw new Error('Address lookup failed');
-       const data=await response.json();
-       const a=data.address||{};
-       const parts=[[(a.house_number||''), (a.road||'')].filter(Boolean).join(' '),a.building,a.neighbourhood||a.suburb||a.quarter,a.village||a.hamlet||a.town||a.city||a.municipality,a.county||a.state_district,a.state,a.postcode,a.country].map(x=>String(x||'').trim()).filter(Boolean);
-       const address=[...new Set(parts.filter(Boolean))].join(', ')||String(data.display_name||'').trim();
-       if(!address)throw new Error('No readable address found');
-       const addressBox=$('custAddress');
-       if(addressBox){addressBox.value=address;addressBox.dispatchEvent(new Event('input',{bubbles:true}));}
-       setStatus('সম্পূর্ণ ডেলিভারি ঠিকানা পাওয়া গেছে। ঠিকানাটি মিলিয়ে নিন।');
-     }catch(addressError){
-       console.warn('RK Foodie reverse geocoding:',addressError);
-       setStatus('GPS লোকেশন সেট হয়েছে, কিন্তু সম্পূর্ণ ঠিকানা পাওয়া যায়নি। ঠিকানা হাতে লিখে দিন।');
-     }finally{clearTimeout(timeoutId);}
+     // Keep the loading state until the readable address / MAP RK locality lookup finishes.
+     await (locationState.placePromise||Promise.resolve());
    }catch(error){
      const messages={1:'লোকেশন অনুমতি দেওয়া হয়নি। ব্রাউজারের Location permission Allow করুন।',2:'GPS লোকেশন পাওয়া যায়নি। Location চালু করে আবার চেষ্টা করুন।',3:'GPS পেতে সময় শেষ হয়েছে। আবার চেষ্টা করুন।'};
      setStatus(messages[error.code]||'GPS লোকেশন নেওয়া যায়নি। ম্যাপে ট্যাপ করে লোকেশন সেট করতে পারেন।');
@@ -5295,29 +5334,10 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    return display||'';
  }
  async function reverseGeocode(lat,lng){
-   // Nominatim provides a readable address; the original GPS point remains authoritative.
-   const controller=new AbortController();
-   const timer=setTimeout(()=>controller.abort(),10000);
-   try{
-     const response=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,{
-       headers:{'Accept':'application/json'},signal:controller.signal
-     });
-     if(!response.ok)throw new Error('Reverse geocoding request failed');
-     const data=await response.json();
-     const address=formatReverseAddress(data);
-     if(address)return address;
-     throw new Error('No readable address returned');
-   }catch(error){
-     // MAP RK remains a useful locality-level fallback if street-level lookup is unavailable.
-     if(typeof window.rkResolveMAPRKPlace==='function'){
-       const nearest=await Promise.race([
-         window.rkResolveMAPRKPlace(lat,lng),
-         new Promise((_,reject)=>setTimeout(()=>reject(new Error('MAP RK lookup timed out')),8000))
-       ]);
-       if(nearest&&nearest.name)return String(nearest.name).trim();
-     }
-     throw error;
-   }finally{clearTimeout(timer);}
+   if(typeof window.rkResolveMAPRKPlace!=='function')throw new Error('MAP RK এলাকার নাম খোঁজার ব্যবস্থা প্রস্তুত নয়');
+   const nearest=await window.rkResolveMAPRKPlace(lat,lng);
+   // Never substitute a generic geocoder result or its approximate coordinates for the customer's GPS point.
+   return nearest&&nearest.name?String(nearest.name).trim():'';
  }
  function clearOldCheckoutLocation(){
    const lat=$('customer_lat'),lng=$('customer_lng');
