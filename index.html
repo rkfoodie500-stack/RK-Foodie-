@@ -5630,5 +5630,285 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 })();
 </script>
 
+
+
+<!-- RK Foodie targeted patch: centralized store isolation + partner ordering gate -->
+<script id="rk-store-isolation-ordering-patch">
+(function () {
+  'use strict';
+
+  const state = window.RKFoodieOrderingState = {
+    storeId: '',
+    enabled: false,
+    loading: true,
+    error: '',
+    checkedAt: 0
+  };
+
+  const clean = value => String(value == null ? '' : value).trim();
+  const norm = value => clean(value).toLocaleLowerCase();
+  const selectedStore = () => window.RKFoodieSelectedStore || null;
+
+  // Resolve food ownership using IDs first, then the supported legacy name fields.
+  // If a selected store exists, unidentifiable food is excluded (fail closed).
+  function belongsToSelectedStore(food, store) {
+    if (!food || !store) return false;
+    const selectedId = clean(store.id);
+    const selectedName = norm(store.name);
+    const ids = [food.store_id, food.storeId, food.store?.id, food.store?.store_id]
+      .map(clean).filter(Boolean);
+    if (ids.length) return !!selectedId && ids.includes(selectedId);
+
+    const names = [food.store, food.store_name, food.storeName, food.restaurant,
+      food.store?.name, food.store?.store_name].map(norm).filter(Boolean);
+    return !!selectedName && names.includes(selectedName);
+  }
+
+  window.rkFoodBelongsToSelectedStore = belongsToSelectedStore;
+  window.rkGetSelectedStoreFoods = function (items) {
+    const store = selectedStore();
+    const source = Array.isArray(items) ? items : (Array.isArray(window.foodItems) ? window.foodItems : []);
+    return store ? source.filter(food => belongsToSelectedStore(food, store)) : [];
+  };
+
+  function orderingMessage() {
+    if (state.loading) return 'দোকানের অনলাইন অর্ডারিং স্ট্যাটাস যাচাই করা হচ্ছে…';
+    if (state.error || !state.checkedAt) return 'দোকানের অর্ডারিং স্ট্যাটাস পাওয়া যাচ্ছে না। নিরাপত্তার জন্য অর্ডার সাময়িকভাবে বন্ধ রয়েছে।';
+    return 'এই দোকানে বর্তমানে Online Ordering বন্ধ রয়েছে। খাবার দেখা যাবে, তবে এখন অর্ডার করা যাবে না।';
+  }
+
+  function paintOrderingStatus() {
+    const store = selectedStore();
+    const host = document.getElementById('rkStoreSelectedInfo');
+    if (!host) return;
+    let note = document.getElementById('rkOrderingStatusNotice');
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'rkOrderingStatusNotice';
+      note.setAttribute('role', 'status');
+      note.style.cssText = 'margin-top:7px;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:600;';
+      host.insertAdjacentElement('afterend', note);
+    }
+    if (!store) {
+      note.hidden = true;
+    } else if (state.loading || state.error || !state.checkedAt || !state.enabled) {
+      note.hidden = false;
+      note.textContent = orderingMessage();
+      note.style.background = state.enabled && !state.loading ? '#dcfce7' : '#fff7ed';
+      note.style.color = state.enabled && !state.loading ? '#166534' : '#9a3412';
+    } else {
+      note.hidden = true;
+    }
+    document.querySelectorAll('#foodDetailsMain button, #rkOrderSheet button, #cartFooter button')
+      .forEach(button => {
+        const action = (button.getAttribute('onclick') || '') + ' ' + (button.textContent || '');
+        if (/addFoodToSavedCart|orderFromFoodDetails|addToCart|Buy Now|Buy now/i.test(action)) {
+          button.disabled = !state.enabled || state.loading || !!state.error;
+          button.setAttribute('aria-disabled', String(button.disabled));
+          button.title = button.disabled ? orderingMessage() : '';
+        }
+      });
+  }
+
+  window.rkCanPlaceStoreOrder = function (showMessage) {
+    const ok = !!selectedStore() && !state.loading && !state.error &&
+      !!state.checkedAt && state.enabled && state.storeId === clean(selectedStore()?.id);
+    if (!ok && showMessage !== false) alert(orderingMessage());
+    return ok;
+  };
+
+  async function refreshOrderingStatus(store, suppliedFresh) {
+    store = store || selectedStore();
+    const id = clean(store?.id);
+    state.storeId = id;
+    state.loading = true;
+    state.error = '';
+    state.checkedAt = 0;
+    state.enabled = false;
+    paintOrderingStatus();
+
+    if (!id) {
+      state.loading = false;
+      state.error = 'No selected store';
+      paintOrderingStatus();
+      return false;
+    }
+
+    try {
+      let row = suppliedFresh || store;
+      const client = window.RKFoodieSupabase;
+      // Re-read on every store selection so a partner's latest toggle is respected.
+      if (client && typeof client.from === 'function') {
+        const result = await client.from('stores').select('id,ordering_enabled').eq('id', id).maybeSingle();
+        if (result.error) throw result.error;
+        if (!result.data) throw new Error('Store ordering status not found');
+        row = result.data;
+      }
+      if (clean(selectedStore()?.id) !== id) return false;
+      if (typeof row?.ordering_enabled !== 'boolean') throw new Error('ordering_enabled is missing or invalid');
+      state.enabled = row.ordering_enabled;
+      state.loading = false;
+      state.checkedAt = Date.now();
+      paintOrderingStatus();
+      return state.enabled;
+    } catch (error) {
+      if (clean(selectedStore()?.id) === id) {
+        state.loading = false;
+        state.enabled = false;
+        state.error = clean(error?.message || error) || 'Ordering status unavailable';
+        paintOrderingStatus();
+      }
+      console.warn('RK Foodie: ordering status could not be verified; ordering is blocked.', error);
+      return false;
+    }
+  }
+  window.rkRefreshOrderingStatus = refreshOrderingStatus;
+
+  // Keep every grid-rendering path constrained, including search and category results.
+  const originalRenderFoodGrid = window.renderFoodGrid;
+  if (typeof originalRenderFoodGrid === 'function') {
+    window.renderFoodGrid = function (items) {
+      const safeItems = window.rkGetSelectedStoreFoods(items);
+      return originalRenderFoodGrid.call(this, safeItems);
+    };
+  }
+
+  // Category/search filters use the same centralized ownership resolver.
+  if (typeof window.selectCategory === 'function') {
+    const originalSelectCategory = window.selectCategory;
+    window.selectCategory = function (categoryId) {
+      const result = originalSelectCategory.apply(this, arguments);
+      if (typeof window.rkApplyStoreFilter === 'function') window.rkApplyStoreFilter();
+      return result;
+    };
+  }
+  if (typeof window.filterItems === 'function') {
+    const originalFilterItems = window.filterItems;
+    window.filterItems = function () {
+      const result = originalFilterItems.apply(this, arguments);
+      return result;
+    };
+  }
+
+  // Related-food cards are restricted to the currently selected store.
+  if (typeof window.openFoodDetails === 'function') {
+    const originalOpenFoodDetails = window.openFoodDetails;
+    window.openFoodDetails = function (itemId) {
+      const item = (Array.isArray(window.foodItems) ? window.foodItems : [])
+        .find(food => String(food.id) === String(itemId));
+      if (!item || !belongsToSelectedStore(item, selectedStore())) return;
+      const result = originalOpenFoodDetails.apply(this, arguments);
+      const current = (Array.isArray(window.foodItems) ? window.foodItems : [])
+        .filter(food => belongsToSelectedStore(food, selectedStore()) && String(food.id) !== String(itemId));
+      const box = document.getElementById('foodDetailsRelated');
+      if (box) {
+        // Re-render the related section through the existing detail renderer's markup.
+        const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        box.innerHTML = current.map(food => `<article class="rk-related-card hover:shadow-md transition">
+          <span class="rk-related-media"><img role="button" tabindex="0" data-food-id="${esc(food.id)}" onclick="openFoodDetails(this.dataset.foodId,false)" src="${esc(food.image || 'https://placehold.co/180x160/1B2B48/FFFFFF?text=Food')}" alt="${esc(food.title)}"></span>
+          <span class="min-w-0 flex-1" role="button" tabindex="0" data-food-id="${esc(food.id)}" onclick="openFoodDetails(this.dataset.foodId,false)"><span class="block text-sm font-bold">${esc(food.title)}</span><span class="block text-xs mt-1">${esc(food.restaurant || food.storeName || '')}</span><span class="block text-sm font-extrabold mt-2">₹${Number(food.price)||0}</span></span>
+        </article>`).join('');
+      }
+      paintOrderingStatus();
+      return result;
+    };
+  }
+
+  // Guard all existing add/order entry points, including the enhanced cart sheet.
+  ['addToCart', 'addFoodToSavedCart', 'orderFromFoodDetails'].forEach(name => {
+    const original = window[name];
+    if (typeof original !== 'function') return;
+    window[name] = function (itemId) {
+      if (!window.rkCanPlaceStoreOrder(true)) return;
+      const item = (Array.isArray(window.foodItems) ? window.foodItems : [])
+        .find(food => String(food.id) === String(itemId));
+      if (!item || !belongsToSelectedStore(item, selectedStore())) {
+        alert('নির্বাচিত দোকানের খাবারই কার্টে যোগ করা যাবে।');
+        return;
+      }
+      return original.apply(this, arguments);
+    };
+  });
+
+  // Guard checkout routing (Buy Now) and the final server insert / WhatsApp submission.
+  const originalProceed = window.proceedToCheckout;
+  if (typeof originalProceed === 'function') {
+    window.proceedToCheckout = function () {
+      if (!window.rkCanPlaceStoreOrder(true)) return;
+      return originalProceed.apply(this, arguments);
+    };
+  }
+  const originalSubmit = window.submitOrderViaWhatsApp;
+  if (typeof originalSubmit === 'function') {
+    window.submitOrderViaWhatsApp = async function () {
+      if (!window.rkCanPlaceStoreOrder(true)) return;
+      const storeId = clean(selectedStore()?.id);
+      // Revalidate immediately before the original submit routine reaches Supabase.
+      const stillEnabled = await refreshOrderingStatus(selectedStore());
+      if (!stillEnabled || storeId !== clean(selectedStore()?.id)) {
+        alert(orderingMessage());
+        return;
+      }
+      const items = (typeof cart !== 'undefined' && Array.isArray(cart)) ? cart : [];
+      if (items.some(item => !belongsToSelectedStore(item, selectedStore()))) {
+        alert('কার্টে অন্য দোকানের খাবার রয়েছে। অর্ডার দেওয়ার আগে কার্ট ঠিক করুন।');
+        return;
+      }
+      return originalSubmit.apply(this, arguments);
+    };
+  }
+
+
+  // Replace the legacy name-only category/search/store filters with the same resolver.
+  window.rkApplyStoreFilter = function () {
+    const store = selectedStore();
+    const base = window.rkGetSelectedStoreFoods();
+    const query = norm(document.getElementById('searchInput')?.value);
+    const filtered = base.filter(item =>
+      (typeof currentCategory === 'undefined' || currentCategory === 'all' || item.category === currentCategory) &&
+      (!query || norm(item.title).includes(query) || norm(item.restaurant || item.storeName || item.store).includes(query))
+    );
+    if (typeof window.renderFoodGrid === 'function') window.renderFoodGrid(filtered);
+    const info = document.getElementById('rkStoreSelectedInfo');
+    if (info && !store) info.textContent = 'অনুগ্রহ করে একটি দোকান নির্বাচন করুন।';
+    const title = document.getElementById('sectionTitle');
+    if (title && store) {
+      const category = (typeof categories !== 'undefined' && categories.find(c => c.id === currentCategory)) || null;
+      title.textContent = `${store.name} · ${category?.name || 'সকল খাবার'}`;
+    }
+  };
+  window.selectCategory = function (categoryId) {
+    if (typeof currentCategory !== 'undefined') currentCategory = categoryId;
+    if (typeof window.renderCategories === 'function') window.renderCategories();
+    window.rkApplyStoreFilter();
+  };
+  window.filterItems = function () { window.rkApplyStoreFilter(); };
+
+  // Refresh the status after stores have loaded or the customer changes stores.
+  function hookStoreSelection() {
+    const select = document.getElementById('rkStoreSelect');
+    if (!select || select.dataset.rkOrderingHooked) return;
+    select.dataset.rkOrderingHooked = '1';
+    select.addEventListener('change', () => {
+      const store = selectedStore();
+      refreshOrderingStatus(store);
+    });
+  }
+  const originalSetStore = window.rkSetSelectedStoreForOrder;
+  if (typeof originalSetStore === 'function') {
+    window.rkSetSelectedStoreForOrder = function (store) {
+      const result = originalSetStore.apply(this, arguments);
+      if (store && clean(store.id) !== state.storeId) refreshOrderingStatus(store);
+      return result;
+    };
+  }
+  hookStoreSelection();
+  document.addEventListener('DOMContentLoaded', hookStoreSelection, {once:true});
+
+  // A store can be selected before this patch initializes; load its current status now.
+  if (selectedStore()) refreshOrderingStatus(selectedStore());
+})();
+</script>
+
 </body>
 </html>
