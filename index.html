@@ -3164,6 +3164,10 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     }
   }
 
+  // Loaded only inside the native iOS app. Android keeps using its existing native bridge.
+  let rkIOSGoogleSignInModulePromise = null;
+  let rkIOSGoogleSignInInitialized = false;
+
   async function startGoogleSignIn() {
     const auth = authClient();
     if (!auth || typeof auth.signInWithOAuth !== 'function' || typeof auth.signInWithIdToken !== 'function') {
@@ -3180,6 +3184,28 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
         window.RKAndroidGoogleAuth.signInWithGoogle();
         return;
       }
+
+      // iOS: use the native Google account picker and pass its ID token to Supabase.
+      if (window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'ios') {
+        nativeGoogleSignInPending = true;
+        if (!rkIOSGoogleSignInModulePromise) {
+          rkIOSGoogleSignInModulePromise = import('https://esm.sh/@capawesome/capacitor-google-sign-in@9.1.0?bundle');
+        }
+        const { GoogleSignIn } = await rkIOSGoogleSignInModulePromise;
+        if (!rkIOSGoogleSignInInitialized) {
+          await GoogleSignIn.initialize({
+            clientId: '596746658840-h7fs0rqi2il78rq79hajrp7e7rjep264.apps.googleusercontent.com'
+          });
+          rkIOSGoogleSignInInitialized = true;
+        }
+        const googleResult = await GoogleSignIn.signIn();
+        if (!googleResult || !googleResult.idToken) {
+          throw new Error('Google did not return an ID token.');
+        }
+        await window.onRKNativeGoogleIdToken(googleResult.idToken, undefined);
+        return;
+      }
+
       const { error } = await auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.origin + window.location.pathname }
