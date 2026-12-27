@@ -1389,11 +1389,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
         <div class="rk-sheet-total"><span>খাবারের দাম</span><strong id="rkSheetFoodSubtotal">₹0</strong></div>
         <div class="rk-sheet-total"><span>ডেলিভারি চার্জ</span><strong id="rkSheetDeliveryFee">₹25</strong></div><div id="rkSheetDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div>
         <div class="rk-sheet-total" style="border-top:1px solid #e5e7eb;padding-top:9px;margin-top:2px;color:#172554"><span>সর্বমোট</span><strong id="rkSheetGrandTotal">₹25</strong></div>
-        <button type="button" id="rkBuyNowButton" class="rk-liquid-swipe" aria-label="Swipe to Buy Now">
-          <span class="rk-liquid-fill" aria-hidden="true"></span>
-          <span class="rk-liquid-label">Swipe to Buy Now</span>
-          <span class="rk-liquid-thumb" aria-hidden="true"><svg class="rk-liquid-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="rk-liquid-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
-        </button>
+        <button type="button" id="rkBuyNowButton" class="rk-buy-now-button rk-slide-buy" aria-label="Slide to continue to checkout"><span class="rk-slide-track-text">Slide to Buy Now</span><span class="rk-slide-knob" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></button>
         <p class="rk-sheet-footnote"><i class="fa-solid fa-shield-halved"></i> অর্ডার নিশ্চিত করার আগে আপনার ঠিকানা ও পেমেন্ট যাচাই করুন</p>
       </div>
     </section>
@@ -1434,11 +1430,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
     <p id="rkDeliveryDistanceStatus" class="text-[11px] leading-relaxed text-slate-500 mt-2" aria-live="polite">লোকেশন না থাকলে বেস ডেলিভারি চার্জ ₹২৫ প্রযোজ্য হবে।</p>
    </section>
    <section class="rk-final-card"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">পেমেন্ট সারাংশ</p><div class="flex justify-between text-sm text-slate-600 mb-2"><span>খাবারের দাম</span><strong id="rkFinalFoodSubtotal">₹0</strong></div><div class="flex justify-between text-sm text-slate-600 mb-2"><span>ডেলিভারি দূরত্ব</span><strong id="rkFinalDistance">— km</strong></div><div class="flex justify-between text-sm text-slate-600 mb-3"><span>ডেলিভারি চার্জ</span><strong id="rkFinalDeliveryFee">₹25</strong></div><div id="rkFinalDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div><div class="rk-final-total"><div><p class="text-xs font-bold text-orange-800">Total Amount</p><p class="text-[10px] text-orange-700 mt-1">খাবারের দাম + ডেলিভারি চার্জ</p></div><strong id="rkFinalTotal" class="text-2xl font-black text-slate-900">₹25</strong></div><div class="flex justify-between items-center text-xs text-slate-500 mt-4"><span>পেমেন্ট পদ্ধতি</span><strong id="rkFinalPayment" class="text-slate-800">Cash on Delivery</strong></div><p class="text-[10px] leading-relaxed text-slate-400 mt-3"><i class="fa-solid fa-lock mr-1"></i> Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।</p></section>
-   <section class="rk-final-card rk-final-wide"><button type="button" id="rkFinalContinueButton" class="rk-liquid-swipe rk-liquid-swipe-continue" aria-label="Swipe to Continue">
-     <span class="rk-liquid-fill" aria-hidden="true"></span>
-     <span class="rk-liquid-label">Swipe to Continue</span>
-     <span class="rk-liquid-thumb" aria-hidden="true"><svg class="rk-liquid-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="rk-liquid-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
-    </button><p class="text-center text-[10px] text-slate-400 mt-3">আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান</p></section>
+   <section class="rk-final-card rk-final-wide"><button type="button" id="rkFinalContinueButton" class="rk-final-continue" onclick="confirmFinalCheckout()"><i class="fa-solid fa-bag-shopping"></i><span>Continue</span><i class="fa-solid fa-arrow-right"></i></button><p class="text-center text-[10px] text-slate-400 mt-3">আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান</p></section>
   </main>
  </div>
 </section>
@@ -3705,7 +3697,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     const currentFee=quote?quote.fee:DELIVERY_FEE;
     const feeEl=document.getElementById('rkSheetDeliveryFee');if(feeEl)feeEl.textContent=money(currentFee);
     const savingEl=document.getElementById('rkSheetDeliverySavings');
-    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-party">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+quote.rawFee+'</s> → ₹'+quote.fee+'।</span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span><span class="rk-party">🎉</span>';savingEl.classList.add('is-visible');}
+    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-saving-label">Delivery charge reduced</span><span class="rk-saving-amount"><s>₹'+quote.rawFee+'</s><b>₹'+quote.fee+'</b></span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span>';savingEl.classList.add('is-visible');}
     else if(savingEl){savingEl.classList.remove('is-visible');savingEl.textContent='';}
     const total=document.getElementById('rkSheetGrandTotal');if(total)total.textContent=money(totalPrice()+currentFee);
     const buy=document.getElementById('rkBuyNowButton');if(buy)buy.disabled=cart.length===0;
@@ -5428,7 +5420,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    const el=document.getElementById(id);if(!el)return;
    if(q.deliveryDiscount>0){
     const off=q.deliveryDiscount;
-    el.innerHTML='<span class="rk-party" aria-hidden="true">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+q.rawFee+'</s> → ₹'+q.fee+'।</span><span class="rk-off">₹'+off+' OFF</span><span class="rk-party" aria-hidden="true">🎉</span>';
+    el.innerHTML='<span class="rk-saving-label">Delivery charge reduced</span><span class="rk-saving-amount"><s>₹'+q.rawFee+'</s><b>₹'+q.fee+'</b></span><span class="rk-off">₹'+off+' OFF</span>';
     el.classList.add('is-visible');
    }else{
     el.classList.remove('is-visible');el.textContent='';
@@ -6200,43 +6192,77 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
-<!-- RK Foodie: liquid swipe controls for Buy Now and Continue only -->
-<style id="rk-liquid-swipe-styles">
-.rk-liquid-swipe{--rk-swipe-accent:#ff6b00;position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;height:66px!important;min-height:66px!important;padding:4px!important;overflow:hidden!important;border:1.5px solid #ffd4b3!important;border-radius:999px!important;background:#fff1e6!important;color:#c2410c!important;box-shadow:0 8px 20px rgba(255,107,0,.13)!important;cursor:grab!important;touch-action:pan-y!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;-webkit-user-select:none!important;isolation:isolate!important}
-.rk-liquid-swipe .rk-liquid-fill{position:absolute;inset:0 auto 0 0;width:0%;border-radius:999px;background:linear-gradient(90deg,#ff7a00,#ff5500);pointer-events:none;z-index:0}
-.rk-liquid-swipe .rk-liquid-label{position:relative;z-index:1;pointer-events:none;font-size:16px;font-weight:800;letter-spacing:.1px;color:#c2410c;white-space:nowrap;transition:opacity .15s ease}
-.rk-liquid-swipe .rk-liquid-thumb{position:absolute;z-index:2;left:4px;top:4px;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ff6b00;color:#fff;box-shadow:0 4px 12px rgba(255,107,0,.35);pointer-events:none}
-.rk-liquid-swipe .rk-liquid-thumb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.rk-liquid-swipe .rk-liquid-check{display:none}
-.rk-liquid-swipe.rk-dragging .rk-liquid-thumb,.rk-liquid-swipe.rk-dragging .rk-liquid-fill{transition:none!important}
-.rk-liquid-swipe.rk-swipe-done{border-color:#10b981!important;background:#ecfdf5!important}
-.rk-liquid-swipe.rk-swipe-done .rk-liquid-fill{background:#10b981}
-.rk-liquid-swipe.rk-swipe-done .rk-liquid-thumb{background:#059669;box-shadow:0 4px 12px rgba(16,185,129,.35)}
-.rk-liquid-swipe.rk-swipe-done .rk-liquid-label{color:#fff}
-.rk-liquid-swipe.rk-swipe-done .rk-liquid-arrow{display:none}
-.rk-liquid-swipe.rk-swipe-done .rk-liquid-check{display:block}
-@media(prefers-reduced-motion:no-preference){.rk-liquid-swipe .rk-liquid-label{background:linear-gradient(90deg,#c2410c,#fb923c,#c2410c);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rkLiquidShine 2.5s linear infinite}.rk-liquid-swipe.rk-swipe-done .rk-liquid-label{-webkit-text-fill-color:#fff;background:none;animation:none}}
-@keyframes rkLiquidShine{to{background-position:200% center}}
+
+
+
+<style id="rk-foodie-discount-and-slide-buy-polish">
+/* Keep the discount message and savings in one clean English row. */
+.rk-delivery-savings{display:none;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden;padding:10px 12px;line-height:1.2}
+.rk-delivery-savings.is-visible{display:flex}
+.rk-delivery-savings .rk-saving-label{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,2.8vw,13px);font-weight:850}
+.rk-delivery-savings .rk-saving-amount{display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:clamp(10px,2.8vw,13px)}
+.rk-delivery-savings .rk-saving-amount s{opacity:.62}
+.rk-delivery-savings .rk-saving-amount b{font-weight:950}
+.rk-delivery-savings .rk-off{margin-left:0;flex-shrink:0;font-size:clamp(9px,2.5vw,12px);padding:6px 9px}
+/* Swipe-to-continue button inspired by the supplied video. */
+.rk-buy-now-button.rk-slide-buy{position:relative;display:flex;align-items:center;justify-content:center;min-height:58px;padding:8px 12px;border:0;border-radius:999px;background:linear-gradient(100deg,#16a34a,#08a84a);color:#fff;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 8px 20px rgba(22,163,74,.22)}
+.rk-slide-track-text{font-size:15px;font-weight:900;letter-spacing:.01em;pointer-events:none;transition:opacity .18s}
+.rk-slide-knob{position:absolute;left:6px;top:6px;bottom:6px;width:46px;border-radius:999px;background:#fff;color:#16a34a;display:grid;place-items:center;box-shadow:0 2px 8px #064e3b35;z-index:1;cursor:grab;touch-action:none;transition:background .2s}
+.rk-slide-knob i{font-size:17px}
+.rk-slide-buy.is-dragging .rk-slide-knob{cursor:grabbing;transition:none}
+.rk-slide-buy.is-complete{background:linear-gradient(100deg,#15803d,#16a34a)}
+.rk-slide-buy:disabled{opacity:.5;filter:grayscale(.25)}
+@media(max-width:380px){.rk-delivery-savings{gap:5px;padding:9px 8px}.rk-delivery-savings .rk-off{padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){.rk-slide-knob,.rk-slide-track-text{transition:none!important}}
 </style>
-<script id="rk-liquid-swipe-logic">
+<script id="rk-foodie-slide-buy-logic">
 (function(){
- function setupSwipe(buttonId, actionName, successText){
-  const box=document.getElementById(buttonId);if(!box||box.dataset.rkSwipeReady==='1')return;
-  box.dataset.rkSwipeReady='1';
-  const thumb=box.querySelector('.rk-liquid-thumb'),fill=box.querySelector('.rk-liquid-fill'),label=box.querySelector('.rk-liquid-label'),arrow=box.querySelector('.rk-liquid-arrow'),check=box.querySelector('.rk-liquid-check');
-  if(!thumb||!fill||!label||!arrow||!check)return;
-  let dragging=false,startX=0,x=0,pointerId=null,resetTimer=null;
-  const maxX=()=>Math.max(0,box.clientWidth-thumb.offsetWidth-8);
-  function reset(){x=0;box.classList.remove('rk-dragging','rk-swipe-done');thumb.style.transform='translateX(0px)';fill.style.width='0%';label.style.opacity='1';label.textContent=box.classList.contains('rk-liquid-swipe-continue')?'Swipe to Continue':'Swipe to Buy Now';arrow.style.display='';check.style.display='none';}
-  function start(e){if(box.disabled||box.classList.contains('rk-swipe-done'))return;if(e.pointerType==='mouse'&&e.button!==0)return;dragging=true;pointerId=e.pointerId;box.classList.add('rk-dragging');startX=e.clientX-x;try{box.setPointerCapture(pointerId)}catch(_){} }
-  function move(e){if(!dragging||e.pointerId!==pointerId)return;const max=maxX();x=Math.max(0,Math.min(e.clientX-startX,max));thumb.style.transform='translateX('+x+'px)';fill.style.width=Math.min(100,((x+27)/box.clientWidth)*100)+'%';label.style.opacity=String(Math.max(0,1-x/Math.max(1,max*.72)));}
-  function end(e){if(!dragging||(e&&e.pointerId!==pointerId))return;dragging=false;pointerId=null;box.classList.remove('rk-dragging');const max=maxX();if(x>=max*.85){x=max;thumb.style.transform='translateX('+max+'px)';fill.style.width='100%';box.classList.add('rk-swipe-done');label.textContent=successText;label.style.opacity='1';if(navigator.vibrate)navigator.vibrate(40);try{if(typeof window[actionName]==='function')window[actionName]();}finally{clearTimeout(resetTimer);resetTimer=setTimeout(reset,1100);}}else{reset();}}
-  box.addEventListener('pointerdown',start);box.addEventListener('pointermove',move);box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);box.addEventListener('lostpointercapture',()=>{if(dragging)reset()});
-  box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!box.disabled&&!box.classList.contains('rk-swipe-done')){box.classList.add('rk-swipe-done');label.textContent=successText;try{if(typeof window[actionName]==='function')window[actionName]();}finally{clearTimeout(resetTimer);resetTimer=setTimeout(reset,1100);}}}});
-  window.addEventListener('resize',()=>{if(!dragging)reset()});
+ function setup(){
+  const button=document.getElementById('rkBuyNowButton');
+  if(!button||button.dataset.slideReady)return;
+  button.dataset.slideReady='1';
+  const knob=button.querySelector('.rk-slide-knob');
+  const label=button.querySelector('.rk-slide-track-text');
+  if(!knob||!label)return;
+  let startX=0,offset=0,dragging=false,pointerId=null,completed=false;
+  const maxOffset=()=>Math.max(0,button.clientWidth-knob.offsetWidth-12);
+  function paint(value){
+   offset=Math.max(0,Math.min(maxOffset(),value));
+   knob.style.transform='translateX('+offset+'px)';
+   label.style.opacity=String(1-Math.min(.75,offset/Math.max(1,maxOffset())*.75));
+  }
+  function reset(){
+   completed=false;offset=0;button.classList.remove('is-dragging','is-complete');
+   knob.style.transform='';label.style.opacity='1';
+  }
+  knob.addEventListener('pointerdown',e=>{
+   if(button.disabled||completed)return;
+   dragging=true;pointerId=e.pointerId;startX=e.clientX-offset;
+   button.classList.add('is-dragging');knob.setPointerCapture(pointerId);e.preventDefault();
+  });
+  knob.addEventListener('pointermove',e=>{
+   if(!dragging||e.pointerId!==pointerId)return;
+   paint(e.clientX-startX);
+  });
+  function finish(e){
+   if(!dragging|| (e&&e.pointerId!==pointerId))return;
+   dragging=false;button.classList.remove('is-dragging');
+   if(offset>=maxOffset()*.82&&!button.disabled){
+    completed=true;button.classList.add('is-complete');paint(maxOffset());
+    label.textContent='Opening checkout…';
+    setTimeout(()=>{if(typeof window.proceedToCheckout==='function')window.proceedToCheckout();reset();label.textContent='Slide to Buy Now';},260);
+   }else paint(0);
+   pointerId=null;
+  }
+  knob.addEventListener('pointerup',finish);
+  knob.addEventListener('pointercancel',finish);
+  button.addEventListener('keydown',e=>{
+   if((e.key==='Enter'||e.key===' ')&&!button.disabled){e.preventDefault();if(typeof window.proceedToCheckout==='function')window.proceedToCheckout();}
+  });
+  const observer=new MutationObserver(()=>{if(button.disabled)reset();});
+  observer.observe(button,{attributes:true,attributeFilter:['disabled']});
  }
- function init(){setupSwipe('rkBuyNowButton','proceedToCheckout','Opening Checkout…');setupSwipe('rkFinalContinueButton','confirmFinalCheckout','Confirming…');}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
 </script>
 
