@@ -1094,21 +1094,6 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
 @media(prefers-reduced-motion:reduce){.rk-delivery-savings,.rk-delivery-savings .rk-party{animation:none!important}}
 </style>
 
-<style id="rk-foodie-swipe-only-patch">
-/* Scoped, additive swipe controls: existing checkout layout and colors remain intact. */
-#rkBuyNowButton.rk-swipe-control,#rkFinalContinueButton.rk-swipe-control{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;isolation:isolate!important;min-height:58px!important;padding:8px 64px 8px 64px!important;touch-action:pan-y!important;user-select:none!important;-webkit-user-select:none!important;cursor:grab!important}
-#rkBuyNowButton.rk-swipe-control .rk-swipe-fill,#rkFinalContinueButton.rk-swipe-control .rk-swipe-fill{position:absolute;inset:0 auto 0 0;width:0%;border-radius:inherit;background:linear-gradient(100deg,rgba(255,255,255,.12),rgba(255,255,255,.28));pointer-events:none;z-index:1;transition:width .18s ease}
-#rkBuyNowButton.rk-swipe-control .rk-swipe-label,#rkFinalContinueButton.rk-swipe-control .rk-swipe-label{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;white-space:nowrap;pointer-events:none;font-weight:900}
-#rkBuyNowButton.rk-swipe-control .rk-swipe-amount,#rkFinalContinueButton.rk-swipe-control .rk-swipe-amount{font-variant-numeric:tabular-nums;white-space:nowrap}
-#rkBuyNowButton.rk-swipe-control .rk-swipe-thumb,#rkFinalContinueButton.rk-swipe-control .rk-swipe-thumb{position:absolute;left:5px;top:5px;bottom:5px;width:48px;border-radius:999px;background:#fff;color:#ea580c;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:3;transform:translateX(0);transition:transform .18s ease,background .18s ease;color:#ea580c;touch-action:none}
-#rkFinalContinueButton.rk-swipe-control .rk-swipe-thumb{color:#ea580c}
-#rkBuyNowButton.rk-swipe-control .rk-swipe-thumb svg,#rkFinalContinueButton.rk-swipe-control .rk-swipe-thumb svg{width:21px;height:21px}
-#rkBuyNowButton.rk-swipe-control.rk-is-dragging .rk-swipe-thumb,#rkFinalContinueButton.rk-swipe-control.rk-is-dragging .rk-swipe-thumb{transition:none}
-#rkBuyNowButton.rk-swipe-control.rk-swipe-done .rk-swipe-thumb,#rkFinalContinueButton.rk-swipe-control.rk-swipe-done .rk-swipe-thumb{background:#dcfce7;color:#15803d}
-#rkBuyNowButton.rk-swipe-control:disabled,#rkFinalContinueButton.rk-swipe-control:disabled{opacity:.65;cursor:not-allowed}
-@media(max-width:380px){#rkBuyNowButton.rk-swipe-control,#rkFinalContinueButton.rk-swipe-control{padding-left:58px!important;padding-right:12px!important;font-size:12px!important;gap:5px!important}#rkBuyNowButton.rk-swipe-control .rk-swipe-thumb,#rkFinalContinueButton.rk-swipe-control .rk-swipe-thumb{width:44px}}
-@media(prefers-reduced-motion:reduce){#rkBuyNowButton.rk-swipe-control *,#rkFinalContinueButton.rk-swipe-control *{transition:none!important}}
-</style>
 </head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
   <div id="rkStartupCover" role="status" aria-live="polite" data-rk-no-translate>
@@ -1404,7 +1389,11 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
         <div class="rk-sheet-total"><span>খাবারের দাম</span><strong id="rkSheetFoodSubtotal">₹0</strong></div>
         <div class="rk-sheet-total"><span>ডেলিভারি চার্জ</span><strong id="rkSheetDeliveryFee">₹25</strong></div><div id="rkSheetDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div>
         <div class="rk-sheet-total" style="border-top:1px solid #e5e7eb;padding-top:9px;margin-top:2px;color:#172554"><span>সর্বমোট</span><strong id="rkSheetGrandTotal">₹25</strong></div>
-        <button type="button" id="rkBuyNowButton" class="rk-buy-now-button" onclick="proceedToCheckout()"><i class="fa-solid fa-gift"></i><span>Buy Now</span><i class="fa-solid fa-arrow-right"></i></button>
+        <button type="button" id="rkBuyNowButton" class="rk-liquid-swipe" aria-label="Swipe to Buy Now">
+          <span class="rk-liquid-fill" aria-hidden="true"></span>
+          <span class="rk-liquid-label">Swipe to Buy Now</span>
+          <span class="rk-liquid-thumb" aria-hidden="true"><svg class="rk-liquid-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="rk-liquid-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+        </button>
         <p class="rk-sheet-footnote"><i class="fa-solid fa-shield-halved"></i> অর্ডার নিশ্চিত করার আগে আপনার ঠিকানা ও পেমেন্ট যাচাই করুন</p>
       </div>
     </section>
@@ -1445,7 +1434,11 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
     <p id="rkDeliveryDistanceStatus" class="text-[11px] leading-relaxed text-slate-500 mt-2" aria-live="polite">লোকেশন না থাকলে বেস ডেলিভারি চার্জ ₹২৫ প্রযোজ্য হবে।</p>
    </section>
    <section class="rk-final-card"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">পেমেন্ট সারাংশ</p><div class="flex justify-between text-sm text-slate-600 mb-2"><span>খাবারের দাম</span><strong id="rkFinalFoodSubtotal">₹0</strong></div><div class="flex justify-between text-sm text-slate-600 mb-2"><span>ডেলিভারি দূরত্ব</span><strong id="rkFinalDistance">— km</strong></div><div class="flex justify-between text-sm text-slate-600 mb-3"><span>ডেলিভারি চার্জ</span><strong id="rkFinalDeliveryFee">₹25</strong></div><div id="rkFinalDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div><div class="rk-final-total"><div><p class="text-xs font-bold text-orange-800">Total Amount</p><p class="text-[10px] text-orange-700 mt-1">খাবারের দাম + ডেলিভারি চার্জ</p></div><strong id="rkFinalTotal" class="text-2xl font-black text-slate-900">₹25</strong></div><div class="flex justify-between items-center text-xs text-slate-500 mt-4"><span>পেমেন্ট পদ্ধতি</span><strong id="rkFinalPayment" class="text-slate-800">Cash on Delivery</strong></div><p class="text-[10px] leading-relaxed text-slate-400 mt-3"><i class="fa-solid fa-lock mr-1"></i> Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।</p></section>
-   <section class="rk-final-card rk-final-wide"><button type="button" id="rkFinalContinueButton" class="rk-final-continue" onclick="confirmFinalCheckout()"><i class="fa-solid fa-bag-shopping"></i><span>Continue</span><i class="fa-solid fa-arrow-right"></i></button><p class="text-center text-[10px] text-slate-400 mt-3">আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান</p></section>
+   <section class="rk-final-card rk-final-wide"><button type="button" id="rkFinalContinueButton" class="rk-liquid-swipe rk-liquid-swipe-continue" aria-label="Swipe to Continue">
+     <span class="rk-liquid-fill" aria-hidden="true"></span>
+     <span class="rk-liquid-label">Swipe to Continue</span>
+     <span class="rk-liquid-thumb" aria-hidden="true"><svg class="rk-liquid-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="rk-liquid-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+    </button><p class="text-center text-[10px] text-slate-400 mt-3">আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান</p></section>
   </main>
  </div>
 </section>
@@ -6207,44 +6200,45 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
-
-<script id="rk-foodie-swipe-only-controller">
+<!-- RK Foodie: liquid swipe controls for Buy Now and Continue only -->
+<style id="rk-liquid-swipe-styles">
+.rk-liquid-swipe{--rk-swipe-accent:#ff6b00;position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;height:66px!important;min-height:66px!important;padding:4px!important;overflow:hidden!important;border:1.5px solid #ffd4b3!important;border-radius:999px!important;background:#fff1e6!important;color:#c2410c!important;box-shadow:0 8px 20px rgba(255,107,0,.13)!important;cursor:grab!important;touch-action:pan-y!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important;-webkit-user-select:none!important;isolation:isolate!important}
+.rk-liquid-swipe .rk-liquid-fill{position:absolute;inset:0 auto 0 0;width:0%;border-radius:999px;background:linear-gradient(90deg,#ff7a00,#ff5500);pointer-events:none;z-index:0}
+.rk-liquid-swipe .rk-liquid-label{position:relative;z-index:1;pointer-events:none;font-size:16px;font-weight:800;letter-spacing:.1px;color:#c2410c;white-space:nowrap;transition:opacity .15s ease}
+.rk-liquid-swipe .rk-liquid-thumb{position:absolute;z-index:2;left:4px;top:4px;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ff6b00;color:#fff;box-shadow:0 4px 12px rgba(255,107,0,.35);pointer-events:none}
+.rk-liquid-swipe .rk-liquid-thumb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rk-liquid-swipe .rk-liquid-check{display:none}
+.rk-liquid-swipe.rk-dragging .rk-liquid-thumb,.rk-liquid-swipe.rk-dragging .rk-liquid-fill{transition:none!important}
+.rk-liquid-swipe.rk-swipe-done{border-color:#10b981!important;background:#ecfdf5!important}
+.rk-liquid-swipe.rk-swipe-done .rk-liquid-fill{background:#10b981}
+.rk-liquid-swipe.rk-swipe-done .rk-liquid-thumb{background:#059669;box-shadow:0 4px 12px rgba(16,185,129,.35)}
+.rk-liquid-swipe.rk-swipe-done .rk-liquid-label{color:#fff}
+.rk-liquid-swipe.rk-swipe-done .rk-liquid-arrow{display:none}
+.rk-liquid-swipe.rk-swipe-done .rk-liquid-check{display:block}
+@media(prefers-reduced-motion:no-preference){.rk-liquid-swipe .rk-liquid-label{background:linear-gradient(90deg,#c2410c,#fb923c,#c2410c);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rkLiquidShine 2.5s linear infinite}.rk-liquid-swipe.rk-swipe-done .rk-liquid-label{-webkit-text-fill-color:#fff;background:none;animation:none}}
+@keyframes rkLiquidShine{to{background-position:200% center}}
+</style>
+<script id="rk-liquid-swipe-logic">
 (function(){
- 'use strict';
- const configs=[
-  {id:'rkBuyNowButton',priceId:'rkSheetGrandTotal',action:()=>window.proceedToCheckout?.(),kind:'buy'},
-  {id:'rkFinalContinueButton',priceId:'rkFinalTotal',action:()=>window.confirmFinalCheckout?.(),kind:'continue'}
- ];
- const arrow='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
- const check='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>';
- const lang=()=>document.documentElement.lang||'en';
- const words=(kind)=>{const l=lang();if(kind==='buy')return l==='bn'?'কিনতে সোয়াইপ করুন':l==='hi'?'खरीदने के लिए स्वाइप करें':'Swipe to Buy Now';return l==='bn'?'এগোতে সোয়াইপ করুন':l==='hi'?'आगे बढ़ने के लिए स्वाइप करें':'Swipe to Continue';};
- function init(c){
-  const btn=document.getElementById(c.id);if(!btn||btn.dataset.rkSwipeReady==='1')return;
-  const originalDisabled=btn.disabled;btn.dataset.rkSwipeReady='1';btn.classList.add('rk-swipe-control');btn.removeAttribute('onclick');
-  const originalIcon=c.kind==='buy'?'<i class="fa-solid fa-gift" aria-hidden="true"></i>':'<i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>';
-  btn.innerHTML='<span class="rk-swipe-fill"></span><span class="rk-swipe-label">'+originalIcon+'<span class="rk-swipe-copy"></span><strong class="rk-swipe-amount"></strong></span><span class="rk-swipe-thumb" aria-hidden="true">'+arrow+'</span>';
-  const fill=btn.querySelector('.rk-swipe-fill'),thumb=btn.querySelector('.rk-swipe-thumb'),copy=btn.querySelector('.rk-swipe-copy'),amount=btn.querySelector('.rk-swipe-amount');
-  let startX=0,offset=0,max=0,pointer=null,done=false,locked=false;
-  function update(){const price=document.getElementById(c.priceId);amount.textContent=price?(price.textContent||'').trim():'₹0';copy.textContent=words(c.kind);}
-  function measure(){max=Math.max(0,btn.clientWidth-thumb.offsetWidth-10);}
-  function paint(){thumb.style.transform='translateX('+offset+'px)';fill.style.width=Math.min(100,((offset+thumb.offsetWidth+5)/Math.max(1,btn.clientWidth))*100)+'%';}
-  function reset(){offset=0;paint();btn.classList.remove('rk-is-dragging');}
-  function start(e){if(done||locked||btn.disabled)return;if(e.pointerType==='mouse'&&e.button!==0)return;measure();pointer=e.pointerId;startX=e.clientX-offset;btn.classList.add('rk-is-dragging');try{thumb.setPointerCapture(pointer)}catch(_){}e.preventDefault();}
-  function move(e){if(pointer===null||e.pointerId!==pointer)return;offset=Math.max(0,Math.min(max,e.clientX-startX));paint();e.preventDefault();}
-  function end(e){if(pointer===null||e.pointerId!==pointer)return;pointer=null;btn.classList.remove('rk-is-dragging');if(offset>=max*.84){done=true;offset=max;paint();btn.classList.add('rk-swipe-done');thumb.innerHTML=check;copy.textContent=lang()==='bn'?'সম্পন্ন':lang()==='hi'?'पूरा हुआ':'Done';try{navigator.vibrate?.(35)}catch(_){}locked=true;btn.disabled=true;window.setTimeout(()=>{try{c.action()}catch(err){console.error('RK Foodie swipe action failed',err)}window.setTimeout(()=>{locked=false;done=false;btn.disabled=originalDisabled;btn.classList.remove('rk-swipe-done');thumb.innerHTML=arrow;reset();update()},900)},140);}else reset();}
-  thumb.addEventListener('pointerdown',start);thumb.addEventListener('pointermove',move);thumb.addEventListener('pointerup',end);thumb.addEventListener('pointercancel',end);
-  btn.addEventListener('click',e=>{if(!done){e.preventDefault();e.stopImmediatePropagation();}});
-  window.addEventListener('resize',()=>{if(!done){measure();reset()}});
-  const price=document.getElementById(c.priceId);if(price)new MutationObserver(update).observe(price,{childList:true,subtree:true,characterData:true});
-  new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  update();
+ function setupSwipe(buttonId, actionName, successText){
+  const box=document.getElementById(buttonId);if(!box||box.dataset.rkSwipeReady==='1')return;
+  box.dataset.rkSwipeReady='1';
+  const thumb=box.querySelector('.rk-liquid-thumb'),fill=box.querySelector('.rk-liquid-fill'),label=box.querySelector('.rk-liquid-label'),arrow=box.querySelector('.rk-liquid-arrow'),check=box.querySelector('.rk-liquid-check');
+  if(!thumb||!fill||!label||!arrow||!check)return;
+  let dragging=false,startX=0,x=0,pointerId=null,resetTimer=null;
+  const maxX=()=>Math.max(0,box.clientWidth-thumb.offsetWidth-8);
+  function reset(){x=0;box.classList.remove('rk-dragging','rk-swipe-done');thumb.style.transform='translateX(0px)';fill.style.width='0%';label.style.opacity='1';label.textContent=box.classList.contains('rk-liquid-swipe-continue')?'Swipe to Continue':'Swipe to Buy Now';arrow.style.display='';check.style.display='none';}
+  function start(e){if(box.disabled||box.classList.contains('rk-swipe-done'))return;if(e.pointerType==='mouse'&&e.button!==0)return;dragging=true;pointerId=e.pointerId;box.classList.add('rk-dragging');startX=e.clientX-x;try{box.setPointerCapture(pointerId)}catch(_){} }
+  function move(e){if(!dragging||e.pointerId!==pointerId)return;const max=maxX();x=Math.max(0,Math.min(e.clientX-startX,max));thumb.style.transform='translateX('+x+'px)';fill.style.width=Math.min(100,((x+27)/box.clientWidth)*100)+'%';label.style.opacity=String(Math.max(0,1-x/Math.max(1,max*.72)));}
+  function end(e){if(!dragging||(e&&e.pointerId!==pointerId))return;dragging=false;pointerId=null;box.classList.remove('rk-dragging');const max=maxX();if(x>=max*.85){x=max;thumb.style.transform='translateX('+max+'px)';fill.style.width='100%';box.classList.add('rk-swipe-done');label.textContent=successText;label.style.opacity='1';if(navigator.vibrate)navigator.vibrate(40);try{if(typeof window[actionName]==='function')window[actionName]();}finally{clearTimeout(resetTimer);resetTimer=setTimeout(reset,1100);}}else{reset();}}
+  box.addEventListener('pointerdown',start);box.addEventListener('pointermove',move);box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);box.addEventListener('lostpointercapture',()=>{if(dragging)reset()});
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!box.disabled&&!box.classList.contains('rk-swipe-done')){box.classList.add('rk-swipe-done');label.textContent=successText;try{if(typeof window[actionName]==='function')window[actionName]();}finally{clearTimeout(resetTimer);resetTimer=setTimeout(reset,1100);}}}});
+  window.addEventListener('resize',()=>{if(!dragging)reset()});
  }
- function boot(){configs.forEach(init)}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- const observer=new MutationObserver(()=>configs.forEach(init));
- observer.observe(document.body,{childList:true,subtree:true});
+ function init(){setupSwipe('rkBuyNowButton','proceedToCheckout','Opening Checkout…');setupSwipe('rkFinalContinueButton','confirmFinalCheckout','Confirming…');}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+
 </body>
 </html>
