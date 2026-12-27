@@ -872,7 +872,7 @@ body.site-dark .text-emerald-600.bg-emerald-50 { color:#86efac !important; backg
 #rkEnterSite{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important;box-shadow:0 7px 18px #16a34a35;animation:rkContinuePulse 1.6s ease-in-out infinite}
 #rkEnterSite:active{transform:scale(.97)}
 @keyframes rkContinuePulse{0%,100%{box-shadow:0 7px 18px #16a34a30;transform:translateY(0)}50%{box-shadow:0 10px 25px #16a34a55;transform:translateY(-2px)}}
-.rk-paper-confetti{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;pointer-events:none;z-index:5;animation:rkPaperFall 2.8s cubic-bezier(.2,.65,.35,1) forwards}
+.rk-paper-confetti{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;pointer-events:none;z-index:5;animation:rkPaperFall 2s cubic-bezier(.2,.65,.35,1) forwards}
 @keyframes rkPaperFall{0%{transform:translate3d(0,-10px,0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translate3d(var(--drift,20px),320px,0) rotate(650deg);opacity:0}}
 .rk-setup-step-heading{margin:4px 0 16px}.rk-setup-step-heading span{display:block;color:#ea580c;font-size:10px;font-weight:800;letter-spacing:.14em}.rk-setup-step-heading strong{display:block;color:#172033;font-size:20px;font-weight:800;margin-top:5px}.rk-profile-location-btn{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:9px 13px;border:1px solid #bbf7d0;border-radius:11px;background:#ecfdf5;color:#15803d;font-size:12px;font-weight:750}.rk-profile-location-btn:disabled{opacity:.65}.rk-profile-location-status{font-size:11px;color:#64748b;margin-top:5px;min-height:15px}.rk-setup-actions{display:flex;gap:10px;margin-top:15px}.rk-setup-actions button{flex:1;min-width:0}.rk-profile-celebration{position:relative;overflow:hidden}.rk-profile-celebration:before,.rk-profile-celebration:after{content:none!important}.rk-profile-celebration .rk-profile-top{padding-top:24px}.rk-profile-celebration .rk-pill{display:inline-flex;align-items:center;gap:5px}.rk-profile-celebration .rk-pill:before{content:'✓';display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#16a34a;color:white;font-size:10px}.rk-profile-celebration #rkAccountName{font-size:18px!important}.rk-profile-celebration #rkSavedAddress{font-size:12px;line-height:1.6}.rk-party-spark{position:absolute;top:-22px;font-size:17px;pointer-events:none;animation:rkSparkFall 1.8s ease-out forwards}@keyframes rkSetupIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
 @media(max-width:480px){#rkProfileForm .rk-field{margin-bottom:11px}#rkProfileForm .rk-profile-top{gap:12px}#rkProfileForm .rk-avatar{width:76px;height:76px}.rk-setup-step-heading strong{font-size:18px}}
@@ -1085,7 +1085,23 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
 
 
 <style id="rk-delivery-savings-animation">
-.rk-delivery-savings{display:none;margin:8px 0;padding:10px 12px;border:1px solid #86efac;border-radius:13px;background:linear-gradient(110deg,#f0fdf4,#dcfce7,#f0fdf4);color:#166534;font-size:12px;font-weight:800;line-height:1.5;align-items:center;gap:7px;overflow:hidden}
+.rk-delivery-savings{display:none;position:relative;margin:8px 0;padding:10px 12px;border:1px solid #86efac;border-radius:13px;background:linear-gradient(110deg,#f0fdf4,#dcfce7,#f0fdf4);color:#166534;font-size:12px;font-weight:800;line-height:1.5;align-items:center;gap:7px;overflow:hidden;flex-wrap:nowrap;white-space:nowrap}
+.rk-delivery-savings .rk-savings-message{position:relative;z-index:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-delivery-savings .rk-off{position:relative;z-index:1;flex:0 0 auto}
+.rk-confetti-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.rk-confetti-layer i{position:absolute;top:-12px;width:5px;height:9px;border-radius:1px;opacity:0;animation:rkPaperFall 2s ease-out forwards}
+.rk-confetti-layer i:nth-child(1){left:4%;background:#f97316;--drift:18px;animation-delay:0s}
+.rk-confetti-layer i:nth-child(2){left:12%;background:#22c55e;--drift:-14px;animation-delay:.08s}
+.rk-confetti-layer i:nth-child(3){left:23%;background:#3b82f6;--drift:22px;animation-delay:.14s}
+.rk-confetti-layer i:nth-child(4){left:34%;background:#eab308;--drift:-18px;animation-delay:.02s}
+.rk-confetti-layer i:nth-child(5){left:45%;background:#ec4899;--drift:15px;animation-delay:.18s}
+.rk-confetti-layer i:nth-child(6){left:56%;background:#8b5cf6;--drift:-20px;animation-delay:.1s}
+.rk-confetti-layer i:nth-child(7){left:66%;background:#f97316;--drift:16px;animation-delay:.05s}
+.rk-confetti-layer i:nth-child(8){left:76%;background:#0ea5e9;--drift:-13px;animation-delay:.16s}
+.rk-confetti-layer i:nth-child(9){left:88%;background:#22c55e;--drift:19px;animation-delay:.12s}
+.rk-confetti-layer i:nth-child(10){left:96%;background:#eab308;--drift:-16px;animation-delay:.04s}
+.rk-confetti-layer i:nth-child(11){left:30%;background:#fb7185;--drift:12px;animation-delay:.22s}
+.rk-confetti-layer i:nth-child(12){left:70%;background:#38bdf8;--drift:-12px;animation-delay:.2s}
 .rk-delivery-savings.is-visible{display:flex;animation:rkSavePop .55s cubic-bezier(.2,.8,.2,1) both}
 .rk-delivery-savings .rk-party{font-size:19px;display:inline-block;animation:rkPartyBounce .85s ease-in-out infinite alternate}
 .rk-delivery-savings .rk-off{margin-left:auto;white-space:nowrap;background:#16a34a;color:white;border-radius:999px;padding:4px 8px;font-size:11px;box-shadow:0 2px 8px #16a34a33}
@@ -1603,7 +1619,11 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
                 </div>
             </div>
 
-            <button type="button" onclick="proceedToCheckout()" class="w-full bg-brandOrange text-white font-bold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-right"></i> Buy Now</button>
+            <button type="button" id="rkMainBuyNowSwipeButton" class="rk-liquid-swipe" aria-label="Swipe to Buy Now">
+                  <span class="rk-liquid-fill" aria-hidden="true"></span>
+                  <span class="rk-liquid-label">Swipe to Buy Now</span>
+                  <span class="rk-liquid-thumb" aria-hidden="true"><svg class="rk-liquid-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg><svg class="rk-liquid-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+                </button>
         </div>
         </div>
     </div>
@@ -3705,7 +3725,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     const currentFee=quote?quote.fee:DELIVERY_FEE;
     const feeEl=document.getElementById('rkSheetDeliveryFee');if(feeEl)feeEl.textContent=money(currentFee);
     const savingEl=document.getElementById('rkSheetDeliverySavings');
-    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-party">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+quote.rawFee+'</s> → ₹'+quote.fee+'।</span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span><span class="rk-party">🎉</span>';savingEl.classList.add('is-visible');}
+    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-confetti-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="rk-savings-message">Congratulations! Delivery charge reduced <s>₹'+quote.rawFee+'</s> → ₹'+quote.fee+'</span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span>';savingEl.classList.add('is-visible');}
     else if(savingEl){savingEl.classList.remove('is-visible');savingEl.textContent='';}
     const total=document.getElementById('rkSheetGrandTotal');if(total)total.textContent=money(totalPrice()+currentFee);
     const buy=document.getElementById('rkBuyNowButton');if(buy)buy.disabled=cart.length===0;
@@ -5428,7 +5448,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    const el=document.getElementById(id);if(!el)return;
    if(q.deliveryDiscount>0){
     const off=q.deliveryDiscount;
-    el.innerHTML='<span class="rk-party" aria-hidden="true">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+q.rawFee+'</s> → ₹'+q.fee+'।</span><span class="rk-off">₹'+off+' OFF</span><span class="rk-party" aria-hidden="true">🎉</span>';
+    el.innerHTML='<span class="rk-confetti-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="rk-savings-message">Congratulations! Delivery charge reduced <s>₹'+q.rawFee+'</s> → ₹'+q.fee+'</span><span class="rk-off">₹'+off+' OFF</span>';
     el.classList.add('is-visible');
    }else{
     el.classList.remove('is-visible');el.textContent='';
@@ -6235,7 +6255,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!box.disabled&&!box.classList.contains('rk-swipe-done')){box.classList.add('rk-swipe-done');label.textContent=successText;try{if(typeof window[actionName]==='function')window[actionName]();}finally{clearTimeout(resetTimer);resetTimer=setTimeout(reset,1100);}}}});
   window.addEventListener('resize',()=>{if(!dragging)reset()});
  }
- function init(){setupSwipe('rkBuyNowButton','proceedToCheckout','Opening Checkout…');setupSwipe('rkFinalContinueButton','confirmFinalCheckout','Confirming…');}
+ function init(){setupSwipe('rkBuyNowButton','proceedToCheckout','Opening Checkout…');setupSwipe('rkMainBuyNowSwipeButton','proceedToCheckout','Opening Checkout…');setupSwipe('rkFinalContinueButton','confirmFinalCheckout','Confirming…');}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
