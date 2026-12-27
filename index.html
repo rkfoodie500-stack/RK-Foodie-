@@ -3725,7 +3725,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     const currentFee=quote?quote.fee:DELIVERY_FEE;
     const feeEl=document.getElementById('rkSheetDeliveryFee');if(feeEl)feeEl.textContent=money(currentFee);
     const savingEl=document.getElementById('rkSheetDeliverySavings');
-    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-confetti-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="rk-savings-message">Congratulations! Delivery charge reduced <s>₹'+quote.rawFee+'</s> → ₹'+quote.fee+'</span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span>';savingEl.classList.add('is-visible');}
+    if(savingEl&&quote&&quote.deliveryDiscount>0){const wasSavingVisible=savingEl.classList.contains('is-visible');savingEl.innerHTML='<span class="rk-confetti-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="rk-savings-message">Congratulations! Delivery charge reduced <s>₹'+quote.rawFee+'</s> → ₹'+quote.fee+'</span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span>';savingEl.classList.add('is-visible');if(!wasSavingVisible)window.rkLaunchFullScreenConfetti?.();}
     else if(savingEl){savingEl.classList.remove('is-visible');savingEl.textContent='';}
     const total=document.getElementById('rkSheetGrandTotal');if(total)total.textContent=money(totalPrice()+currentFee);
     const buy=document.getElementById('rkBuyNowButton');if(buy)buy.disabled=cart.length===0;
@@ -4392,6 +4392,7 @@ function closeSuccessModal() {
  }
  // Customer-side slip controls removed; delivery slip is available in the Delivery Partner app only.
  window.openOrderHistory=function(){
+   if(!window.__rkOrderHistoryBackEntry){history.pushState({rkFoodieScreen:'rkOrderHistoryPanel',rkFoodieOrderHistory:true},'',location.href);window.__rkOrderHistoryBackEntry=true;}
    let panel=document.getElementById('rkOrderHistoryPanel');
    if(!panel){panel=document.createElement('section');panel.id='rkOrderHistoryPanel';panel.style.cssText='position:fixed;inset:0;z-index:120000;background:#f8fafc;overflow:auto;font-family:Poppins,sans-serif';panel.innerHTML='<div style="max-width:900px;margin:auto;background:white;min-height:100%;padding:18px"><header style="display:flex;align-items:center;gap:12px;padding:10px 0 18px;border-bottom:1px solid #e5e7eb"><button type="button" onclick="closeOrderHistory()" style="font-size:24px;padding:6px 12px">←</button><div><h2 style="font-size:22px;font-weight:800">Your Ordered</h2><p style="color:#64748b;font-size:13px">আপনার অর্ডার, ঠিকানা ও ডেলিভারি আপডেট</p></div></header><div id="rkOrderHistoryItems" style="display:grid;gap:12px;padding:18px 0"></div></div>';document.body.appendChild(panel)}
    const items=readHistory(),box=document.getElementById('rkOrderHistoryItems');
@@ -4399,7 +4400,7 @@ function closeSuccessModal() {
    panel.style.display='block';document.body.style.overflow='hidden';
    const tick=()=>box.querySelectorAll('[data-eta]').forEach(el=>{let n=Math.max(0,Math.floor((Number(el.dataset.eta)-Date.now())/1000));el.textContent=n?`${Math.floor(n/60)} মিনিট ${n%60} সেকেন্ড`:'আনুমানিক সময় শেষ — আপডেটের জন্য দোকানের সঙ্গে যোগাযোগ করুন';});tick();if(window.rkHistoryTimer)clearInterval(window.rkHistoryTimer);window.rkHistoryTimer=setInterval(()=>{if(!document.getElementById('rkOrderHistoryPanel')||document.getElementById('rkOrderHistoryPanel').style.display==='none'){clearInterval(window.rkHistoryTimer);return}tick()},1000);
  };
- window.closeOrderHistory=function(){const p=document.getElementById('rkOrderHistoryPanel');if(p)p.style.display='none';document.body.style.overflow='';if(window.rkHistoryTimer)clearInterval(window.rkHistoryTimer)};
+ window.closeOrderHistory=function(fromPopState=false){const p=document.getElementById('rkOrderHistoryPanel');if(p)p.style.display='none';document.body.style.overflow='';if(window.rkHistoryTimer)clearInterval(window.rkHistoryTimer);window.__rkOrderHistoryBackEntry=false;if(!fromPopState&&history.state&&history.state.rkFoodieOrderHistory)history.back();};
  window.showOrderSuccessModal=function(o){
    const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v==null?'':String(v)};
    set('succOrderId',o.order_number);set('succCustName',o.customer_name);set('succCustPhone',o.phone);set('succPayment',o.payment_method);set('succTotal',money(o.total));set('succAddress',o.address);
@@ -5081,6 +5082,38 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 </script>
 
 
+
+<style id="rk-fullscreen-confetti-style">
+#rkFullScreenConfetti{position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483000;overflow:hidden;pointer-events:none;contain:strict}
+#rkFullScreenConfetti i{position:absolute;top:-18px;width:7px;height:12px;border-radius:1px;opacity:0;animation:rkFullScreenPaperFall 2s cubic-bezier(.18,.62,.35,1) forwards;will-change:transform,opacity}
+@keyframes rkFullScreenPaperFall{0%{transform:translate3d(0,-3vh,0) rotate(0deg);opacity:0}8%{opacity:1}100%{transform:translate3d(var(--drift),108vh,0) rotate(var(--spin));opacity:0}}
+@media(prefers-reduced-motion:reduce){#rkFullScreenConfetti i{animation-duration:2s}}
+</style>
+<script id="rk-fullscreen-confetti-logic">
+(function(){
+  let activeTimer=null;
+  window.rkLaunchFullScreenConfetti=function(){
+    let layer=document.getElementById('rkFullScreenConfetti');
+    if(layer)return;
+    layer=document.createElement('div');layer.id='rkFullScreenConfetti';layer.setAttribute('aria-hidden','true');
+    const colors=['#f97316','#22c55e','#3b82f6','#eab308','#ec4899','#8b5cf6','#0ea5e9','#fb7185'];
+    for(let n=0;n<64;n++){
+      const bit=document.createElement('i');
+      bit.style.left=(Math.random()*100)+'%';
+      bit.style.background=colors[n%colors.length];
+      bit.style.setProperty('--drift',((Math.random()-.5)*150)+'px');
+      bit.style.setProperty('--spin',((Math.random()-.5)*900)+'deg');
+      bit.style.animationDelay=(Math.random()*.42)+'s';
+      bit.style.width=(4+Math.random()*5)+'px';
+      bit.style.height=(7+Math.random()*9)+'px';
+      layer.appendChild(bit);
+    }
+    document.body.appendChild(layer);
+    clearTimeout(activeTimer);activeTimer=setTimeout(()=>layer.remove(),2450);
+  };
+})();
+</script>
+
 <!-- RK Foodie mobile navigation: close the current in-site screen before leaving the website. -->
 <script id="rk-foodie-mobile-back-navigation">
 (function () {
@@ -5096,7 +5129,8 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
     if (!el || el.hidden) return false;
     const s = getComputedStyle(el);
     return s.display !== 'none' && s.visibility !== 'hidden' &&
-      (el.classList.contains('is-open') || el.classList.contains('is-visible') ||
+      ((el.id === 'rkOrderHistoryPanel' && s.display !== 'none') ||
+       el.classList.contains('is-open') || el.classList.contains('is-visible') ||
        (el.id === 'foodDetailsView' && !el.classList.contains('hidden')) ||
        (el.id === 'cartDrawer' && !el.classList.contains('drawer-closed')) ||
        (el.id === 'rkFinalCheckout' && !el.classList.contains('hidden')) ||
@@ -5115,7 +5149,9 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
     const now = currentPanel();
     if (now && now !== lastOpen) {
       lastOpen = now;
-      history.pushState({ rkFoodieScreen: now }, '', location.href);
+      if (!(now === 'rkOrderHistoryPanel' && history.state && history.state.rkFoodieOrderHistory)) {
+        history.pushState({ rkFoodieScreen: now }, '', location.href);
+      }
     } else if (!now) {
       if (lastOpen) window.rkSetBottomNavActive?.('home');
       lastOpen = '';
@@ -5136,7 +5172,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
         else document.getElementById(id)?.classList.remove('is-open');
         break;
       case 'rkOrderHistoryPanel':
-        if (typeof window.closeOrderHistory === 'function') window.closeOrderHistory();
+        if (typeof window.closeOrderHistory === 'function') window.closeOrderHistory(true);
         else document.getElementById(id)?.classList.remove('is-open');
         break;
       case 'rkLikedFoodsPanel':
@@ -5447,9 +5483,11 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   savingIds.forEach(id=>{
    const el=document.getElementById(id);if(!el)return;
    if(q.deliveryDiscount>0){
+    const wasSavingVisible=el.classList.contains('is-visible');
     const off=q.deliveryDiscount;
     el.innerHTML='<span class="rk-confetti-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="rk-savings-message">Congratulations! Delivery charge reduced <s>₹'+q.rawFee+'</s> → ₹'+q.fee+'</span><span class="rk-off">₹'+off+' OFF</span>';
     el.classList.add('is-visible');
+    if(!wasSavingVisible)window.rkLaunchFullScreenConfetti?.();
    }else{
     el.classList.remove('is-visible');el.textContent='';
    }
