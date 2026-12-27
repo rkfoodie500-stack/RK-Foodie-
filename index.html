@@ -1083,6 +1083,17 @@ body.site-dark ::-webkit-scrollbar-track { background:#0b1422; }
 body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px; }
 </style>
 
+
+<style id="rk-delivery-savings-animation">
+.rk-delivery-savings{display:none;margin:8px 0;padding:10px 12px;border:1px solid #86efac;border-radius:13px;background:linear-gradient(110deg,#f0fdf4,#dcfce7,#f0fdf4);color:#166534;font-size:12px;font-weight:800;line-height:1.5;align-items:center;gap:7px;overflow:hidden}
+.rk-delivery-savings.is-visible{display:flex;animation:rkSavePop .55s cubic-bezier(.2,.8,.2,1) both}
+.rk-delivery-savings .rk-party{font-size:19px;display:inline-block;animation:rkPartyBounce .85s ease-in-out infinite alternate}
+.rk-delivery-savings .rk-off{margin-left:auto;white-space:nowrap;background:#16a34a;color:white;border-radius:999px;padding:4px 8px;font-size:11px;box-shadow:0 2px 8px #16a34a33}
+@keyframes rkSavePop{0%{opacity:0;transform:translateY(8px) scale(.97)}70%{transform:translateY(-2px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes rkPartyBounce{from{transform:translateY(0) rotate(-12deg) scale(.9)}to{transform:translateY(-4px) rotate(12deg) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.rk-delivery-savings,.rk-delivery-savings .rk-party{animation:none!important}}
+</style>
+
 </head>
 <body class="bg-gray-50 text-slate-800 antialiased pb-20 md:pb-6">
   <div id="rkStartupCover" role="status" aria-live="polite" data-rk-no-translate>
@@ -1376,7 +1387,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
       <div id="rkOrderSheetItems" class="rk-sheet-items"></div>
       <div class="rk-sheet-footer">
         <div class="rk-sheet-total"><span>খাবারের দাম</span><strong id="rkSheetFoodSubtotal">₹0</strong></div>
-        <div class="rk-sheet-total"><span>ডেলিভারি চার্জ</span><strong id="rkSheetDeliveryFee">₹25</strong></div>
+        <div class="rk-sheet-total"><span>ডেলিভারি চার্জ</span><strong id="rkSheetDeliveryFee">₹25</strong></div><div id="rkSheetDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div>
         <div class="rk-sheet-total" style="border-top:1px solid #e5e7eb;padding-top:9px;margin-top:2px;color:#172554"><span>সর্বমোট</span><strong id="rkSheetGrandTotal">₹25</strong></div>
         <button type="button" id="rkBuyNowButton" class="rk-buy-now-button" onclick="proceedToCheckout()"><i class="fa-solid fa-gift"></i><span>Buy Now</span><i class="fa-solid fa-arrow-right"></i></button>
         <p class="rk-sheet-footnote"><i class="fa-solid fa-shield-halved"></i> অর্ডার নিশ্চিত করার আগে আপনার ঠিকানা ও পেমেন্ট যাচাই করুন</p>
@@ -1418,7 +1429,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
     <div class="flex items-center gap-2"><input id="rkManualDistanceKm" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="যেমন 3.5" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800"><span class="text-sm font-bold text-slate-500">km</span></div>
     <p id="rkDeliveryDistanceStatus" class="text-[11px] leading-relaxed text-slate-500 mt-2" aria-live="polite">লোকেশন না থাকলে বেস ডেলিভারি চার্জ ₹২৫ প্রযোজ্য হবে।</p>
    </section>
-   <section class="rk-final-card"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">পেমেন্ট সারাংশ</p><div class="flex justify-between text-sm text-slate-600 mb-2"><span>খাবারের দাম</span><strong id="rkFinalFoodSubtotal">₹0</strong></div><div class="flex justify-between text-sm text-slate-600 mb-2"><span>ডেলিভারি দূরত্ব</span><strong id="rkFinalDistance">— km</strong></div><div class="flex justify-between text-sm text-slate-600 mb-3"><span>ডেলিভারি চার্জ</span><strong id="rkFinalDeliveryFee">₹25</strong></div><div class="rk-final-total"><div><p class="text-xs font-bold text-orange-800">Total Amount</p><p class="text-[10px] text-orange-700 mt-1">খাবারের দাম + ডেলিভারি চার্জ</p></div><strong id="rkFinalTotal" class="text-2xl font-black text-slate-900">₹25</strong></div><div class="flex justify-between items-center text-xs text-slate-500 mt-4"><span>পেমেন্ট পদ্ধতি</span><strong id="rkFinalPayment" class="text-slate-800">Cash on Delivery</strong></div><p class="text-[10px] leading-relaxed text-slate-400 mt-3"><i class="fa-solid fa-lock mr-1"></i> Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।</p></section>
+   <section class="rk-final-card"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">পেমেন্ট সারাংশ</p><div class="flex justify-between text-sm text-slate-600 mb-2"><span>খাবারের দাম</span><strong id="rkFinalFoodSubtotal">₹0</strong></div><div class="flex justify-between text-sm text-slate-600 mb-2"><span>ডেলিভারি দূরত্ব</span><strong id="rkFinalDistance">— km</strong></div><div class="flex justify-between text-sm text-slate-600 mb-3"><span>ডেলিভারি চার্জ</span><strong id="rkFinalDeliveryFee">₹25</strong></div><div id="rkFinalDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div><div class="rk-final-total"><div><p class="text-xs font-bold text-orange-800">Total Amount</p><p class="text-[10px] text-orange-700 mt-1">খাবারের দাম + ডেলিভারি চার্জ</p></div><strong id="rkFinalTotal" class="text-2xl font-black text-slate-900">₹25</strong></div><div class="flex justify-between items-center text-xs text-slate-500 mt-4"><span>পেমেন্ট পদ্ধতি</span><strong id="rkFinalPayment" class="text-slate-800">Cash on Delivery</strong></div><p class="text-[10px] leading-relaxed text-slate-400 mt-3"><i class="fa-solid fa-lock mr-1"></i> Continue চাপলে অর্ডারটি WhatsApp-এ পাঠানো এবং উপলব্ধ থাকলে Supabase-এ সংরক্ষণের প্রক্রিয়া শুরু হবে।</p></section>
    <section class="rk-final-card rk-final-wide"><button type="button" id="rkFinalContinueButton" class="rk-final-continue" onclick="confirmFinalCheckout()"><i class="fa-solid fa-bag-shopping"></i><span>Continue</span><i class="fa-solid fa-arrow-right"></i></button><p class="text-center text-[10px] text-slate-400 mt-3">আপনার অর্ডারের তথ্য যাচাই করে এগিয়ে যান</p></section>
   </main>
  </div>
@@ -1430,7 +1441,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
  const DELIVERY_FEE=25;
  function getCart(){return typeof cart!=='undefined'&&Array.isArray(cart)?cart:[]}
  function currentSubtotal(){return getCart().reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.quantity)||1),0)}
- function currentTotal(){return currentSubtotal()+DELIVERY_FEE}
+ function currentTotal(){const q=window.RKFoodieDelivery&&window.RKFoodieDelivery.getQuote?window.RKFoodieDelivery.getQuote():null;return currentSubtotal()+(q?q.fee:DELIVERY_FEE)}
  function renderFinal(){
   const items=getCart();const featured=items[0];
   $('rkFinalFeaturedFood').innerHTML=featured?`<img src="${esc(featured.image||'https://placehold.co/200x200/fff0e2/9a4d16?text=Food')}" alt="${esc(featured.title)}" onerror="this.src='https://placehold.co/200x200/fff0e2/9a4d16?text=Food'"><div class="min-w-0"><h3 class="text-lg font-black text-slate-900">${esc(featured.title||'খাবার')}</h3><p class="text-xs text-slate-500 mt-1">${esc(featured.restaurant||'RK Foodie')}</p><p class="text-xs text-slate-500 mt-1">পরিমাণ: ${Number(featured.quantity)||1} টি</p><p class="text-lg font-black text-orange-600 mt-2">${money((Number(featured.price)||0)*(Number(featured.quantity)||1))}</p></div>`:'<p class="text-sm text-slate-500">কোনো খাবার নির্বাচন করা হয়নি।</p>';
@@ -1443,7 +1454,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
   const pinMatch=address.match(/(?:^|[, ]|PIN(?:\s*code)?\s*:?)\s*(\d{6})(?:$|[, ])/i);
   $('rkFinalCustomerDetails').innerHTML=`<div class="rk-final-customer-row"><i class="fa-solid fa-user"></i><div><p class="text-[10px] text-slate-400">নাম</p><strong>${esc(name)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-phone"></i><div><p class="text-[10px] text-slate-400">মোবাইল</p><strong>${esc(phone)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-envelope"></i><div><p class="text-[10px] text-slate-400">ইমেল</p><strong class="break-all">${esc(email||'Google account থেকে ইমেল পাওয়া যায়নি')}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-location-dot"></i><div><p class="text-[10px] text-slate-400">ডেলিভারি ঠিকানা</p><strong>${esc(address)}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-map-pin"></i><div><p class="text-[10px] text-slate-400">PIN কোড</p><strong>${esc(pinMatch?pinMatch[1]:'সেভ করা ঠিকানা থেকে পাওয়া যায়নি')}</strong></div></div><div class="rk-final-customer-row"><i class="fa-solid fa-location-crosshairs"></i><div><p class="text-[10px] text-slate-400">সঠিক ডেলিভারি GPS</p><strong>${Number.isFinite(Number(window.RKCustomerLocation?.lat))?Number(window.RKCustomerLocation.lat).toFixed(7):'—'}, ${Number.isFinite(Number(window.RKCustomerLocation?.lng))?Number(window.RKCustomerLocation.lng).toFixed(7):'—'}</strong></div></div>`;
   $('rkFinalFoodSubtotal').textContent=money(currentSubtotal());
-  $('rkFinalDeliveryFee').textContent=money(DELIVERY_FEE);
+  $('rkFinalDeliveryFee').textContent=money(window.RKFoodieDelivery&&window.RKFoodieDelivery.getQuote?window.RKFoodieDelivery.getQuote().fee:DELIVERY_FEE);
   $('rkFinalTotal').textContent=money(currentTotal());const payment=document.querySelector('input[name="payment"]:checked');$('rkFinalPayment').textContent=payment?(payment.value==='Cash on Delivery'?'ক্যাশ অন ডেলিভারি':payment.value):'ক্যাশ অন ডেলিভারি';
  }
  window.renderRKFinalCheckout=renderFinal;
@@ -1577,8 +1588,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
                 </div>
                 <div class="flex justify-between text-gray-600">
                     <span>ডেলিভারি চার্জ:</span>
-                    <span id="rkCartDeliveryFee" class="font-semibold text-gray-800">₹25</span>
-                </div>
+                    <span id="rkCartDeliveryFee" class="font-semibold text-gray-800">₹25</span></div><div id="rkCartDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div>
                 <div class="border-t border-gray-100 pt-1.5 flex justify-between text-base font-bold text-navy">
                     <span>সর্বমোট দেয় মূল্য:</span>
                     <span id="grandTotalPrice" class="text-brandOrange text-lg">₹0</span>
@@ -3683,8 +3693,13 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       <div class="rk-sheet-quantity" aria-label="Change quantity"><button type="button" aria-label="Decrease quantity" onclick='changeSavedCartQuantity(${JSON.stringify(String(item.id))},-1)'><i class="fa-solid fa-minus"></i></button><span>${item.quantity}</span><button type="button" aria-label="Increase quantity" onclick='changeSavedCartQuantity(${JSON.stringify(String(item.id))},1)'><i class="fa-solid fa-plus"></i></button></div>
     </article>`).join('');
     const subtotalEl=document.getElementById('rkSheetFoodSubtotal');if(subtotalEl)subtotalEl.textContent=money(totalPrice());
-    const feeEl=document.getElementById('rkSheetDeliveryFee');if(feeEl)feeEl.textContent=money(DELIVERY_FEE);
-    const total=document.getElementById('rkSheetGrandTotal');if(total)total.textContent=money(payableTotal());
+    const quote=window.RKFoodieDelivery&&typeof window.RKFoodieDelivery.getQuote==='function'?window.RKFoodieDelivery.getQuote():null;
+    const currentFee=quote?quote.fee:DELIVERY_FEE;
+    const feeEl=document.getElementById('rkSheetDeliveryFee');if(feeEl)feeEl.textContent=money(currentFee);
+    const savingEl=document.getElementById('rkSheetDeliverySavings');
+    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-party">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+quote.rawFee+'</s> → ₹'+quote.fee+'।</span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span><span class="rk-party">🎉</span>';savingEl.classList.add('is-visible');}
+    else if(savingEl){savingEl.classList.remove('is-visible');savingEl.textContent='';}
+    const total=document.getElementById('rkSheetGrandTotal');if(total)total.textContent=money(totalPrice()+currentFee);
     const buy=document.getElementById('rkBuyNowButton');if(buy)buy.disabled=cart.length===0;
     syncBadges();
   }
@@ -5374,10 +5389,13 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
     else{distanceKm=haversineKm(config.PICKUP_LAT,config.PICKUP_LNG,aLat,aLng);source='gps-estimate';}
    }
   }
-  const fee=distanceKm===null?config.BASE_CHARGE:
+  const rawFee=distanceKm===null?config.BASE_CHARGE:
    config.BASE_CHARGE+Math.ceil(Math.max(0,distanceKm-config.FREE_KM))*config.PER_KM_CHARGE;
+  const foodSubtotal=getCart().reduce((sum,item)=>sum+(Math.max(0,Number(item.price)||0)*Math.max(1,Number(item.quantity)||1)),0);
+  const deliveryDiscount=foodSubtotal>=500?10:(foodSubtotal>=250?5:0);
+  const fee=Math.max(0,rawFee-deliveryDiscount);
   const available=!(config.ENFORCE_MAX_RANGE&&distanceKm!==null&&distanceKm>config.MAX_DELIVERY_KM);
-  return {distanceKm,fee,available,source,minimumOrder:distanceKm!==null&&distanceKm>=config.MIN_ORDER_DISTANCE_KM?config.MIN_ORDER_VALUE:0};
+  return {distanceKm,fee,rawFee,deliveryDiscount,foodSubtotal,available,source,minimumOrder:distanceKm!==null&&distanceKm>=config.MIN_ORDER_DISTANCE_KM?config.MIN_ORDER_VALUE:0};
  }
  function getCart(){return typeof cart!=='undefined'&&Array.isArray(cart)?cart:[];}
  function refresh(){
@@ -5397,6 +5415,17 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    else if(q.distanceKm===null)status.textContent=`দূরত্ব নির্ণয় করা যায়নি। ডিফল্ট বেস চার্জ ${money(config.BASE_CHARGE)} প্রযোজ্য হবে।`;
    else status.textContent=`দূরত্ব ${d} · ডেলিভারি চার্জ ${money(q.fee)} (${q.source==='manual'?'ম্যানুয়াল':q.source==='road-route'?'রাস্তার রুট':'GPS-ভিত্তিক আনুমানিক'})।`;
   }
+  const savingIds=['rkCartDeliverySavings','rkSheetDeliverySavings','rkFinalDeliverySavings'];
+  savingIds.forEach(id=>{
+   const el=document.getElementById(id);if(!el)return;
+   if(q.deliveryDiscount>0){
+    const off=q.deliveryDiscount;
+    el.innerHTML='<span class="rk-party" aria-hidden="true">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+q.rawFee+'</s> → ₹'+q.fee+'।</span><span class="rk-off">₹'+off+' OFF</span><span class="rk-party" aria-hidden="true">🎉</span>';
+    el.classList.add('is-visible');
+   }else{
+    el.classList.remove('is-visible');el.textContent='';
+   }
+  });
   return q;
  }
  window.RKFoodieDelivery={config,getQuote,haversineKm,refresh};
