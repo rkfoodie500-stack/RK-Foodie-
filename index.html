@@ -1389,7 +1389,7 @@ body.site-dark ::-webkit-scrollbar-thumb { background:#40506a; border-radius:8px
         <div class="rk-sheet-total"><span>খাবারের দাম</span><strong id="rkSheetFoodSubtotal">₹0</strong></div>
         <div class="rk-sheet-total"><span>ডেলিভারি চার্জ</span><strong id="rkSheetDeliveryFee">₹25</strong></div><div id="rkSheetDeliverySavings" class="rk-delivery-savings" aria-live="polite"></div>
         <div class="rk-sheet-total" style="border-top:1px solid #e5e7eb;padding-top:9px;margin-top:2px;color:#172554"><span>সর্বমোট</span><strong id="rkSheetGrandTotal">₹25</strong></div>
-        <button type="button" id="rkBuyNowButton" class="rk-buy-now-button rk-slide-buy" aria-label="Slide to continue to checkout"><span class="rk-slide-track-text">Slide to Buy Now</span><span class="rk-slide-knob" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></button>
+        <button type="button" id="rkBuyNowButton" class="rk-buy-now-button" onclick="proceedToCheckout()"><i class="fa-solid fa-gift"></i><span>Buy Now</span><i class="fa-solid fa-arrow-right"></i></button>
         <p class="rk-sheet-footnote"><i class="fa-solid fa-shield-halved"></i> অর্ডার নিশ্চিত করার আগে আপনার ঠিকানা ও পেমেন্ট যাচাই করুন</p>
       </div>
     </section>
@@ -3697,7 +3697,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
     const currentFee=quote?quote.fee:DELIVERY_FEE;
     const feeEl=document.getElementById('rkSheetDeliveryFee');if(feeEl)feeEl.textContent=money(currentFee);
     const savingEl=document.getElementById('rkSheetDeliverySavings');
-    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-saving-label">Delivery charge reduced</span><span class="rk-saving-amount"><s>₹'+quote.rawFee+'</s><b>₹'+quote.fee+'</b></span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span>';savingEl.classList.add('is-visible');}
+    if(savingEl&&quote&&quote.deliveryDiscount>0){savingEl.innerHTML='<span class="rk-party">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+quote.rawFee+'</s> → ₹'+quote.fee+'।</span><span class="rk-off">₹'+quote.deliveryDiscount+' OFF</span><span class="rk-party">🎉</span>';savingEl.classList.add('is-visible');}
     else if(savingEl){savingEl.classList.remove('is-visible');savingEl.textContent='';}
     const total=document.getElementById('rkSheetGrandTotal');if(total)total.textContent=money(totalPrice()+currentFee);
     const buy=document.getElementById('rkBuyNowButton');if(buy)buy.disabled=cart.length===0;
@@ -5420,7 +5420,7 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
    const el=document.getElementById(id);if(!el)return;
    if(q.deliveryDiscount>0){
     const off=q.deliveryDiscount;
-    el.innerHTML='<span class="rk-saving-label">Delivery charge reduced</span><span class="rk-saving-amount"><s>₹'+q.rawFee+'</s><b>₹'+q.fee+'</b></span><span class="rk-off">₹'+off+' OFF</span>';
+    el.innerHTML='<span class="rk-party" aria-hidden="true">🎉</span><span>অভিনন্দন! ডেলিভারি চার্জ কমেছে <s>₹'+q.rawFee+'</s> → ₹'+q.fee+'।</span><span class="rk-off">₹'+off+' OFF</span><span class="rk-party" aria-hidden="true">🎉</span>';
     el.classList.add('is-visible');
    }else{
     el.classList.remove('is-visible');el.textContent='';
@@ -6190,79 +6190,6 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
   },true);
   function start(){update();setInterval(update,1000);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();
-</script>
-
-
-
-<style id="rk-foodie-discount-and-slide-buy-polish">
-/* Keep the discount message and savings in one clean English row. */
-.rk-delivery-savings{display:none;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden;padding:10px 12px;line-height:1.2}
-.rk-delivery-savings.is-visible{display:flex}
-.rk-delivery-savings .rk-saving-label{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,2.8vw,13px);font-weight:850}
-.rk-delivery-savings .rk-saving-amount{display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:clamp(10px,2.8vw,13px)}
-.rk-delivery-savings .rk-saving-amount s{opacity:.62}
-.rk-delivery-savings .rk-saving-amount b{font-weight:950}
-.rk-delivery-savings .rk-off{margin-left:0;flex-shrink:0;font-size:clamp(9px,2.5vw,12px);padding:6px 9px}
-/* Swipe-to-continue button inspired by the supplied video. */
-.rk-buy-now-button.rk-slide-buy{position:relative;display:flex;align-items:center;justify-content:center;min-height:58px;padding:8px 12px;border:0;border-radius:999px;background:linear-gradient(100deg,#16a34a,#08a84a);color:#fff;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 8px 20px rgba(22,163,74,.22)}
-.rk-slide-track-text{font-size:15px;font-weight:900;letter-spacing:.01em;pointer-events:none;transition:opacity .18s}
-.rk-slide-knob{position:absolute;left:6px;top:6px;bottom:6px;width:46px;border-radius:999px;background:#fff;color:#16a34a;display:grid;place-items:center;box-shadow:0 2px 8px #064e3b35;z-index:1;cursor:grab;touch-action:none;transition:background .2s}
-.rk-slide-knob i{font-size:17px}
-.rk-slide-buy.is-dragging .rk-slide-knob{cursor:grabbing;transition:none}
-.rk-slide-buy.is-complete{background:linear-gradient(100deg,#15803d,#16a34a)}
-.rk-slide-buy:disabled{opacity:.5;filter:grayscale(.25)}
-@media(max-width:380px){.rk-delivery-savings{gap:5px;padding:9px 8px}.rk-delivery-savings .rk-off{padding:5px 7px}}
-@media(prefers-reduced-motion:reduce){.rk-slide-knob,.rk-slide-track-text{transition:none!important}}
-</style>
-<script id="rk-foodie-slide-buy-logic">
-(function(){
- function setup(){
-  const button=document.getElementById('rkBuyNowButton');
-  if(!button||button.dataset.slideReady)return;
-  button.dataset.slideReady='1';
-  const knob=button.querySelector('.rk-slide-knob');
-  const label=button.querySelector('.rk-slide-track-text');
-  if(!knob||!label)return;
-  let startX=0,offset=0,dragging=false,pointerId=null,completed=false;
-  const maxOffset=()=>Math.max(0,button.clientWidth-knob.offsetWidth-12);
-  function paint(value){
-   offset=Math.max(0,Math.min(maxOffset(),value));
-   knob.style.transform='translateX('+offset+'px)';
-   label.style.opacity=String(1-Math.min(.75,offset/Math.max(1,maxOffset())*.75));
-  }
-  function reset(){
-   completed=false;offset=0;button.classList.remove('is-dragging','is-complete');
-   knob.style.transform='';label.style.opacity='1';
-  }
-  knob.addEventListener('pointerdown',e=>{
-   if(button.disabled||completed)return;
-   dragging=true;pointerId=e.pointerId;startX=e.clientX-offset;
-   button.classList.add('is-dragging');knob.setPointerCapture(pointerId);e.preventDefault();
-  });
-  knob.addEventListener('pointermove',e=>{
-   if(!dragging||e.pointerId!==pointerId)return;
-   paint(e.clientX-startX);
-  });
-  function finish(e){
-   if(!dragging|| (e&&e.pointerId!==pointerId))return;
-   dragging=false;button.classList.remove('is-dragging');
-   if(offset>=maxOffset()*.82&&!button.disabled){
-    completed=true;button.classList.add('is-complete');paint(maxOffset());
-    label.textContent='Opening checkout…';
-    setTimeout(()=>{if(typeof window.proceedToCheckout==='function')window.proceedToCheckout();reset();label.textContent='Slide to Buy Now';},260);
-   }else paint(0);
-   pointerId=null;
-  }
-  knob.addEventListener('pointerup',finish);
-  knob.addEventListener('pointercancel',finish);
-  button.addEventListener('keydown',e=>{
-   if((e.key==='Enter'||e.key===' ')&&!button.disabled){e.preventDefault();if(typeof window.proceedToCheckout==='function')window.proceedToCheckout();}
-  });
-  const observer=new MutationObserver(()=>{if(button.disabled)reset();});
-  observer.observe(button,{attributes:true,attributeFilter:['disabled']});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
 </script>
 
