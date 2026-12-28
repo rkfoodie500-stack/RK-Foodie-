@@ -3017,6 +3017,39 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
   let profileLoadGeneration = 0;
   let nativeGoogleSignInPending = false;
   let holdStartupCover = true;
+  let pendingAndroidFcmToken = '';
+
+  // Android sends its FCM token through the trusted WebView bridge.
+  // Register it only after a real Supabase customer session is available.
+  async function registerPendingAndroidFcmToken() {
+    const token = String(pendingAndroidFcmToken || '').trim();
+    const client = window.RKFoodieSupabase;
+    if (!token || !client || !client.auth || !client.functions) return;
+
+    try {
+      const { data, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const session = data && data.session;
+      if (!session || !session.user || !session.access_token) return;
+
+      const { data: result, error } = await client.functions.invoke('register-customer-device', {
+        body: { fcm_token: token }
+      });
+      if (error) throw error;
+      if (!result || result.success !== true) throw new Error('Customer device registration was not confirmed.');
+
+      pendingAndroidFcmToken = '';
+      console.info('RK Foodie customer notification device registered.');
+    } catch (error) {
+      console.warn('RK Foodie customer notification registration will retry after the next auth event:', error);
+    }
+  }
+
+  window.onRKAndroidFcmToken = function(token) {
+    if (typeof token !== 'string' || token.trim().length < 30) return;
+    pendingAndroidFcmToken = token.trim();
+    void registerPendingAndroidFcmToken();
+  };
 
   function profileStorageKey(userId = currentUser && currentUser.id) {
     return userId ? PROFILE_KEY_PREFIX + userId : LEGACY_GUEST_KEY;
@@ -3210,6 +3243,7 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
       const hasCompletedCustomerProfile = !!(profile && String(profile.full_name || '').trim() && String(profile.phone || '').replace(/\D/g, '').length >= 10);
       if (hasCompletedCustomerProfile || (profile && profile.setup_skipped)) enterWebsite();
       else openProfileEditor();
+      await registerPendingAndroidFcmToken();
     }
   }
 
