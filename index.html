@@ -6334,5 +6334,71 @@ body.site-dark .shadow-sm,body.site-dark .shadow-md,body.site-dark .shadow-lg{bo
 })();
 </script>
 
+<!-- Temporary one-time RK Foodie Android push test control. -->
+<script id="rk-customer-fcm-test">
+(() => {
+  'use strict';
+  const FLAG = 'rk_customer_fcm_test_sent_v1';
+  let mounted = false;
+  function toast(message, bad) {
+    let el = document.getElementById('rkCustomerFcmTestToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'rkCustomerFcmTestToast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;max-width:90vw;padding:12px 16px;border-radius:14px;background:#173d2b;color:#fff;font:600 13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px #0004;text-align:center;';
+      document.body.appendChild(el);
+    }
+    el.style.background = bad ? '#7f1d1d' : '#173d2b';
+    el.textContent = message;
+    el.style.display = 'block';
+  }
+  async function mount() {
+    if (mounted || localStorage.getItem(FLAG) === '1') return;
+    if (!window.RKAndroidNotifications || !window.RKFoodieSupabase || !document.body) return;
+    const client = window.RKFoodieSupabase;
+    let session;
+    try {
+      const result = await client.auth.getSession();
+      session = result && result.data && result.data.session;
+    } catch (_) { return; }
+    if (!session || !session.access_token) return;
+    mounted = true;
+    const button = document.createElement('button');
+    button.id = 'rkCustomerFcmTestButton';
+    button.type = 'button';
+    button.textContent = '🔔 Test Notification';
+    button.style.cssText = 'position:fixed;right:14px;top:88px;z-index:2147483646;border:0;border-radius:999px;padding:11px 15px;background:#176b43;color:#fff;font:700 13px system-ui,sans-serif;box-shadow:0 5px 18px #0003;';
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      try {
+        const { data, error } = await client.functions.invoke('send-customer-test-notification', { body: {} });
+        if (error) throw error;
+        if (!data || data.success !== true || Number(data.sent) < 1) {
+          throw new Error((data && data.message) || 'Notification could not be sent.');
+        }
+        localStorage.setItem(FLAG, '1');
+        button.remove();
+        toast('টেস্ট নোটিফিকেশন পাঠানো হয়েছে। ফোনের Notification Panel দেখুন।', false);
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = '🔔 আবার Test করুন';
+        toast('নোটিফিকেশন পাঠানো যায়নি: ' + (error && error.message ? error.message : 'Unknown error'), true);
+      }
+    });
+    document.body.appendChild(button);
+  }
+  const start = () => { mount(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+  let attempts = 0;
+  const retry = setInterval(() => {
+    mount();
+    attempts += 1;
+    if (mounted || attempts >= 40) clearInterval(retry);
+  }, 1000);
+})();
+</script>
+
 </body>
 </html>
