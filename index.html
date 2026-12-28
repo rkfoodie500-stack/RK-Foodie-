@@ -3240,10 +3240,12 @@ body.site-dark #rkProfileQuickEdit{background:#3a2a1d;color:#ffb36f;}
   async function activateUser(user) {
     await loadProfileForUser(user);
     if (currentUser && user && currentUser.id === user.id) {
+      // Register the Android device for every authenticated customer, even if
+      // the customer still needs to finish the profile form.
+      await registerPendingAndroidFcmToken();
       const hasCompletedCustomerProfile = !!(profile && String(profile.full_name || '').trim() && String(profile.phone || '').replace(/\D/g, '').length >= 10);
       if (hasCompletedCustomerProfile || (profile && profile.setup_skipped)) enterWebsite();
       else openProfileEditor();
-      await registerPendingAndroidFcmToken();
     }
   }
 
