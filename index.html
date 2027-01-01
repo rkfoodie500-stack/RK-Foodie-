@@ -4644,7 +4644,7 @@ function closeSuccessModal() {
      else if(!customer||!driver){distance.textContent='ডেলিভারি পার্টনারের GPS পাওয়া গেলে লাইভ রুট দেখাবে।'}else await route();
      setTimeout(()=>activeMap&&activeMap.invalidateSize(),150);
    }catch(e){status.textContent='ম্যাপ লোড হয়নি: '+e.message}}
-   if(o.tracking_token){getTracking();pollTimer=setInterval(getTracking,10000)}
+   if(o.tracking_token){getTracking();pollTimer=setInterval(getTracking,20000)}
  };
  const originalOpen=window.openOrderHistory;
  window.openOrderHistory=function(){if(typeof originalOpen==='function')originalOpen();const box=document.getElementById('rkOrderHistoryItems');if(!box)return;box.querySelectorAll('article').forEach((card,cardIndex)=>{const order=read()[cardIndex];if(!order)return;card.querySelectorAll('img').forEach((img,itemIndex)=>{img.style.cursor='pointer';img.title='পণ্যের বিস্তারিত ও লাইভ ডেলিভারি ট্র্যাকিং';img.onclick=()=>window.rkOpenTrackedItem(order.order_number,itemIndex)})})};
@@ -4947,7 +4947,7 @@ html:not(.site-dark-root), body:not(.site-dark) { color-scheme:light; }
       const match=read().find(x=>String(x.order_number)===String(orderNo));if(match)refreshOne(match);
     }).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('RK Foodie Postgres Changes unavailable; private channel/polling remains active.')});
    // Secure RPC polling is a fallback so status still refreshes if a Realtime channel is temporarily unavailable.
-   poll=setInterval(()=>{if(document.getElementById('rkOrderHistoryPanel')?.style.display!=='none')refreshAll();else stop()},9000);
+   poll=setInterval(()=>{if(document.getElementById('rkOrderHistoryPanel')?.style.display!=='none')refreshAll();else stop()},30000);
  }
  const originalOpen=window.openOrderHistory;
  window.openOrderHistory=function(){if(typeof originalOpen==='function')originalOpen();start()};
